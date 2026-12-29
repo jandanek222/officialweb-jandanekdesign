@@ -1,0 +1,333 @@
+/* Společný header (logo, menu, zvuk) a celoobrazovková navigace pro všechny stránky
+   kromě 404. Chování je v site-header.js. Vzhled tlačítka „Prolomit ledy“ (plast,
+   stíny, kolečko) dodává site-basics.css, zde jsou jen jeho rozměry a pohyb šipky. */
+:root {
+  --site-bar-h: 6.25rem;        /* 100 px; logo, menu a zvuk na svislém středu */
+  /* Okraj headeru i navigace na všech stránkách: 24 px, na mobilu (≤600) 16 px – stejně jako
+     okraj obsahu homepage (--content-gutter). V px, ne v rem – na UHD a TV se nerozjede s obsahem. */
+  --site-bar-gutter: 24px;
+  --site-logo-w: 6.5rem;        /* šířka loga (GIF 201 × 60) */
+  --site-nav-ease: cubic-bezier(0.65, 0, 0.35, 1);  /* Easy Ease In & Out (power3.inOut), stejná jako CONFIG.ease */
+  --site-nav-green: #01FE2F;
+}
+@media (max-width: 600px) {
+  :root { --site-bar-h: 6rem; --site-bar-gutter: 16px; }
+}
+/* Podstránky měly header v toku stránky (80 px); místo zůstává, obsah se neposune. */
+body.project-page,
+body.privacy-page { padding-top: calc(5rem + env(safe-area-inset-top, 0px)); }
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.site-bar {
+  position: fixed; inset: 0 0 auto; z-index: 2147482000;
+  box-sizing: border-box;
+  height: calc(var(--site-bar-h) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) max(var(--site-bar-gutter), env(safe-area-inset-right, 0px)) 0 max(var(--site-bar-gutter), env(safe-area-inset-left, 0px));
+  /* Zvuk vlevo, logo přesně uprostřed (stejně široké krajní sloupce), menu vpravo. */
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1.5rem;
+  color: #FBFEFF;
+  pointer-events: none;  /* průhledná lišta neblokuje obsah pod sebou */
+}
+.site-bar > * { pointer-events: auto; }
+/* Nad světlou plochou masky a portfolia (homepage) se header invertuje proti pozadí – po
+   pixelech, takže se přebarví plynule přesně tam, kudy přejíždí hrana bílé plochy. Bílé logo
+   se nad bílou zobrazí jako tmavé (tvar i animace shodné s autorovým logo-white.gif). */
+html.site-bar-blend:not(.site-nav-open) .site-bar { mix-blend-mode: difference; }
+/* Logo = autorův GIF images/homepage/header/logo-black.gif (bílé logo pro tmavé pozadí). */
+.site-bar__home { display: block; grid-column: 2; }
+.site-bar__logo { display: block; width: var(--site-logo-w); height: auto; }
+.site-sound { grid-column: 1; justify-self: start; }
+.site-menu-toggle { grid-column: 3; justify-self: end; }
+.site-menu-toggle,
+.site-sound {
+  position: relative; display: block; flex: none;
+  padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Klikací plocha nejméně 44 px, vizuál zůstává drobný. */
+.site-menu-toggle::before,
+.site-sound::before { content: ""; position: absolute; inset: -0.8125rem -0.5rem; }
+.site-sound::before { inset: -0.5625rem; }
+.site-menu-toggle:focus-visible,
+.site-sound:focus-visible { outline: 2px solid #01BAFE; outline-offset: 0.5rem; }
+@media (max-width: 600px) {
+  :root { --site-logo-w: 5.25rem; --site-bar-row: 70px; }
+  /* Menu a zvuk o něco menší (celý tvar včetně posunů linek, proto zoom); klikací plocha
+     se zvětší, aby zůstala aspoň 44 px. */
+  .site-menu-toggle, .site-sound { zoom: 0.84; }
+  /* Lišta jen tak vysoká (--site-bar-row), aby zvuk (22 px) byl 24 px od horní hrany a lišta
+     končila 24 px pod ním; logo a menu na stejném svislém středu. Místo pro obsah pod headerem
+     (--site-bar-h) zůstává; hero homepage začíná hned pod lištou (hero-landscape.css). */
+  .site-bar { height: calc(var(--site-bar-row) + env(safe-area-inset-top, 0px)); }
+  .site-menu-toggle::before { inset: -1.0625rem -0.75rem; }
+  .site-sound::before { inset: -0.875rem; }
+}
+
+/* Menu: tři linky 2 px (43 / 33 / 21 px) zarovnané vpravo, 6 px od sebe → křížek 22 × 24 px vpravo v ploše.
+   Vše v rem (i tloušťka a posuny linek), aby se na UHD tvar zvětšil celý a nedeformoval. */
+.site-menu-toggle { width: 2.6875rem; height: 1.125rem; }
+.site-menu-toggle__line {
+  position: absolute; left: 0; width: 100%; height: 0.125rem;
+  background: currentColor;
+  transform-origin: 50% 50%;
+  transition: transform 700ms var(--site-nav-ease), opacity 360ms var(--site-nav-ease);
+}
+.site-menu-toggle__line:nth-child(1) { top: 0; transform: translate(0, 0) rotate(0deg) scaleX(1); }
+.site-menu-toggle__line:nth-child(2) { top: calc(50% - 0.0625rem); transform: translate(0.3125rem, 0) rotate(0deg) scaleX(0.7674); }
+.site-menu-toggle__line:nth-child(3) { bottom: 0; transform: translate(0.6875rem, 0) rotate(0deg) scaleX(0.4884); }
+.site-menu-toggle[aria-expanded="true"] > .site-menu-toggle__line:nth-child(1) { transform: translate(0.65625rem, 0.5rem) rotate(47.5deg) scaleX(0.757); }
+.site-menu-toggle[aria-expanded="true"] > .site-menu-toggle__line:nth-child(2) { transform: translate(0.65625rem, 0) rotate(0deg) scaleX(0); opacity: 0; }
+.site-menu-toggle[aria-expanded="true"] > .site-menu-toggle__line:nth-child(3) { transform: translate(0.65625rem, -0.5rem) rotate(-47.5deg) scaleX(0.757); }
+
+/* Zvuk: tenký kruh (2 px); tvar při přehrávání kreslí site-header.js (SVG cesta). */
+.site-sound { width: 1.625rem; height: 1.625rem; }
+.site-sound svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.site-sound path { fill: currentColor; fill-rule: evenodd; }
+
+/* ── Navigace přes celý viewport ─────────────────────────────────────────── */
+html.site-nav-open { overflow: hidden; scrollbar-gutter: stable; }
+/* Diagonální přechod: otočená stránka vyčnívá do stran a mobil by kvůli tomu roztáhl layout viewport
+   (pevný header i navigace by se protáhly doprava). Po celou dobu přechodu (i zavírání po odkazu, kdy
+   už je scroll odemčený) se boky ořežou; clip nevytváří scroll kontejner, sticky prvky zůstávají.
+   Nad 2560 px je tělo užší než okno, tam se neořezává (mobil to není). */
+@media (max-width: 2560px) {
+  html:has(.site-nav:not([hidden])), html:has(.site-nav:not([hidden])) > body { overflow-x: clip; }
+}
+.site-nav {
+  position: fixed; inset: 0; z-index: 2147481999;
+  color: #FBFEFF; font-family: var(--font-sans); font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+.site-nav[hidden] { display: none; }
+.site-nav.is-closing { pointer-events: none; }
+/* Rozostření a ztmavnutí stránky (animuje site-header.js, blur jen během přechodu). */
+.site-nav__veil { position: absolute; inset: 0; background-color: rgb(0 6 9 / 0); }
+/* Diagonální přechod (tma hned celá): jemně světlejší místa vlevo nahoře a vpravo dole – jen bližší odstín. */
+html[data-nav-style="diagonal"] .site-nav__veil {
+  background-image:
+    radial-gradient(ellipse 45% 50% at 0% 0%, rgb(var(--tone-dark)), rgb(var(--tone-dark) / 0.4) 45%, rgb(var(--tone-dark) / 0)),
+    radial-gradient(ellipse 60% 65% at 100% 100%, rgb(var(--tone-dark)), rgb(var(--tone-dark) / 0.4) 45%, rgb(var(--tone-dark) / 0));
+}
+.site-nav__scroll {
+  position: absolute; inset: 0;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: none;
+  /* Při scrollu (malé displeje) obsah pod průhledným headerem vyprchá, nepřekryje logo. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--site-bar-h) * 0.5 + env(safe-area-inset-top, 0px)), #000 calc(var(--site-bar-h) - 1rem + env(safe-area-inset-top, 0px)));
+  mask-image: linear-gradient(to bottom, transparent calc(var(--site-bar-h) * 0.5 + env(safe-area-inset-top, 0px)), #000 calc(var(--site-bar-h) - 1rem + env(safe-area-inset-top, 0px)));
+}
+.site-nav__scroll::-webkit-scrollbar { display: none; }
+.site-nav__inner {
+  box-sizing: border-box; min-height: 100%;
+  display: flex; flex-direction: column;
+  /* Obsah začíná 1 rem pod spodkem lišty (odsazený od headeru) a drží se nahoře, aby se na PC
+     vešel celý na jednu obrazovku; co se nevejde (nízká okna), scrolluje se. */
+  padding: calc(var(--site-bar-h) + env(safe-area-inset-top, 0px) + 1rem)
+    max(var(--site-bar-gutter), env(safe-area-inset-right, 0px))
+    max(1.5rem, env(safe-area-inset-bottom, 0px))
+    max(var(--site-bar-gutter), env(safe-area-inset-left, 0px));
+}
+.site-nav__grid {
+  margin-block: 0 auto;
+  display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, 1fr);
+  column-gap: 2rem;
+}
+.site-nav :where(h2, p, ul) { margin: 0; padding: 0; font: inherit; }
+.site-nav ul { list-style: none; }
+.site-nav :where(li) { margin: 0; }
+.site-nav__links li { display: flex; }
+.site-nav__links li + li { margin-top: 0.5rem; }   /* 8 px mezi odkazy */
+.site-nav :where(a) { color: inherit; text-decoration: none; }
+/* Maskované odhalení řádků (jako nadpisy webu). */
+.site-nav__mask { display: block; overflow: hidden; padding-block: 0.2em 0.08em; margin-block: -0.2em -0.08em; }
+.site-nav__mask > span { display: block; }
+/* Odkazy mají řádek 1 em: spodní přesah masky by při nástupu ukázal háčky dalšího řádku. */
+.site-nav__link .site-nav__mask { padding-bottom: 0; margin-bottom: 0; }
+
+/* Levá část: skupiny Navigace a Služby */
+/* Velké odkazy (Light) a nadpisy skupin (Book): desktop a tablet 80 / 24 px, mobil 24 / 16 px.
+   Mezi odkazy 8 px, mezi skupinami 24 px. Když se navigace nevejde, scrolluje se uvnitř. */
+.site-nav__menu { position: relative; --nav-ind-h: 4.625rem; --nav-ind-gap: 0.8125rem; }
+.site-nav__group + .site-nav__group { margin-top: 1.5rem; }
+.site-nav__title {
+  color: #FBFEFF; font-size: 1.5rem; font-weight: 300; line-height: 1.5;
+  text-transform: uppercase;
+}
+.site-nav__link {
+  display: inline-block; vertical-align: top;
+  color: var(--color-secondary);
+  /* Řádek 1 em + mezera 8 px: protáčená kostka (průmět ±0,56 em kolem středu písmen)
+     zůstane ve svém řádku, i když se zároveň točí sousední odkaz; háčky se neořežou. */
+  font-size: 5rem; font-weight: 300; line-height: 1;
+  text-transform: uppercase; white-space: nowrap;
+  transition: color 320ms var(--site-nav-ease);
+}
+.site-nav__link.is-current,
+.site-nav__link.is-target { color: #FBFEFF; }
+.site-nav__menu.is-pointing .site-nav__link.is-current:not(.is-target) { color: var(--color-secondary); }
+/* 3D protočení písmen (site-header.js): každé písmeno je kostka, vpředu písmeno, na horní
+   stěně jeho kopie (stejná barva, dědí ji z odkazu). Kostka obepíná jen kresbu písmen
+   (hrana 0,9 em = od háčků/kroužků po účaří), ne celý řádek – při rotaci tak nepřesahuje
+   do sousedních odkazů. Střed kostky i perspektivy leží na středu kresby (0,1 em nad středem
+   řádku; písmo Coolvetica má účaří 0,345 em pod středem řádku). Horní stěna je zavěšená na
+   horní hraně kostky, takže po otočení o −90° kopie přesně překryje písmeno. Perspektiva 3 em
+   drží vzdálené hrany kostky blíž středu (menší průmět do sousedních řádků). 3D struktura je
+   pro myš stálá (nevzniká ani nezaniká během pohybu, vrstvy drží will-change), odvrácené
+   strany se nekreslí a průhlednost se během rotace nemění. */
+.site-nav__char { display: inline-block; perspective: 3em; perspective-origin: 50% calc(50% - 0.1em); }
+.site-nav__cube {
+  --flip: 0;   /* úhel protočení (°), tweenuje site-header.js (GSAP) */
+  position: relative; display: inline-block;
+  transform-origin: 50% calc(50% - 0.1em) -0.45em;
+}
+.site-nav__cube-top { display: none; }
+@media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .site-nav__cube { transform-style: preserve-3d; will-change: transform; transform: rotateX(calc(var(--flip) * 1deg)); }
+  .site-nav__cube,
+  .site-nav__cube-top { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  .site-nav__cube-top {
+    position: absolute; left: 0; top: -0.9em; display: block; width: 100%; height: 100%;
+    transform-origin: 50% calc(50% + 0.35em);   /* horní hrana kostky (0,35 em pod středem řádku) */
+    transform: rotateX(90deg);
+  }
+}
+
+/* Světelný indikátor: stejný princip jako světlo závěru projektů (ambient-light.css) –
+   bílý střed, přechod do #01BAFE, jemná modrá záře a ztráta do tmy, jen úzký a svislý. */
+.site-nav__indicator {
+  position: absolute; left: 0; top: 0; z-index: 1;
+  width: 0.5rem; height: var(--nav-ind-h);
+  margin: calc(var(--nav-ind-h) / -2) 0 0 -0.25rem;
+  opacity: 0; pointer-events: none;
+  transform: translate3d(var(--x, 0px), var(--y, 0px), 0);
+  transition: opacity 220ms var(--site-nav-ease);   /* bez posunu: svítí vždy jen odkaz pod kurzorem */
+}
+.site-nav__indicator.is-shown { opacity: 1; transition-duration: 320ms; }   /* rozsvícení o chvilku pomalejší než zhasnutí */
+.site-nav__glow { position: absolute; inset: 0; }
+.site-nav__glow::before,
+.site-nav__glow::after { content: ""; position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+.site-nav__glow::before {
+  width: 1.75rem; height: 135%;
+  background: radial-gradient(closest-side, rgb(1 186 254 / 0.5), rgb(1 186 254 / 0.24) 42%, rgb(1 186 254 / 0.07) 74%, rgb(1 186 254 / 0));
+  filter: blur(3px);
+}
+.site-nav__glow::after {
+  width: 0.4375rem; height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #FBFEFF 0%, rgb(251 254 255 / 0.92) 26%, rgb(1 186 254 / 0.92) 58%, rgb(1 186 254 / 0.36) 82%, rgb(1 186 254 / 0));
+}
+
+/* Pravá část: dostupnost, e-mail, text, tlačítko, sítě a právní odkazy */
+.site-nav__aside {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "status mail" "pitch pitch" "cta cta" "bottom bottom";
+  grid-template-rows: auto auto auto 1fr;
+  align-items: center; column-gap: 1.5rem;
+  min-width: 0;
+}
+.site-nav__status {
+  grid-area: status; display: flex; align-items: center; gap: 0.625rem;
+  color: var(--site-nav-green); font-size: 1rem; line-height: 1.5;
+}
+.site-nav__dot { flex: none; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--site-nav-green); }
+.site-nav__mail {
+  grid-area: mail; justify-self: end;
+  color: var(--color-secondary); font-size: 1rem; line-height: 1.5;   /* bez hover změny, vždy šedý */
+}
+.site-nav__pitch {
+  grid-area: pitch; margin-top: 1.25rem;
+  color: #FBFEFF; font-size: 2rem; line-height: 1.15625;
+}
+.site-nav__muted { color: var(--color-secondary); }
+.site-nav__cta { grid-area: cta; justify-self: start; margin-top: 2.25rem; }
+.site-nav__bottom {
+  grid-area: bottom; align-self: end;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+  gap: 1.5rem 2rem; padding-top: 2.5rem;
+}
+.site-nav__social { display: flex; gap: 1.4375rem; }
+.site-nav__social a, .site-nav__social img { display: block; width: 2.25rem; height: 2.25rem; }
+.site-nav__legal { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
+.site-nav__legal li,
+.site-nav__legal a {
+  color: var(--color-secondary); font-size: 1rem; line-height: 1.5rem; white-space: nowrap;
+}
+
+/* Tlačítko „Prolomit ledy“: rozměry a šipka (vzhled je společný v site-basics.css). */
+.site-nav__cta.showcase-button {
+  display: inline-flex; align-items: stretch; padding: 0; border: 0;
+  border-radius: var(--radius-pill); background: transparent;
+  color: #FBFEFF; font: inherit; font-size: 1rem; font-weight: 300; line-height: 1.5rem;
+  white-space: nowrap; cursor: pointer;
+}
+.site-nav__cta .button-face {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 1rem;
+  --btn-h: 3.75rem; --btn-d: 2.75rem;   /* geometrie: site-basics.css */
+  flex: 1 0 auto; box-sizing: border-box; height: var(--btn-h); min-height: var(--btn-h);
+  padding: 0 var(--btn-inset) 0 1.5rem; border-radius: inherit;
+  pointer-events: none;
+  transform: translate(var(--button-x, 0px), var(--button-y, 0px));
+  transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.site-nav__cta .showcase-button__arrow {
+  overflow: hidden; display: grid; place-items: center; flex: none;
+  width: var(--btn-d); height: var(--btn-d); border-radius: 50%;
+}
+.site-nav__cta .showcase-button__arrow svg {
+  display: block; grid-area: 1 / 1; width: 1.75rem; height: 1.75rem;
+  transition: transform 1200ms var(--site-nav-ease);
+}
+.site-nav__cta .button-arrow__icon--main { transform: translate(0, 0); }
+.site-nav__cta .button-arrow__icon--copy { transform: translate(-160%, 160%); }
+@media (hover: hover) and (pointer: fine) {
+  .site-nav__cta:hover .button-arrow__icon--main { transform: translate(160%, -160%); }
+  .site-nav__cta:hover .button-arrow__icon--copy { transform: translate(0, 0); }
+}
+.site-nav__cta:focus-visible { outline: 0.125rem solid #FBFEFF; outline-offset: 0.5rem; }
+.site-nav__cta:focus-visible .button-face { transform: none; }
+
+/* Menší desktop: dva sloupce zůstávají, spodní řada se sama zalomí (ikony nad právními odkazy). */
+@media (max-width: 1440px) {
+  .site-nav__bottom { flex-direction: column; align-items: flex-start; }
+}
+
+/* Tablet (do 1024 px a na výšku do 1400 px – iPad Pro 13"): bloky pod sebou, skupiny Navigace a Služby také pod sebou
+   (80 px odkazy by se vedle sebe nevešly). Mobil (≤ 600 px): skupiny vedle sebe. */
+@media (max-width: 1024px), (max-width: 1400px) and (orientation: portrait) {
+  .site-nav__grid { grid-template-columns: minmax(0, 1fr); margin-block: 0 auto; }
+  .site-nav__aside {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "status" "pitch" "mail" "cta" "bottom";
+    grid-template-rows: none; justify-items: start;
+    margin-top: 4.25rem;
+  }
+  .site-nav__mail { justify-self: start; margin-top: 0.875rem; }
+  .site-nav__bottom { padding-top: 3rem; gap: 1.5rem; }
+}
+@media (max-width: 600px) {
+  .site-nav__menu {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem;
+    --nav-ind-h: 1.5rem; --nav-ind-gap: 0.5rem;
+  }
+  .site-nav__group + .site-nav__group { margin-top: 0; }
+  .site-nav__title { font-size: 1rem; line-height: 1.5; margin-bottom: 0.125rem; }
+  .site-nav__link { font-size: 1.5rem; }
+}
+/* Telefon: text pod navigací je stejně velký jako odkazy (24 px), drobné texty 15 px. */
+@media (max-width: 600px) {
+  .site-nav__status { font-size: var(--text-small); }
+  .site-nav__mail { font-size: var(--text-small); }
+  .site-nav__pitch { margin-top: 1.125rem; font-size: 1.5rem; line-height: 1.25; }
+  .site-nav__social a, .site-nav__social img { width: 2.1875rem; height: 2.1875rem; }
+  .site-nav__legal li, .site-nav__legal a { font-size: var(--text-small); }
+  .site-nav__cta.showcase-button { margin-top: 1.75rem; font-size: var(--text-small); }
+  .site-nav__cta .button-face { --btn-h: 2.625rem; --btn-d: 2rem; padding-left: 1.5rem; gap: 1rem; }   /* text má po stranách víc místa */
+  .site-nav__cta .showcase-button__arrow svg { width: 1.25rem; height: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-menu-toggle__line, .site-nav__indicator, .site-nav__link { transition: none; }
+  .site-nav__cta .button-face { transform: none !important; transition: none; }
+  .site-nav__cta .showcase-button__arrow svg { transition: none; }
+  .site-nav__cta .button-arrow__icon--main { transform: none !important; }
+  .site-nav__cta .button-arrow__icon--copy { display: none; }
+}

@@ -1,0 +1,15 @@
+Úpravy v95 pro projektové podstránky
+
+Rozbal ZIP do hlavní složky webu s verzí v94 a přepiš stejnojmenné soubory.
+
+Úvodní fotografie Hamé a ZD i video Floriána používají na mobilu 2x a na počítači 4x.
+Fotografie mají příponu .avif, obě varianty Floriánova videa .webm.
+Hero vyplní celý rámeček se zaoblenými rohy. Při jiném poměru stran se záběr
+symetricky ořízne kolem středu. Zaoblení všech projektových médií řídí projekt.css.
+
+Galerie ZD zobrazuje vlevo původní logo a vpravo redesign. Základní soubory jsou
+images/zd/gallery/1x/zd-case-gallery-01-1x.avif
+images/zd/gallery/1x/zd-case-gallery-02-1x.avif
+
+Pro ostřejší displeje může galerie použít stejné názvy s 2x nebo 4x ve složce
+i v příponě názvu před .avif. Při chybě vyšší varianty se načte 1x export.

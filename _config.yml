@@ -1,0 +1,8 @@
+# GitHub Pages (Jekyll): co se na web nezveřejní.
+# Soubory a složky začínající tečkou (.backup-*, .claude, .gitattributes) Jekyll vynechává sám,
+# výjimkou je .htaccess. Vlastní seznam nahrazuje výchozí, proto je v něm i node_modules.
+exclude:
+  - "*.md"            # interní poznámky (CLAUDE.md, SOUKROMI-PRED-SPUSTENIM.md …)
+  - CTI-ME.txt
+  - source            # zdroje buildu a node_modules – na web jdou jen hotové bundly
+  - node_modules

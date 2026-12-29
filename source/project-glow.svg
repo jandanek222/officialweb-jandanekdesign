@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
+  <defs>
+    <clipPath id="orb"><circle cx="600" cy="500" r="445"/></clipPath>
+    <radialGradient id="atmosphere">
+      <stop stop-color="#01BAFE" stop-opacity=".65"/>
+      <stop offset=".42" stop-color="#01BAFE" stop-opacity=".32"/>
+      <stop offset=".76" stop-color="#01BAFE" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#01BAFE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="interior">
+      <stop stop-color="#01BAFE" stop-opacity=".65"/>
+      <stop offset=".32" stop-color="#01BAFE" stop-opacity=".44"/>
+      <stop offset=".66" stop-color="#01BAFE" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#01BAFE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sheen">
+      <stop stop-color="#FBFEFF" stop-opacity=".77"/>
+      <stop offset=".33" stop-color="#FBFEFF" stop-opacity=".4"/>
+      <stop offset=".65" stop-color="#01BAFE" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#01BAFE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="inner-edge" gradientUnits="userSpaceOnUse" cx="600" cy="500" r="445">
+      <stop offset=".67" stop-color="#01BAFE" stop-opacity="0"/>
+      <stop offset=".82" stop-color="#01BAFE" stop-opacity=".24"/>
+      <stop offset=".94" stop-color="#FBFEFF" stop-opacity=".42"/>
+      <stop offset=".992" stop-color="#FBFEFF" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#FBFEFF" stop-opacity=".98"/>
+    </radialGradient>
+    <linearGradient id="lower" gradientUnits="userSpaceOnUse" x1="0" y1="370" x2="0" y2="950">
+      <stop stop-color="#FBFEFF" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#FBFEFF" stop-opacity=".1"/>
+      <stop offset=".7" stop-color="#FBFEFF" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#FBFEFF"/>
+    </linearGradient>
+    <mask id="lower-only"><rect width="1200" height="1200" fill="url(#lower)"/></mask>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="0" y1="300" x2="0" y2="945">
+      <stop stop-color="#01BAFE" stop-opacity="0"/>
+      <stop offset=".34" stop-color="#01BAFE" stop-opacity=".1"/>
+      <stop offset=".67" stop-color="#01BAFE" stop-opacity=".85"/>
+      <stop offset=".9" stop-color="#FBFEFF" stop-opacity=".96"/>
+      <stop offset="1" stop-color="#FBFEFF"/>
+    </linearGradient>
+    <filter id="air" x="-60%" y="-100%" width="220%" height="300%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="40"/></filter>
+    <filter id="bloom" x="-25%" y="-50%" width="150%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <!-- Předorientováno pro spodní světelný lem na konci stávající rotace 0–180°. -->
+  <g transform="rotate(180 600 600)">
+    <ellipse cx="620" cy="900" rx="580" ry="290" fill="url(#atmosphere)" opacity=".7"/>
+    <path d="M155 500C155 746 354 945 600 945S1045 746 1045 500" fill="none" stroke="#01BAFE" stroke-width="75" opacity=".28" filter="url(#air)"/>
+    <g clip-path="url(#orb)">
+      <circle cx="600" cy="500" r="445" fill="#000609" fill-opacity=".86"/>
+      <ellipse cx="625" cy="720" rx="550" ry="570" fill="url(#interior)"/>
+      <ellipse cx="790" cy="775" rx="340" ry="350" fill="url(#interior)" opacity=".6"/>
+      <ellipse cx="535" cy="895" rx="410" ry="220" fill="url(#sheen)" opacity=".7"/>
+      <circle cx="600" cy="500" r="445" fill="url(#inner-edge)" mask="url(#lower-only)"/>
+    </g>
+    <circle cx="600" cy="500" r="445" fill="none" stroke="url(#rim)" stroke-width="18" opacity=".65" filter="url(#bloom)"/>
+    <circle cx="600" cy="500" r="445" fill="none" stroke="url(#rim)" stroke-width="2.2"/>
+  </g>
+</svg>

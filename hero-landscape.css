@@ -1,0 +1,267 @@
+/* Celé hero tvoří jednu vrstvu: krajina, header, texty i tlačítka. */
+.carousel-page [data-landscape-hero] {
+  position: relative;
+  z-index: 1;   /* scéna přesahuje dolů přes začátek další sekce (--hero-out) */
+  width: 100%;
+  touch-action: pan-y pinch-zoom;   /* vodorovné tažení prstem patří perspektivě 3D scény (hero-scene), svislé posouvá stránku */
+}
+/* Telefon a tablet: tažením po hero se nic neoznačí (ani dlouhým podržením) */
+@media (hover: none), (pointer: coarse) {
+  .carousel-page [data-landscape-hero] { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+}
+.hero-exit {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--color-black);
+}
+.carousel-page [data-hero-exit] #portfolio { position: relative; z-index: 2; }
+.carousel-page [data-hero-exit] .hero-layout {
+  min-height: 100vh;
+  min-height: 100svh;
+  height: auto;
+  padding-block: calc(var(--site-header-height) + 1.75rem) max(2rem, env(safe-area-inset-bottom, 0px));
+  justify-content: flex-end;
+  gap: 0;
+}
+/* Hlavní text – všude vlevo nahoře pod headerem: bílý, řezem Book, část před čárkou ExtraLight (200, o řez tenčí než Light), od „ale“ na novém řádku (dál se zalamuje přirozeně);
+   spodní blok hero zůstává dole. */
+.carousel-page [data-hero-exit] .hero-intro {
+  position: relative; z-index: 2;
+  margin: 0 0 auto;
+  padding-bottom: 3rem; /* nejmenší odstup od spodního bloku na nízkém okně */
+  color: var(--color-white);
+  font-size: 4.5rem; /* 72 px na PC, tablet 64 px, telefon 48 px */
+  font-weight: 400;
+  line-height: 5rem;
+}
+.carousel-page [data-hero-exit] .hero-intro__light { font-weight: 200; }
+/* Spodní věta bílá: leží přímo na sněhu bez ztmavení pod textem (28. 12. 2026). */
+.carousel-page [data-hero-exit] .hero-copy { color: var(--color-white); }
+.carousel-page [data-hero-exit] .hero-copy p span { color: color-mix(in srgb, var(--color-secondary) 45%, var(--color-white)); }   /* světlejší odstín šedé webu – na sněhu by základní šedá zanikla */
+/* Tablet a telefon: text využije celou šířku mezi bočními okraji. Tablet = do 1024 px a na výšku do 1400 px
+   (iPad Pro 13" na výšku má 1032 px – vypadá stejně jako menší tablety). */
+/* Velikost tabletu (601–1400 px) je na výšku i na šířku stejná – stejná podmínka ve všech stylech. */
+@media (max-width: 1400px) { .carousel-page [data-hero-exit] .hero-intro { font-size: 4rem; line-height: 4.5rem; } }
+@media (max-width: 1024px), (max-width: 1400px) and (orientation: portrait) {
+  .carousel-page [data-hero-exit] .hero-intro br { display: none; }   /* zalomení po „vidět,“ jen na PC */
+}
+/* Tablet: tlačítka hero 60 px místo 72 px (kolečko, šipka i okraj textu v poměru). */
+@media (min-width: 601px) and (max-width: 1400px) {
+  .carousel-page .hero-button .button-face { --btn-h: 3.75rem; --btn-d: 2.5rem; --dock-pad: 2rem; }
+  .carousel-page .hero-button .hero-button__arrow svg { width: 1.75rem; height: 1.75rem; }
+}
+/* Tablet: spodní věta přes celou volnou šířku (bez stropu 600 px z PC). */
+@media (min-width: 601px) and (max-width: 1024px), (min-width: 601px) and (max-width: 1400px) and (orientation: portrait) {
+  .carousel-page [data-hero-exit] :is(.hero-overview, .hero-copy) { max-width: none; }
+}
+/* Stav: bílá pilulka se zelenou tečkou. PC vpravo nahoře, horní hranou na vršku písmen hlavního textu;
+   tablet a telefon nad hlavním textem. */
+.carousel-page [data-hero-exit] .hero-status {
+  position: absolute; z-index: 2; right: 0;
+  top: calc(var(--site-header-height) + 1.75rem + 0.625rem);
+  display: flex; align-items: center; gap: 0.625rem;
+  height: 2.625rem; margin: 0; padding: 0 1.25rem 0 1rem;
+  border-radius: 999px; background: var(--color-white); color: var(--color-black);
+  font-size: var(--text-small); line-height: 1; white-space: nowrap;
+}
+.hero-status__dot { position: relative; flex: none; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: #01FE2F; }
+/* Pípání: z tečky se po dvou rozbíhají vlny a vyprchají (jen transform a opacity). */
+.hero-status__dot::before, .hero-status__dot::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit;
+  animation: hero-status-ping 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+.hero-status__dot::after { animation-delay: 0.35s; }
+@keyframes hero-status-ping {
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(2.2); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-status__dot::before, .hero-status__dot::after { animation: none; opacity: 0; } }
+@media (max-width: 1024px), (max-width: 1400px) and (orientation: portrait) {
+  .carousel-page [data-hero-exit] .hero-status { position: static; order: -1; align-self: flex-start; margin-bottom: 1.5rem; }
+}
+@media (max-width: 600px) {
+  .carousel-page [data-hero-exit] .hero-status { gap: 0.5rem; height: 2rem; padding: 0 1rem 0 0.75rem; }
+  .hero-status__dot { width: 0.5rem; height: 0.5rem; }
+}
+/* Štítek „a další“ za obory: kulatý se znaménkem plus (na telefonu skrytý se všemi štítky). */
+.carousel-page .hero-service--more { width: 2.25rem; padding-inline: 0; font-size: 1.25rem; }
+/* Tablet na výšku: tlačítka vždy pod textem se štítky (užší tablet je tam má sám, protože se vedle nevejdou). */
+@media (min-width: 601px) and (max-width: 1400px) and (orientation: portrait) {
+  .carousel-page [data-hero-exit] .hero-actions { flex-basis: 100%; }
+}
+/* PC (28. 12. 2026): vlevo nahoře hlavní text (na tmavé stavbě), vlevo dole věta se štítky a pod ní „Práce“, „Zahájit spolupráci“ vpravo dole. */
+@media (min-width: 1025px) and (orientation: landscape), (min-width: 1401px) {
+  .carousel-page [data-hero-exit] .hero-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr auto auto;
+    align-items: end;
+  }
+  .carousel-page [data-hero-exit] :is(.hero-bottom, .hero-actions) { display: contents; }
+  .carousel-page [data-hero-exit] .hero-intro { grid-area: 1 / 1 / auto / -1; margin: 0; padding: 0; }
+  .carousel-page [data-hero-exit] .hero-overview { position: relative; z-index: 2; grid-area: 3 / 1; margin: 3rem 0 2rem; }
+  .carousel-page [data-hero-exit] .hero-status { top: calc(var(--site-header-height) + 1.75rem + 1.09375rem); }   /* horní hrana = vršek písmen hlavního textu */
+  .carousel-page [data-hero-exit] .hero-button { position: relative; z-index: 2; }
+  .carousel-page [data-hero-exit] .hero-button--filled { grid-area: 4 / 1; justify-self: start; }
+  .carousel-page [data-hero-exit] .hero-button--outline { grid-area: 4 / 2; }
+}
+/* Tablet na šířku: rozmístění PC, menší hlavní text – pilulka zase na vršku jeho písmen. */
+@media (min-width: 1025px) and (max-width: 1400px) and (orientation: landscape) {
+  .carousel-page [data-hero-exit] .hero-status { top: calc(var(--site-header-height) + 1.75rem + 1rem); }
+}
+@supports (height: 100dvh) {
+  .hero-exit,
+  .carousel-page [data-hero-exit] .hero-layout { min-height: 100dvh; }
+}
+.carousel-page [data-hero-exit] > .glass-hero__stage[data-hero-landscape] {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+  container-type: size;
+  overflow: visible;   /* scéna přesahuje dolů (--hero-out) */
+  pointer-events: none;
+  /* Zarámování renderu prodlouženého nahoře i dole (1920 × 1760; původní záběr 1920 × 1080 leží v řádcích 300–1380,
+     střed loga řádek 872, sloupec 960). Jediné místo: podle něj se kreslí obrázek i tmavý přechod do služeb
+     (services-portfolio.css). Střed loga je vždy přesně uprostřed hero (vodorovně i svisle); měřítko = nejmenší,
+     které pokryje šířku i obě poloviny výšky (nad středem loga 872 řádků, pod ním 888 → nikdy nevznikne mezera). */
+  --hero-s: calc(var(--hero-zoom, 1) * max(100cqw / 1920, 50cqh / 872));
+  --hero-top: calc(50cqh - var(--hero-s) * 872 + var(--hero-drop, 0px));
+  /* O kolik scéna pokračuje pod spodní hranou hero (přes tmavý začátek další sekce), aby přechod do tmy mohl začít až u tlačítek:
+     nejvýš 10 rem a 16 % výšky (nízký notebook – ať nezakryje větu další sekce), a jen kolik záběru pod logem zbývá (tablet na výšku skoro nic). */
+  --hero-out: max(0px, min(10rem, 16cqh, var(--hero-s) * 868 - 50cqh));
+}
+/* Telefon: scéna o kousek větší, ať kolem loga nejsou velké prázdné okraje. */
+@media (max-width: 600px) {
+  .carousel-page [data-hero-exit] > .glass-hero__stage[data-hero-landscape] {
+    --hero-zoom: 1.25;
+    /* Nízký displej (do ~744 px, telefon s lištami prohlížeče): střed loga nejvýš 372 px od horní hrany, aby nadpis (konec 350 px)
+       neležel přes logo; nejvýš o rezervu nad záběrem, kterou dává zvětšení. */
+    --hero-drop: clamp(0px, 372px - 50cqh, (var(--hero-zoom) - 1) * 44cqh);
+  }
+}
+@media (max-width: 600px) and (max-height: 620px) { .carousel-page [data-hero-exit] > .glass-hero__stage[data-hero-landscape] { --hero-zoom: 1.4; } }
+.hero-landscape__scene {
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--hero-out));
+  isolation: isolate;
+  overflow: hidden;
+}
+[data-hero-landscape] .hero-landscape__layer {
+  position: absolute;
+  top: var(--hero-top);
+  left: calc(50% - var(--hero-s) * 960);
+  display: block;
+  width: calc(var(--hero-s) * 1920);
+  height: calc(var(--hero-s) * 1760);
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  color: transparent;
+}
+[data-hero-landscape] .hero-landscape__layer[hidden] { display: none; }
+/* 3D scéna (hero-scene.js): plátno přes celou plochu hero, kreslí jen viditelný výřez záběru (stejné zarámování
+   jako obrázek – ten zůstává pod ním jako náhrada bez WebGL2 a měřítko výřezu). */
+[data-hero-landscape] .hero-landscape__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity .8s ease-out;
+  pointer-events: none;
+}
+[data-hero-landscape].is-hero-3d .hero-landscape__canvas { opacity: 1; }
+[data-hero-landscape].is-hero-3d .hero-landscape__layer { visibility: hidden; transition: visibility 0s .8s; }
+[data-hero-landscape] [data-hero-layer="01"] { z-index: 0; }
+[data-hero-landscape] [data-hero-layer="02"] { z-index: 1; }
+[data-hero-landscape] [data-hero-layer="03"] { z-index: 2; }
+[data-hero-landscape] [data-hero-layer="04"] { z-index: 3; }
+[data-hero-landscape] [data-hero-layer="05"] { z-index: 4; }
+.hero-optics {
+  position: absolute;
+  top: 0;
+  bottom: calc(-1 * var(--hero-out));
+  width: var(--hero-optics-width, 12%);
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  /* Jedna skutečná scéna pod sklem; žádné hranice samostatných kopií. */
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  background: linear-gradient(90deg, rgba(112,191,255,.065), rgba(205,153,225,.035) 24%, transparent 62%);
+  -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.75) 24%, rgba(0,0,0,.22) 65%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.75) 24%, rgba(0,0,0,.22) 65%, transparent 100%);
+}
+.hero-optics--left { left: 0; }
+.hero-optics--right {
+  right: 0;
+  background: linear-gradient(270deg, rgba(112,191,255,.065), rgba(205,153,225,.035) 24%, transparent 62%);
+  -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.75) 24%, rgba(0,0,0,.22) 65%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.75) 24%, rgba(0,0,0,.22) 65%, transparent 100%);
+}
+.hero-grain {
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--hero-out));
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+.hero-grain {
+  z-index: 2;
+  opacity: .055;
+  mix-blend-mode: soft-light;
+  background-repeat: repeat;
+  background-size: 128px 128px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23888' filter='url(%23n)' d='M0 0h128v128H0z'/%3E%3C/svg%3E");
+}
+@media (max-width: 600px) {
+  .hero-optics { width: var(--hero-optics-width, 10%); }
+  .carousel-page [data-hero-exit] .hero-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: 1rem;
+  }
+  .carousel-page [data-hero-exit] .hero-overview { flex: none; }
+  .carousel-page [data-hero-exit] .hero-services { display: none; }
+  .carousel-page .hero-actions .hero-button {
+    height: 42px;
+    font-size: var(--text-small);
+  }
+  .carousel-page .hero-button .button-face {
+    --btn-h: 42px; --btn-d: 32px;
+    box-sizing: border-box;
+    height: var(--btn-h);
+    min-height: 0;
+    /* okraj textu v pilulce dock tlačítka (styly2.css) 24 px; pod ~376 px okna plynule až na 10 px,
+       aby obě tlačítka zůstala vedle sebe i na 320 px (mezeru k textu dopočítá styly2.css) */
+    --dock-pad: clamp(10px, 25vw - 70px, 24px);
+  }
+  .carousel-page .hero-button .hero-button__arrow svg { width: 20px; height: 20px; }
+  /* Pilulka stavu 24 px pod headerem (lišta končí 24 px pod jeho prvky), nadpis 24 px pod ní, tlačítka 24 px nad spodní hranou. */
+  .carousel-page [data-hero-exit] .hero-layout { padding-block: calc(var(--site-bar-row, 70px) + env(safe-area-inset-top, 0px)) max(1.5rem, env(safe-area-inset-bottom, 0px)); }
+}
+/* Mobilní typografie hero (telefon ≤ 600 px): hlavní text 48 / 56 px
+   přes celou šířku (bez zalomení po „vidět,“), spodní věta drobným písmem (15 px). */
+@media (max-width: 600px) {
+  .carousel-page [data-hero-exit] .hero-intro { font-size: 3rem; line-height: 3.5rem; }
+  .carousel-page [data-hero-exit] .hero-intro br { display: none; }
+  .carousel-page [data-hero-exit] .hero-copy { font-size: var(--text-small); line-height: 1.5rem; }
+}
+@media (min-width: 769px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .is-landscape-active > [data-landscape-scene] > .hero-landscape__layer { will-change: transform; }
+}
+/* Navigace (i najetí na menu): vrstvy se sloučí do jedné – natáčení celé stránky je pak pro grafiku lehké. */
+.is-landscape-flat > [data-landscape-scene] > .hero-landscape__layer { will-change: auto !important; }

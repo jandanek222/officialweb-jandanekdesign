@@ -1,0 +1,296 @@
+/* Stránky služeb (branding.html): hero → přechod gradientem → text o AI, spolupráce,
+   technologie a tmavá varianta 3D portfolia (services-portfolio). CTA a patička jsou
+   stejné jako na homepage (styly2.css). Časování a tvar přechodu: service-page.js. */
+.service-page {
+  --svc-title: 4rem;          /* hero a nadpis spolupráce: 64 / 48 / 32 px (PC / tablet 601–1400 px / telefon) */
+  --svc-claim: 3rem;          /* „Technologie“: 48 / 32 / 32 px */
+  /* Nadpis o AI je vždy větší nebo stejný jako hero: 96 px na PC (1920), níž po 8 px; tablet 56, mobil 40 px. */
+  --svc-claim-title: max(3.5rem, round(down, min(6rem, 5vw), 0.5rem));
+  --svc-text: 1rem;           /* odstavce: 16 / 16 / 15 px */
+  --svc-step-title: 1.5rem;   /* nadpisy karet: 24 px */
+  --svc-icon: 5rem;           /* ikony technologií: 80 / 58 / 42 px */
+  --svc-icon-gap: 1rem;
+  --svc-claim-gap: round(down, min(10rem, 16vh), 0.5rem);   /* nadpis o AI → odstavec; na nízkém okně menší (blok se vejde) */
+  --svc-step-gap: 1.5rem;
+  --svc-step-pad: 1.5rem;
+}
+/* Tablet: velikosti i mezery na výšku a na šířku stejné, otočení mění jen rozmístění. */
+@media (max-width: 1400px) { .service-page { --svc-title: 3rem; --svc-claim: 2rem; --svc-claim-title: 3.5rem; --svc-icon: 3.625rem; --svc-claim-gap: 7rem; } }
+/* Telefon (≤ 600 px): menší texty, nadpisy i karty. */
+@media (max-width: 600px) {
+  .service-page { --svc-title: 2rem; --svc-claim-title: 2.5rem; --svc-text: var(--text-small); --svc-icon: 2.625rem; --svc-icon-gap: 0.5rem; --svc-claim-gap: 1.5rem; }
+}
+
+/* ── Hero a text o AI ────────────────────────────────────────────────────── */
+/* Bez JS a s omezeným pohybem: bílé hero, pod ním pás barev z návrhu a text na tmě. */
+.svc-intro { position: relative; }
+/* Text s videem přesně na středu obrazovky (vodorovně i svisle; nahoře i dole stejné místo jako header). */
+.svc-intro__hero {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  min-height: 100vh; min-height: 100svh;
+  padding: calc(var(--site-bar-h) + env(safe-area-inset-top, 0px)) max(var(--page-gutter), env(safe-area-inset-right, 0px)) calc(var(--site-bar-h) + env(safe-area-inset-bottom, 0px)) max(var(--page-gutter), env(safe-area-inset-left, 0px));
+  background: radial-gradient(ellipse 70% 60% at 100% 0%, rgb(var(--tone-light)), rgb(var(--tone-light) / 0)) var(--color-white);
+  color: var(--color-black);
+  text-align: center;
+}
+.svc-intro__title {
+  margin: 0 auto;
+  font-size: var(--svc-title); font-weight: 300; line-height: 1.05; letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;   /* užší okna: vyvážené řádky místo osamoceného „tvář,“ */
+}
+/* „Tvář“ leží na světlém pozadí: modrá drží do poloviny výšky, nahoře jen náznak světlejšího
+   odstínu (jinak vršek písmen splývá s pozadím). */
+/* Slova nadpisu vyjíždí při nástupu z masek (.seq-word, service-page.js); transformace jde jen na inline-block. */
+.svc-intro__title .svc-w { display: inline-block; }
+.svc-intro__title .text-gradient { --text-gradient: linear-gradient(to top, #01BAFE 0%, #01BAFE 50%, color-mix(in srgb, #01BAFE 62%, #FBFEFF) 100%); }
+.svc-intro__lead {
+  margin: 1.5rem auto 0; max-width: 40rem;
+  color: var(--color-secondary-on-light);
+  font-size: var(--svc-text); line-height: 1.4;
+}
+/* Animace (smyčka bez ovládání): na výšku pod textem, naležato vpravo vedle textu jako v návrhu.
+   Bílé pozadí videa se násobí s plochou pod ním (zmizí i v tónech), okraje se ztrácí do ztracena. */
+.svc-intro__media {
+  width: min(100%, 40rem); margin: 2rem auto 0;
+  aspect-ratio: 2500 / 1406;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.svc-intro__video {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+  -webkit-mask-image: radial-gradient(closest-side, #000 35%, rgb(0 0 0 / 0.55) 65%, rgb(0 0 0 / 0.15) 85%, transparent);
+  mask-image: radial-gradient(closest-side, #000 35%, rgb(0 0 0 / 0.55) 65%, rgb(0 0 0 / 0.15) 85%, transparent);
+}
+.svc-intro__copy { width: 100%; }
+/* Naležato (PC, tablet i telefon): text vlevo přes 6 sloupců layout gridu, video ve sloupcích 7–12 (dvojice je na středu).
+   Nadpis bez vynuceného zalomení: na PC řádky jako v návrhu, v užším sloupci bez osamoceného „tvář,“. */
+@media (orientation: landscape) {
+  .svc-intro__hero {
+    display: grid; grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr)); column-gap: var(--grid-gutter);
+    align-items: center; align-content: center;
+    text-align: left;
+  }
+  .svc-intro__copy { grid-column: 1 / span 6; }
+  .svc-intro__lead { margin-left: 0; }
+  .svc-intro__media { grid-column: 7 / span 6; width: auto; margin: 0; }
+}
+/* Pás barev změřený z návrhu (stejné zastávky jako okraj přechodu v service-page.js). */
+.svc-intro__band {
+  height: 40vh; height: 40svh;
+  background: linear-gradient(#fbfeff 0%, #f7fdff 4%, #ebfafc 8%, #daf4fe 12%, #c3e9fa 15%, #a2def5 19%, #7cceec 23%, #58bbe2 27%, #38aad3 31%, #2199c5 35%, #0f89b7 38%, #037ba9 42%, #007097 46%, #016489 50%, #005978 54%, #014e6b 58%, #00465e 62%, #003a4f 65%, #013244 69%, #012c3b 73%, #031d27 81%, #021117 88%, #000d0f 92%, rgb(0 6 9 / 0) 100%);
+}
+.svc-claim {
+  position: relative; z-index: 1;
+  padding: 4rem max(var(--page-gutter), env(safe-area-inset-right, 0px)) 0 max(var(--page-gutter), env(safe-area-inset-left, 0px));
+  color: var(--color-white);
+}
+/* Desktop na layout gridu: nadpis přes 6 sloupců (polovina rámu, jako v návrhu), odstavec ve sloupcích 8–12. */
+.svc-claim__title {
+  max-width: calc(6 / var(--grid-columns) * (100% + var(--grid-gutter)) - var(--grid-gutter));
+  margin: 0; font-size: var(--svc-claim-title); font-weight: 300; line-height: 1.05; letter-spacing: -0.01em;
+}
+.svc-claim__text {
+  width: calc(5 / var(--grid-columns) * (100% + var(--grid-gutter)) - var(--grid-gutter));
+  margin: var(--svc-claim-gap) 0 0 auto;
+  color: var(--color-secondary);
+  font-size: var(--svc-text); line-height: 1.4;
+}
+@media (max-width: 1024px), (max-width: 1400px) and (orientation: portrait) { .svc-claim__title { max-width: none; } .svc-claim__text { width: auto; margin-left: 20%; } }
+@media (max-width: 600px) { .svc-claim__text { margin-left: 0; } }
+
+/* Přechod (html.svc-live = JS bez omezeného pohybu, nastaví inline skript v head):
+   scéna je připnutá, scroll zvedá tmu se zvonem v canvasu (service-page.js).
+   Vrstvy: text o AI (0) → canvas s bílou a okrajem (1) → text hero (2). Tma canvasu je
+   průhledná, takže text o AI je vidět jen tam, kam už přechod došel. */
+.svc-live .svc-intro {
+  height: calc((1 + var(--svc-screens, 2.2)) * 100vh);
+  height: calc((1 + var(--svc-screens, 2.2)) * 100lvh);
+}
+.svc-live .svc-intro__stage {
+  position: sticky; top: 0;
+  height: 100vh; height: 100lvh;
+  overflow: hidden; isolation: isolate;
+}
+.svc-live .svc-intro:not(.is-ready) .svc-intro__stage { background: var(--color-white); }   /* než se vykreslí canvas */
+/* Jemné světlejší tóny tmy za textem o AI; ke spodní hraně scény odezní (nic se neusekne). */
+.svc-live .svc-intro.is-ready .svc-intro__stage {
+  background:
+    radial-gradient(ellipse 45% 38% at 18% 38%, rgb(var(--tone-dark)), rgb(var(--tone-dark) / 0.45) 45%, rgb(var(--tone-dark) / 0)),
+    radial-gradient(ellipse 32% 30% at 88% 64%, rgb(var(--tone-dark) / 0.8), rgb(var(--tone-dark) / 0));
+}
+.svc-intro__canvas { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; pointer-events: none; }
+.svc-live .svc-intro__band { display: none; }
+/* Text hero mizí po slovech (.svc-w) maskou kolmo na okraj přechodu, video po svislých pruzích
+   (service-page.js). Hero nemá vlastní vrstvu: video se násobí přímo s canvasem pod ním. */
+.svc-live .svc-intro__hero { position: absolute; inset: 0; z-index: auto; min-height: 0; background: none; }
+.svc-live .svc-intro__hero > * { position: relative; z-index: 2; }
+.svc-live .svc-claim {
+  position: absolute; inset: 0 0 auto; z-index: 0; height: 100vh; height: 100svh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding-top: calc(var(--site-bar-h) + env(safe-area-inset-top, 0px));
+}
+.svc-live .svc-intro:not(.is-ready) .svc-claim { visibility: hidden; }
+/* Slova a odstavec zůstávají na vlastní vrstvě: po dojezdu animace písmo necukne. */
+.svc-live .svc-claim .seq-word__inner { will-change: transform; }
+.svc-live .svc-claim__text { will-change: transform, opacity; }
+/* Header nad bílou: tmavé logo, zvuk i menu (každý prvek podle barvy pod ním, JS). */
+.service-page .site-sound { filter: invert(var(--svc-ink-l, 0)); }
+.service-page .site-bar__home { filter: invert(var(--svc-ink-c, 0)); }
+.service-page .site-menu-toggle { filter: invert(var(--svc-ink-r, 0)); }
+html.site-nav-open .service-page .site-bar > * { filter: none; }
+
+/* ── Sekce pod přechodem (pořadí jako na PC: spolupráce → technologie → portfolio) ─────── */
+.svc-flow {
+  display: flex; flex-direction: column; gap: var(--section-gap);
+  margin: var(--section-gap) 0;
+  color: var(--color-white);
+}
+/* Portfolio: mezera se počítá k prvnímu / poslednímu obsahu připnuté scény (název, karta,
+   „Všechny práce“), ne k jejímu okraji – prázdný pruh scény nahoře a dole odečte services-portfolio.js
+   (--seq-lead / --seq-tail). Všechny mezery mezi procesem, technologiemi, portfoliem a CTA jsou tak stejné.
+   Odečte se nejvýš mezera sekce: sousední sekce nesmí do připnuté scény zasáhnout (jinak by se
+   hýbala, zatímco carousel stojí) – kde je prázdný pruh scény vyšší než mezera, je mezera rovna jemu. */
+.svc-flow > .seq {
+  --seq-cover-fade: 50vh;
+  margin: calc(-1 * min(var(--seq-lead, 0px), var(--section-gap))) 0 calc(-1 * min(var(--seq-tail, 0px), var(--section-gap)));
+  background: transparent;
+  isolation: isolate; /* vlastní vrstva: tma (::before) leží nad pozadím stránky a pod scénou */
+}
+/* Pod připnutou scénou je čistá tma: tóny pozadí stránky (--tone-dark-field) se posouvají se stránkou
+   a za stojícím carouselem by ujížděly. Tóny scény jsou na .seq__stage (stojí s ní). Mimo sekci se tma
+   rozplyne do pozadí stránky – během připnutí je okno vždy celé uvnitř sekce, přechod tedy nikdy nevidí. */
+.svc-flow > .seq::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  inset: calc(-1 * var(--seq-cover-fade)) 0;
+  background: linear-gradient(transparent, var(--color-black) var(--seq-cover-fade), var(--color-black) calc(100% - var(--seq-cover-fade)), transparent);
+}
+.svc-flow > .svc-section { position: relative; z-index: 1; }
+/* Svislá kompozice (tablet, telefon na výšku): název se štítky o 8 px dál od karty než na homepage. */
+@media (max-width: 1024px) and (orientation: portrait), (max-width: 1023px) and (min-height: 501px), (max-width: 1400px) and (orientation: portrait) {
+  .svc-flow > .seq .seq-portfolio__info { bottom: calc(100% - var(--seq-card-top) + var(--seq-stack-gap) + 0.5rem); }
+}
+/* Telefon: mezera spolupráce → technologie = technologie → portfolio = portfolio → CTA (pruh scény
+   nad obsahem zaokrouhlený nahoru na 8 px, nejméně mezera sekce; dole nejméně spodní pruh scény). */
+@media (max-width: 600px) {
+  .svc-flow {
+    --svc-portfolio-gap: max(var(--section-gap), round(up, var(--seq-lead, 0px), 8px));
+    --svc-portfolio-tail-gap: max(var(--svc-portfolio-gap), round(up, var(--seq-tail, 0px), 8px)); /* portfolio → CTA */
+  }
+  .svc-flow > .svc-tools-section { margin-top: calc(var(--svc-portfolio-gap) - var(--section-gap)); }
+  .svc-flow > .seq {
+    margin-top: calc(var(--svc-portfolio-gap) - var(--section-gap) - var(--seq-lead, 0px));
+    margin-bottom: calc(var(--svc-portfolio-tail-gap) - var(--section-gap) - var(--seq-tail, 0px));
+  }
+}
+/* Telefon na výšku (svislá kompozice): karta → „Všechny práce“ stejně daleko jako štítky → karta, po 8 px. */
+@media (max-width: 600px) and (orientation: portrait), (max-width: 600px) and (min-height: 501px) {
+  .svc-flow > .seq { --svc-card-gap: round(var(--seq-stack-gap) + 0.5rem, 8px); --seq-stack-extra: 1.5rem; /* 2 × až 12 px navíc proti --seq-stack-gap */ }
+  .svc-flow > .seq .seq-portfolio__info { bottom: calc(100% - var(--seq-card-top) + var(--svc-card-gap)); }
+  .svc-flow > .seq .seq-portfolio__all { top: calc(var(--seq-card-top) + var(--seq-card-h) + var(--svc-card-gap)); }
+}
+/* Jemné světlejší tóny tmy (radiální přechody odezní uvnitř sekce, nic se neusekne). */
+.svc-steps-section { background: radial-gradient(ellipse 50% 50% at 50% 55%, rgb(var(--tone-dark) / 0.9), rgb(var(--tone-dark) / 0.35) 55%, rgb(var(--tone-dark) / 0)); }
+.svc-tools-section { background: radial-gradient(ellipse 45% 50% at 12% 50%, rgb(var(--tone-dark) / 0.8), rgb(var(--tone-dark) / 0)); }
+.svc-section { padding-inline: max(var(--page-gutter), env(safe-area-inset-left, 0px)) max(var(--page-gutter), env(safe-area-inset-right, 0px)); }
+
+/* Jak probíhá spolupráce */
+.svc-heading {
+  margin: 0 0 4rem;
+  font-size: var(--svc-title); font-weight: 300; line-height: 1.05; letter-spacing: -0.01em;
+  text-align: center; text-transform: uppercase;
+  /* Dole bílé písmo, nahoru do ztracena. */
+  background: linear-gradient(to top, var(--color-white) 25%, rgb(251 254 255 / 0) 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.svc-steps {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--svc-step-gap);
+  margin: 0; padding: 0; list-style: none;
+}
+/* Karta: stejné světlo jako CTA rám (glow-edge.css, statické). */
+.svc-step[data-glow-edge] {
+  --edge-radius: 1.5rem;
+  --edge-u: calc(var(--svc-step-pad) / 50);
+  display: flex; flex-direction: column;
+  min-height: 21rem; padding: var(--svc-step-pad);
+}
+.svc-step__title { margin: 1.5rem 0 0; font-size: var(--svc-step-title); font-weight: 300; line-height: 1.2; }
+.svc-step__text { margin: 1rem 0 0; color: var(--color-secondary); font-size: var(--svc-text); line-height: 1.4; }
+/* Číslo nahoře v malém kroužku (16 px, telefon 15 px), nadpis s textem vždy dole u spodní hrany karty
+   (22. 12. 2026 podle návrhu; dřív velké obrysové číslo dole). V HTML je číslo poslední – nahoru ho dá order. */
+.svc-step__number {
+  order: -1; align-self: flex-start; margin-bottom: auto;
+  display: grid; place-items: center; width: 2em; height: 2em;
+  border-radius: 50%; box-shadow: inset 0 0 0 1px var(--color-blue);
+  color: var(--color-white); font-size: 1rem; font-weight: 300; line-height: 1;
+  user-select: none;
+}
+.svc-dots { display: none; }
+@media (max-width: 1024px), (max-width: 1400px) and (orientation: portrait) {
+  /* Vodorovný carousel: aktivní karta na středu, sousední vykukují po stranách (i první karta
+     začíná uprostřed); rezerva nahoře (vnější záře karet míří nahoru) a dole. */
+  .svc-steps {
+    display: flex; gap: var(--svc-step-gap);
+    margin: -4rem calc(-1 * var(--page-gutter)) -2rem;
+    padding: 4rem 0 2rem calc((100vw - var(--svc-step-w)) / 2);
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    position: relative;
+    /* Pás ořezává přesah; vnější záře karet se v horní rezervě plynule ztratí (bez ostré hrany pod nadpisem). */
+    -webkit-mask-image: linear-gradient(transparent, #000 4rem);
+    mask-image: linear-gradient(transparent, #000 4rem);
+  }
+  .svc-steps::-webkit-scrollbar { display: none; }
+  .svc-steps { --svc-step-w: calc((100vw - var(--page-gutter) - 2 * var(--svc-step-gap)) / 2.2); }
+  /* Výška podle nejdelšího textu; nadpis drží od čísla odstup 1,5 rem. */
+  .svc-step[data-glow-edge] { flex: 0 0 var(--svc-step-w); scroll-snap-align: center; min-height: 0; }
+  /* Místo za poslední kartou, aby i ta dojela na střed (= své tečce). */
+  .svc-steps::after { content: ""; flex: 0 0 max(0px, (100vw - var(--svc-step-w)) / 2 - var(--svc-step-gap)); }
+  .svc-dots {
+    display: flex; width: max-content; margin: 3rem auto 0; padding: 0.25rem;
+    border-radius: var(--radius-pill); background: rgb(251 254 255 / 0.1);
+  }
+  .svc-dot {
+    display: grid; place-items: center; width: 1.25rem; height: 1.25rem; padding: 0;
+    border: 0; background: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .svc-dot::before {
+    content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%;
+    background: var(--color-secondary); transition: background-color 300ms var(--site-nav-ease, ease);
+  }
+  .svc-dot[aria-current="true"]::before { background: var(--color-white); }
+  .svc-dot:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 0; border-radius: 50%; }
+}
+@media (max-width: 600px) { .svc-steps { --svc-step-w: calc(100vw - 2 * var(--page-gutter)); } }
+/* Telefon: číslo karty 15 px. */
+@media (max-width: 600px) {
+  .svc-step__number { font-size: var(--text-small); }
+}
+@media (max-width: 600px) and (orientation: portrait) { .svc-step[data-glow-edge] { min-height: 24rem; } }
+
+/* Technologie */
+.svc-tools__title { margin: 0; font-size: var(--svc-claim); font-weight: 300; line-height: 1.05; letter-spacing: -0.01em; }
+.svc-tools { display: flex; flex-wrap: wrap; gap: var(--svc-icon-gap); margin: 2.5rem 0 0; padding: 0; list-style: none; }
+.svc-tools img { display: block; width: auto; height: var(--svc-icon); }
+@media (max-width: 1400px) { .svc-tools { margin-top: 2rem; } }
+
+/* 3D portfolio na tmavém pozadí: světlé texty a štítky, nápis dole jen o odstín světlejší než tma
+   (nápis je zatím skrytý, místo pro něj zůstává). Za kartou jemné světlejší tóny tmy. */
+.seq--dark { --seq-headline-color: color-mix(in srgb, var(--color-secondary) 15%, var(--color-black)); }
+.seq--dark .seq-portfolio__headline { visibility: hidden; }
+.seq--dark .seq__stage {
+  background:
+    radial-gradient(ellipse 42% 40% at 50% 52%, rgb(var(--tone-dark) / 0.9), rgb(var(--tone-dark) / 0.35) 55%, rgb(var(--tone-dark) / 0)),
+    radial-gradient(ellipse 40% 26% at 0% 74%, rgb(var(--tone-dark) / 0.7), rgb(var(--tone-dark) / 0));
+}
+.seq--dark .seq-portfolio { color: var(--color-white); }
+.seq--dark .seq-portfolio__tag { box-shadow: inset 0 0 0 1px var(--color-white); }
+.seq--dark .seq-card__link:focus-visible { outline-color: var(--color-white); }
+
+@media (prefers-reduced-motion: reduce) {
+  .svc-dot::before { transition: none; }
+}

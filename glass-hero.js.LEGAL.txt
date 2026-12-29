@@ -1,0 +1,2 @@
+Verze 81: fotografické hero neobsahuje Three.js ani jiný externí runtime.
+Název glass-hero.js zůstává zachovaný kvůli aktualizaci stávajícího webu.

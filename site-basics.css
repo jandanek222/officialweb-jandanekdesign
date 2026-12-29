@@ -1,0 +1,575 @@
+/* Globální design tokeny pro všechny stránky (site-basics.css se načítá poslední). */
+:root {
+  --color-blue: #01BAFE;
+  --color-black: #000609;
+  --color-white: #FBFEFF;
+  /* Jediné dvě šedé webu; jiné odstíny se z nich jen odvozují průhledností / color-mix. */
+  --color-secondary: #7F8284;          /* na černém pozadí */
+  --color-secondary-on-light: #6B6E70; /* na bílém pozadí */
+  --font-sans: "coolvetica", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --radius-pill: 999px;
+  --radius-media: 1rem;
+  --control-height: 2.625rem; /* standardní tlačítko 42 px; na webu jen výšky 72 / 60 / 42 / 36 px */
+  /* Okraj obsahu homepage a stránky soukromí (--page-gutter): 24 px, na mobilu (≤600) 16 px –
+     stejně jako header (--site-bar-gutter v site-header.css) → logo i obsah na jedné hraně.
+     Pevné px i na UHD a TV. Podstránky projektů mají vlastní rám (--project-gutter). */
+  --content-gutter: 24px;
+  /* Layout grid podle Figmy (desktop 1920): 12 sloupců, okraj = --content-gutter (24 px), mezera 16 px.
+     Šířka N sloupců v rámu obsahu: calc(N / var(--grid-columns) * (100% + var(--grid-gutter)) - var(--grid-gutter)). */
+  --grid-columns: 12;
+  --grid-gutter: 16px;
+  /* Jemné tónové přechody čistých ploch – vždy jen bližší odstín téže barvy (rgb složky):
+     tma se zlehka zesvětlí, bílá zlehka ztmaví. */
+  --tone-dark: 10 22 29;      /* o kousek světlejší #000609 */
+  --tone-light: 233 238 241;  /* o kousek tmavší #FBFEFF */
+  /* Tmavé pozadí stránek: měkká světlejší místa střídavě vlevo a vpravo. Dlaždice 200vh se
+     opakuje dolů a na svých hranách je průhledná → nikde žádný šev. Statické (bez přepočtu). */
+  --tone-dark-field:
+    radial-gradient(ellipse 62% 25% at 0% 25%, rgb(var(--tone-dark)), rgb(var(--tone-dark) / 0.45) 40%, rgb(var(--tone-dark) / 0)) 0 0 / 100% 200vh repeat-y,
+    radial-gradient(ellipse 62% 25% at 100% 75%, rgb(var(--tone-dark)), rgb(var(--tone-dark) / 0.45) 40%, rgb(var(--tone-dark) / 0)) 0 0 / 100% 200vh repeat-y;
+}
+/* Telefon = šířka ≤ 600 px (@media (max-width: 600px)); od 601 px platí tablet – iPad mini i telefon
+   naležato dostanou tabletové / PC rozložení podle své šířky (telefon naležato nemá vlastní pravidla).
+   Texty a tlačítka, které jsou na PC a tabletu 16 px, mají na telefonu 15 px (--text-small) – kromě
+   textů chlívků poptávky. Svislá mezera mezi sekcemi na mobilu je na všech stránkách
+   stejná (--section-gap-mobile).
+   Nadpisy (PC až telefon) jen ze stupnice 8 px: 8, 16, 24 … 96; mezery také v násobcích 8 px.
+   Plynulé zvětšování jen nad 1920 px (UHD přes velikost rem). */
+:root { --text-small: 0.9375rem; --section-gap-mobile: 4rem; }
+@media (max-width: 600px) { :root { --content-gutter: 16px; } }
+/* Bez posuvníku vpravo; stránka se dál posouvá kolečkem, dotykem i klávesnicí. */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #01BAFE;outline-offset:5px}
+
+.contact-privacy{margin:0 0 24px;font-size:16px;line-height:1.5;color:var(--color-secondary);max-width:40rem;overflow-wrap:anywhere}.contact-privacy a{color:#FBFEFF;text-decoration:underline;text-underline-offset:3px}.contact-privacy a:hover{color:#01BAFE}@media(max-width:600px){.contact-privacy{font-size:var(--text-small)}}
+
+/* Cookies – společné pro homepage, projekty i stavové stránky.
+   Světlý modrobílý panel; tlačítka a přepínače ve stejném plastickém stylu jako
+   tlačítka webu (proměnné --btn-* níže). */
+.cookie-panel {
+  --cookie-blue: #01BAFE;
+  --cookie-ink: #000609;
+  --cookie-ease: cubic-bezier(.16, 1, .3, 1);
+  --cookie-edge: 1.5rem;
+  --cookie-left: max(var(--cookie-edge), env(safe-area-inset-left, 0px));
+  --cookie-right: max(var(--cookie-edge), env(safe-area-inset-right, 0px));
+  --cookie-top: max(var(--cookie-edge), env(safe-area-inset-top, 0px));
+  --cookie-bottom: max(var(--cookie-edge), env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  position: fixed;
+  margin: 0;
+  max-width: calc(100% - var(--cookie-left) - var(--cookie-right));
+  max-height: calc(100vh - var(--cookie-top) - var(--cookie-bottom));
+  max-height: calc(100dvh - var(--cookie-top) - var(--cookie-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 1rem;
+  border: 1px solid transparent;
+  background:
+    radial-gradient(ellipse at 52% 56%, #c5f0ff 0%, #e5f7fc 62%, #FBFEFF 100%) padding-box,
+    linear-gradient(135deg, #FBFEFF 10%, #9ce8ff 53%, #01BAFE 85%) border-box;
+  color-scheme: light;
+  color: var(--cookie-ink);
+  font: 300 1rem/1.4 var(--font-sans);
+  letter-spacing: normal;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+  box-shadow: 0 .75rem 2.5rem rgb(0 6 9 / 16%);
+}
+.cookie-panel *, .cookie-panel *::before, .cookie-panel *::after { box-sizing: border-box; }
+.cookie-panel :is(h2, h3, p) { margin: 0; max-width: none; color: inherit; font: inherit; letter-spacing: normal; }
+.cookie-panel h2 { font-size: 1.25rem; line-height: 1.2; text-transform: uppercase; }
+.cookie-panel h3 { text-transform: uppercase; }
+.cookie-panel button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cookie-panel button:focus-visible { outline: 2px solid var(--cookie-ink); outline-offset: 2px; }
+
+.cookie-banner {
+  z-index: 2147482900;
+  right: var(--cookie-right);
+  bottom: var(--cookie-bottom);
+  width: 28rem;
+  padding: 1.5rem;
+}
+.cookie-banner[hidden], .cookie-settings:not([open]),
+:is(.is-nav-covered, .is-nav-leaving, .is-nav-revealing) .cookie-banner {
+  display: none !important;
+}
+/* Pod úvodním loaderem se lišta už neviditelně kreslí: její stíny a přechody si prohlížeč při první návštěvě překládá ~1 s
+   a dřív kvůli tomu stránka stála hned po loaderu. Nástup začne až po něm. */
+.cookie-banner { will-change: transform, opacity; }
+html.is-page-loading .cookie-banner:not([hidden]) { animation: none; opacity: .002; }
+.cookie-banner__copy p { margin-top: .5rem; }
+.cookie-banner__actions {
+  margin-top: 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+.cookie-banner__actions [data-cookie-settings] { grid-column: 1 / -1; }
+/* Bílá plastická varianta (Nastavení), plná je modrá – stejně jako tlačítka webu. */
+.cookie-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  min-width: 0;
+  padding: .5rem 1.5rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--btn-white-bg);
+  box-shadow: var(--btn-white-shadow);
+  color: var(--cookie-blue);
+  text-shadow: var(--btn-engrave-dark);
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;   /* i na úzkém telefonu jeden řádek = 42 px */
+}
+.cookie-button > span { position: relative; z-index: 1; }
+.cookie-button--solid {
+  background: var(--btn-blue-bg);
+  box-shadow: var(--btn-blue-shadow);
+  color: #FBFEFF;
+  text-shadow: var(--btn-engrave-light);
+}
+
+html.cookie-dialog-open, html.cookie-dialog-open body { overflow: hidden; overscroll-behavior: none; }
+html.cookie-dialog-open { scroll-behavior: auto; }
+.cookie-settings {
+  inset: var(--cookie-top) var(--cookie-right) var(--cookie-bottom) var(--cookie-left);
+  margin: auto;
+  width: 37.5rem;
+  height: max-content;
+  padding: 1.5rem;
+}
+.cookie-settings::backdrop {
+  background: rgb(130 192 218 / 18%);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+.cookie-settings h2 { padding-right: 3rem; }
+.cookie-settings h2:focus { outline: none; }
+.cookie-settings .cookie-settings__close {
+  position: absolute;
+  top: .5rem;
+  right: .5rem;
+  display: grid;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cookie-ink);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.cookie-settings__category { margin-top: 1.5rem; }
+.cookie-settings__category p { margin-top: .5rem; }
+/* Přepínač: zapuštěný žlábek, vystouplý bílý jezdec; zapnutý stav je modrý. */
+.cookie-switch {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: block;
+  width: 3.5rem;
+  height: 2rem;
+  margin-top: 1rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, var(--btn-white-shade), #FBFEFF);
+  box-shadow:
+    inset 0 .1em .12em rgb(0 6 9 / .3),
+    inset 0 -.05em .03em rgb(251 254 255 / .9);
+}
+.cookie-switch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--btn-blue-bg);
+  box-shadow: inset 0 .1em .12em rgb(0 6 9 / .35), inset 0 -.05em .03em rgb(251 254 255 / .4);
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+.cookie-switch[aria-checked="true"]::before { opacity: 1; }
+.cookie-switch__knob {
+  position: absolute;
+  top: .25rem;
+  left: .25rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #FBFEFF 40%, var(--btn-white-shade));
+  box-shadow:
+    inset 0 .06em .03em #FBFEFF,
+    inset 0 -.06em .06em rgb(0 6 9 / .14),
+    0 .08em .14em rgb(0 6 9 / .35);
+  transition: transform 320ms var(--cookie-ease);
+}
+.cookie-switch[aria-checked="true"] .cookie-switch__knob { transform: translateX(1.5rem); }
+.cookie-switch:disabled { cursor: default; opacity: .72; }
+
+.cookie-settings .cookie-confirm {
+  display: inline-flex;
+  vertical-align: top;
+  height: var(--control-height);
+  margin-top: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #FBFEFF;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.cookie-confirm__face {
+  --btn-h: var(--control-height); --btn-d: 2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  height: 100%;
+  padding: 0 var(--btn-inset) 0 1.5rem;
+  border-radius: inherit;
+  background: var(--btn-blue-bg);
+  box-shadow: var(--btn-blue-shadow);
+  text-shadow: var(--btn-engrave-light);
+  pointer-events: none;
+  transform: translate(var(--button-x, 0px), var(--button-y, 0px));
+  transition: transform 400ms var(--cookie-ease);
+}
+.cookie-confirm:focus-visible .cookie-confirm__face { transform: none; }
+.cookie-confirm__arrow {
+  display: grid;
+  place-items: center;
+  width: var(--btn-d);
+  height: var(--btn-d);
+  overflow: hidden;
+  border-radius: 50%;
+}
+.cookie-confirm__arrow svg {
+  grid-area: 1 / 1;
+  width: 1.25rem;
+  height: 1.25rem;
+  transition: transform 1200ms var(--cookie-ease);
+}
+.cookie-confirm .arrow-copy { transform: translate(-160%, 160%); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cookie-confirm:hover .arrow-main { transform: translate(160%, -160%); }
+  .cookie-confirm:hover .arrow-copy { transform: translate(0, 0); }
+}
+.cookie-banner:not([hidden]), .cookie-settings[open] { animation: cookie-enter 780ms var(--cookie-ease) both; }
+.cookie-panel.cookie-panel--leaving { animation: cookie-leave 180ms ease-in both; }
+.cookie-settings[open]::backdrop { animation: cookie-frost 420ms ease-out both; }
+.cookie-settings.cookie-panel--leaving::backdrop { animation: cookie-thaw 180ms ease-in both; }
+@keyframes cookie-enter { from { opacity: 0; transform: translateY(1.5rem); } to { opacity: 1; transform: none; } }
+@keyframes cookie-leave { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(.6rem); } }
+@keyframes cookie-frost { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cookie-thaw { from { opacity: 1; } to { opacity: 0; } }
+@media (max-width: 600px) {
+  .cookie-panel { --cookie-edge: 1rem; }
+  .cookie-banner, .cookie-settings { padding: 1rem; }
+  .cookie-banner__actions { margin-top: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cookie-panel, .cookie-panel::backdrop { animation: none !important; }
+  .cookie-switch::before, .cookie-switch__knob, .cookie-confirm__arrow svg { transition: none; }
+  .cookie-confirm__face { transition: none; transform: none; }
+}
+
+/* Nadpisy jsou na celém webu Coolvetica Light (22. 12. 2026 i na homepage – řez Book má jen hlavní text hero). */
+:root :is(h1, h2, h3, h4, h5, h6, .hero-copy__lead, .hero-copy__emphasis) {
+  font-family: var(--font-sans);
+  font-weight: 300;
+}
+
+/* ── Tlačítka se šipkou (celý web) ─────────────────────────────────────────
+   Fyzická, lehce matná plastová tlačítka nasvícená shora: světlejší horní hrana
+   s odleskem, sytý střed, tmavší spodek, měkké vnitřní stínování konců,
+   zapuštěný text i šipky. Jen statické gradienty a stíny (žádné animace).
+   - modrá varianta (hlavní tlačítka): bílé zapuštěné kolečko, modrá šipka
+   - bílá varianta (druhé tlačítko v hero): modré zapuštěné kolečko, bílá šipka
+   - samostatná kolečka (karty, šipky carouselu podstránek): vystouplá modrá koule
+   Mění se jen pozadí, stíny, barvy a stín textu/šipek; rozměry, odsazení,
+   typografie a animace zůstávají v CSS stránek. Barvy: #01BAFE, #FBFEFF, #000609
+   a jejich světlejší/tmavší odstíny. */
+:root {
+  --btn-blue-light: color-mix(in srgb, #01BAFE 62%, #FBFEFF);
+  /* Tlumená ocelová modrá horní části (modrá + bílá + tmavá) */
+  --btn-blue-steel: color-mix(in srgb, color-mix(in srgb, #01BAFE 56%, #FBFEFF) 80%, #000609);
+  --btn-blue-deep: color-mix(in srgb, #01BAFE 80%, #000609);
+  --btn-white-shade: color-mix(in srgb, #FBFEFF 86%, color-mix(in srgb, #01BAFE 40%, #000609));
+  /* Zapuštění: tmavá hrana nahoře, světlá dole */
+  --btn-engrave-light: 0 -0.06em 0 rgb(0 6 9 / 0.28), 0 0.06em 0 rgb(251 254 255 / 0.3);
+  --btn-engrave-dark: 0 -0.06em 0 rgb(0 6 9 / 0.3), 0 0.06em 0 rgb(251 254 255 / 0.9);
+  /* Ostrý, koncentrovaný stín položení na podklad */
+  --btn-lift: 0 0.12em 0.2em rgb(0 6 9 / 0.32);
+  /* Modrá varianta – povrch těla */
+  --btn-blue-bg:
+    radial-gradient(40% 120% at 92% 0%, rgb(251 254 255 / 0.55), rgb(251 254 255 / 0)),
+    linear-gradient(180deg, var(--btn-blue-steel) 0%, color-mix(in srgb, #01BAFE 80%, #FBFEFF) 42%, #01BAFE 72%, color-mix(in srgb, #01BAFE 90%, #000609) 100%);
+  --btn-blue-shadow:
+    inset 0 0.1em 0.04em rgb(251 254 255 / 0.65),
+    inset 0 0.22em 0.18em -0.08em rgb(251 254 255 / 0.25),
+    inset 0 -0.14em 0.16em rgb(0 6 9 / 0.3),
+    inset 0.35em 0 0.35em -0.25em rgb(0 6 9 / 0.2),
+    inset -0.45em 0 0.4em -0.25em rgb(0 6 9 / 0.26),
+    var(--btn-lift);
+  /* Bílá varianta – povrch těla s jemným modrým přechodem */
+  --btn-white-bg:
+    radial-gradient(55% 120% at 90% 0%, color-mix(in srgb, var(--btn-blue-steel) 70%, transparent), rgb(1 186 254 / 0)),
+    linear-gradient(180deg, #FBFEFF 0%, color-mix(in srgb, #FBFEFF 95%, #01BAFE) 55%, var(--btn-white-shade) 100%);
+  --btn-white-shadow:
+    inset 0 0.1em 0.04em rgb(251 254 255 / 0.95),
+    inset 0 -0.14em 0.18em rgb(0 6 9 / 0.2),
+    inset 0.35em 0 0.35em -0.25em rgb(0 6 9 / 0.12),
+    inset -0.45em 0 0.4em -0.25em rgb(0 6 9 / 0.16),
+    var(--btn-lift);
+}
+/* Geometrie tlačítek se šipkou (celý web). CSS stránky nastaví jen výšku těla --btn-h,
+   průměr kolečka --btn-d a u tlačítek s rámečkem jeho šířku --btn-frame. Kolečko má
+   k hornímu, spodnímu i pravému okraji stejný odstup --btn-inset = (výška − průměr) / 2
+   (pravý padding = odstup − rámeček). Tělo je pill (vnější radius = výška / 2), kolečko
+   má radius průměr / 2 = vnější radius − odstup: oba oblouky mají společný střed. */
+:is(.button-face, .cookie-confirm__face) {
+  --btn-inset: calc((var(--btn-h) - var(--btn-d)) / 2);
+}
+/* Tlačítka se šipkou mají na celém webu čisté barvy z CSS stránek (bez přechodů a stínů; 22. 12. 2026 sjednoceno
+   podle homepage). Plastický vzhled zůstal jen tlačítku Potvrdit v cookie liště (proměnné --btn-* výše). */
+.showcase-button__arrow { background: var(--color-white); color: var(--color-blue); }
+/* Potvrdit (cookies): bílé kolečko zapuštěné do modrého těla */
+.cookie-confirm__arrow {
+  background: radial-gradient(circle at 50% 72%, #FBFEFF 0%, #FBFEFF 42%, var(--btn-white-shade) 100%);
+  /* Prohlubeň: stín horní vnitřní stěny, osvětlená spodní stěna, lem díry v těle */
+  box-shadow:
+    inset 0 0.05em 0.02em rgb(0 6 9 / 0.3),
+    inset 0 0.16em 0.14em rgb(0 6 9 / 0.38),
+    inset 0 -0.06em 0.04em rgb(251 254 255 / 0.95),
+    0 0.05em 0.02em rgb(251 254 255 / 0.45),
+    0 -0.05em 0.04em rgb(0 6 9 / 0.3);
+  color: #01BAFE;
+  text-shadow: var(--btn-engrave-dark);
+}
+.cookie-confirm__arrow svg { filter: drop-shadow(0 -0.06em 0 rgb(0 6 9 / 0.3)) drop-shadow(0 0.06em 0 rgb(251 254 255 / 0.9)); }
+
+/* ── Hlavní tlačítka se šipkou jako „dock button“ na celém webu (podle videa reference; 22. 12. 2026 z homepage na všechny stránky) ──
+   V klidu je text v pilulce a vedle ní samostatné kolečko na celou výšku tlačítka. Při najetí
+   myší se pilulka protáhne pod kolečko, kolečko se soustředně zmenší na menší kruh (okraj --dock-i,
+   po celou dobu kruh), šipka proletí ven a vrátí se z druhé strany a celé tlačítko se lehce zmenší
+   (--dock-scale); text i levý okraj pilulky se přitom posunou o --dock-shift ke kolečku (menší mezera ve
+   spojeném tvaru, okraj textu zleva zůstává); po odjetí totéž pozpátku. Tvary kreslí jen clip-path (tělo = ::before, kolečko =
+   .showcase-button__arrow, ::after = podklad v barvě těla pod kolečkem, aby se pravý konec tlačítka
+   při proměně nezúžil), rozložení se při animaci nepřepočítává. Mezera mezi textem a kolečkem =
+   okraj textu + mezera v klidu, takže text v klidu leží v pilulce na středu. */
+:root :is(.hero-button, .showcase-button) .button-face {
+  --dock-i: calc(var(--btn-h) / 12);            /* okraj kolečka po najetí */
+  --dock-ch: calc(var(--btn-h) - 2 * var(--dock-i));   /* průměr kolečka po najetí */
+  --dock-gap: 0.125rem;                         /* mezera pilulka – kolečko v klidu */
+  --dock-scale: 0.95;                           /* lehké zmenšení celého tlačítka při najetí */
+  --dock-shift: calc(var(--dock-pad, 2rem) / 2);   /* o kolik se text a levý kraj pilulky při najetí přiblíží ke kolečku */
+  --dock-ease: cubic-bezier(0.16, 1, 0.3, 1);   /* křivka webu: rychlý nájezd, pomalý dojezd */
+  --dock-in: cubic-bezier(0.55, 0, 1, 0.45);    /* odlet šipky ven */
+  position: relative;
+  isolation: isolate;
+  /* --dock-pad = okraj textu v pilulce: 2 rem, hero 2,5 rem (.hero-button .button-face), telefon méně */
+  gap: calc(var(--dock-pad, 2rem) + var(--dock-gap));
+  padding: 0 0 0 calc(var(--dock-pad, 2rem) - var(--btn-frame, 0px));
+  background: transparent;
+  border-color: transparent;
+  transition: transform 400ms var(--dock-ease), scale 550ms var(--dock-ease);
+}
+:root :is(.hero-button, .showcase-button) .button-face::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--btn-frame, 0px));
+  z-index: -1;
+  border-radius: var(--radius-pill);
+  background: var(--dock-body, var(--color-blue));
+  clip-path: inset(0 calc(var(--btn-h) + var(--dock-gap)) 0 0 round calc(var(--btn-h) / 2));
+  transition: clip-path 550ms var(--dock-ease);
+  pointer-events: none;
+}
+:root :is(.hero-button, .showcase-button) .button-face::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--btn-frame, 0px));
+  z-index: -1;
+  background: var(--dock-body, var(--color-blue));
+  /* = kolečko v klidu, o 1 px menší: jeho okraj leží celý pod kolečkem (jinak by prosvítal vyhlazenou hranou kolečka jako světlý lem) */
+  clip-path: inset(1px 1px 1px calc(100% - var(--btn-h) + 1px) round calc(var(--btn-h) / 2 - 1px));
+  opacity: 0;
+  transition: opacity 0s 600ms;   /* zmizí až pod znovu celým kolečkem (40 + 550 ms) */
+  pointer-events: none;
+}
+/* Kolečko: kruh o průměru výšky tlačítka u pravého okraje; při najetí se clip-path soustředně zmenší
+   (všechny okraje o --dock-i, poloměr o totéž) – v každém snímku je to kruh se stejným středem. */
+:root :is(.hero-button, .showcase-button) .showcase-button__arrow {
+  width: var(--btn-h);
+  height: var(--btn-h);
+  margin-right: calc(-1 * var(--btn-frame, 0px));
+  border-radius: 0;
+  clip-path: inset(0 round calc(var(--btn-h) / 2));
+  transition: clip-path 550ms var(--dock-ease) 40ms;
+}
+:root :is(.hero-button, .showcase-button) .button-face > :first-child {
+  transition: translate 550ms var(--dock-ease);
+}
+/* Odlet a návrat šipky jdou těsně po sobě (kolečko není nikdy prázdné ani nejsou vidět dvě šipky naráz). */
+:root :is(.hero-button, .showcase-button) .button-arrow__icon--main {
+  transition: transform 650ms var(--dock-ease) 150ms;
+}
+:root :is(.hero-button, .showcase-button) .button-arrow__icon--copy {
+  transform: translate(-200%, 200%);   /* parkuje dál než ±160 %, aby roh šipky při proměně kolečka nevykoukl */
+  transition: transform 240ms var(--dock-in);
+}
+@media (hover: hover) and (pointer: fine) {
+  :root :is(.hero-button, .showcase-button):hover .button-face { scale: var(--dock-scale); }
+  :root :is(.hero-button, .showcase-button):hover .button-face::before {
+    clip-path: inset(0 0 0 var(--dock-shift) round calc(var(--btn-h) / 2));
+  }
+  :root :is(.hero-button, .showcase-button):hover .button-face > :first-child { translate: var(--dock-shift) 0; }
+  :root :is(.hero-button, .showcase-button):hover .button-face::after { opacity: 1; transition: none; }
+  :root :is(.hero-button, .showcase-button):hover .showcase-button__arrow {
+    clip-path: inset(var(--dock-i) round calc(var(--dock-ch) / 2));
+  }
+  :root :is(.hero-button, .showcase-button):hover .button-arrow__icon--main {
+    transform: translate(200%, -200%);
+    transition: transform 240ms var(--dock-in) 60ms;
+  }
+  :root :is(.hero-button, .showcase-button):hover .button-arrow__icon--copy {
+    transform: translate(0, 0);
+    transition: transform 650ms var(--dock-ease) 200ms;
+  }
+}
+/* Dotyk: ťuknutí přehraje totéž co najetí myší (is-tapped na 900 ms přidá skript tlačítek: portfolio-buttons / site-sections.js). */
+:root :is(.hero-button, .showcase-button).is-tapped .button-face { scale: var(--dock-scale); }
+:root :is(.hero-button, .showcase-button).is-tapped .button-face::before {
+  clip-path: inset(0 0 0 var(--dock-shift) round calc(var(--btn-h) / 2));
+}
+:root :is(.hero-button, .showcase-button).is-tapped .button-face > :first-child { translate: var(--dock-shift) 0; }
+:root :is(.hero-button, .showcase-button).is-tapped .button-face::after { opacity: 1; transition: none; }
+:root :is(.hero-button, .showcase-button).is-tapped .showcase-button__arrow {
+  clip-path: inset(var(--dock-i) round calc(var(--dock-ch) / 2));
+}
+:root :is(.hero-button, .showcase-button).is-tapped .button-arrow__icon--main {
+  transform: translate(200%, -200%);
+  transition: transform 240ms var(--dock-in) 60ms;
+}
+:root :is(.hero-button, .showcase-button).is-tapped .button-arrow__icon--copy {
+  transform: translate(0, 0);
+  transition: transform 650ms var(--dock-ease) 200ms;
+}
+/* Druhé tlačítko v hero: bílá výplň místo obrysu, kolečko modré s bílou šipkou beze změny. */
+:root .hero-button--outline { color: var(--color-black); }
+:root .hero-button--outline .button-face { --dock-body: var(--color-white); }
+/* Odeslaná poptávka: tělo celé, kolečko zmenšené (průměr --dock-ch, okraj --dock-i) – jeho šířku protáhne skript. */
+:root .contact-submit.is-sent .button-face::before { clip-path: inset(0 0 0 0 round calc(var(--btn-h) / 2)); }
+:root .contact-submit.is-sent .showcase-button__arrow {
+  top: var(--dock-i);
+  right: var(--dock-i);
+  bottom: var(--dock-i);
+  width: var(--dock-ch);
+  height: auto;
+  margin-right: 0;
+  border-radius: var(--radius-pill);
+  clip-path: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root :is(.hero-button, .showcase-button) .button-face,
+  :root :is(.hero-button, .showcase-button) .button-face::before,
+  :root :is(.hero-button, .showcase-button) .button-face::after,
+  :root :is(.hero-button, .showcase-button) .button-face > :first-child,
+  :root :is(.hero-button, .showcase-button) .showcase-button__arrow,
+  :root :is(.hero-button, .showcase-button) .showcase-button__arrow svg { transition: none !important; }
+}
+
+/* Zvýrazněná slova – jen na podstránkách služeb (homepage, navigace ani projekty je nemají):
+   svislý přechod zdola modrá #01BAFE, nahoře světlejší odstín téže modré (ne čistě bílá).
+   Na víc řádcích dostane každý řádek vlastní přechod. */
+:root { --text-gradient: linear-gradient(to top, #01BAFE 0%, color-mix(in srgb, #01BAFE 38%, #FBFEFF) 100%); }
+.text-gradient {
+  background-image: var(--text-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  text-shadow: none;
+}
+
+/* Tlačítko se swapem (zatím Zpět v poptávce a Zpátky nahoru v patičce homepage): text v tlačítku
+   42 px jen s modrým obrysem, šipka v samostatné modré kuličce s bílou šipkou, bez stínů. Při najetí kulička
+   na jedné straně zmizí a na druhé vyroste (text se posune o kuličku), po odjezdu zpět.
+   Jen transformy – rozměr tlačítka se nemění. */
+.swap-button {
+  --swap-h: 2.625rem;
+  --swap-gap: 0.0625rem;
+  --swap-shift: calc(var(--swap-h) + var(--swap-gap));
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: var(--swap-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-white);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.swap-button[hidden] { display: none; }
+.swap-button__label {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 1.5rem;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 0.0625rem var(--color-blue);   /* obrys bez změny rozměru */
+  white-space: nowrap;
+}
+.swap-button__ball {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--swap-h);
+  height: var(--swap-h);
+  border-radius: 50%;
+  background: var(--color-blue);
+  color: var(--color-white);
+}
+.swap-button__ball svg { display: block; width: 1rem; height: 1rem; }
+/* Telefon: texty, které jsou na PC a tabletu 16 px, mají 15 px (tlačítka se swapem i cookie lišta včetně nadpisů). */
+@media (max-width: 600px) {
+  .swap-button { font-size: var(--text-small); }
+  .cookie-panel { font-size: var(--text-small); }
+  .cookie-settings .cookie-confirm { font-size: var(--text-small); }
+}
+/* Kuličky rostou a mizí u vnějších okrajů tlačítka, takže během přechodu přiléhají k textu z obou stran. */
+.swap-button__ball--tail { margin-left: var(--swap-gap); transform-origin: 100% 50%; }
+.swap-button__ball--lead { position: absolute; top: 0; left: 0; transform: scale(0); transform-origin: 0 50%; }
+.swap-button__label,
+.swap-button__ball { transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1); }
+@media (hover: hover) {
+  .swap-button:hover .swap-button__label { transform: translateX(var(--swap-shift)); }
+  .swap-button:hover .swap-button__ball--lead { transform: scale(1); }
+  .swap-button:hover .swap-button__ball--tail { transform: scale(0); }
+}
+/* Dotyk: totéž po ťuknutí (třídu přidá a po 700 ms odebere skript tlačítek). */
+.swap-button.is-swapped .swap-button__label { transform: translateX(var(--swap-shift)); }
+.swap-button.is-swapped .swap-button__ball--lead { transform: scale(1); }
+.swap-button.is-swapped .swap-button__ball--tail { transform: scale(0); }
+@media (prefers-reduced-motion: reduce) {
+  .swap-button__label,
+  .swap-button__ball { transition: none; }
+}

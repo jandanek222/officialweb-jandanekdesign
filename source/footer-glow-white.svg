@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1000" viewBox="0 0 2000 1000" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="mist">
+      <stop stop-color="#FBFEFF" stop-opacity=".56"/>
+      <stop offset=".4" stop-color="#FBFEFF" stop-opacity=".25"/>
+      <stop offset=".75" stop-color="#FBFEFF" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#FBFEFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="spread">
+      <stop stop-color="#FBFEFF"/>
+      <stop offset=".38" stop-color="#FBFEFF" stop-opacity=".87"/>
+      <stop offset=".67" stop-color="#FBFEFF" stop-opacity=".43"/>
+      <stop offset=".85" stop-color="#FBFEFF" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#FBFEFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="hotspot">
+      <stop stop-color="#FBFEFF"/>
+      <stop offset=".38" stop-color="#FBFEFF" stop-opacity=".98"/>
+      <stop offset=".65" stop-color="#FBFEFF" stop-opacity=".65"/>
+      <stop offset=".84" stop-color="#FBFEFF" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#FBFEFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="1090" cy="970" rx="710" ry="355" fill="url(#mist)"/>
+  <ellipse cx="1080" cy="1005" rx="1050" ry="290" fill="url(#spread)"/>
+  <ellipse cx="1000" cy="940" rx="490" ry="190" fill="url(#hotspot)"/>
+</svg>

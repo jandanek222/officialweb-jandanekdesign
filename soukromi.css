@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+:root { --page-gutter: var(--content-gutter); } /* barvy a písmo: globální tokeny v site-basics.css */
+/* Stejný boční rám jako homepage (.page-frame): společná obsahová hrana 24 / 16 px (mobil)
+   (--content-gutter v site-basics.css). */
+html { color-scheme: dark; font-size: max(16px, .8333333333vw); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--tone-dark-field), var(--color-black); color: var(--color-white); font-family: var(--font-sans); font-weight: 300; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--color-blue); color: var(--color-white); }
+/* Texty zásad: jen v obsahu stránky, patička (styly2.css) má vlastní vzhled. */
+main a { color: inherit; text-underline-offset: .25rem; }
+main a:hover { color: var(--color-blue); }
+main { padding: 4rem max(var(--page-gutter), env(safe-area-inset-right, 0px)) 6rem max(var(--page-gutter), env(safe-area-inset-left, 0px)); overflow-wrap: anywhere; }
+main h1 { font-size: 4rem; font-weight: 400; letter-spacing: -.025em; line-height: 1.1; margin: 0 0 2rem; }
+main h2 { font-size: 2rem; line-height: 1.25; font-weight: 400; letter-spacing: -.015em; margin: 0 0 1.5rem; }
+main :is(p, li) { font-size: 1rem; line-height: 1.65; color: var(--color-secondary); }
+main p { margin: 0 0 1rem; }
+.privacy-page main strong { font-weight: 400; color: var(--color-white); }
+.intro { font-size: 1.5rem; line-height: 1.4; }
+.updated { font-size: var(--text-small); margin-top: 1.5rem; }
+main section { margin-top: 4rem; }
+main ul { padding-left: 1.5rem; margin: 0 0 1.5rem; }
+main li + li { margin-top: 1rem; }
+@media (max-width: 1400px) { main h1 { font-size: 3rem; } }   /* tablet jako nadpisy stránek služeb */
+@media (max-width: 600px) {
+  main { padding-block: 2rem 4rem; }
+  main h1 { font-size: 2rem; }
+  main h2 { font-size: 1.5rem; }
+  main :is(p, li) { font-size: var(--text-small); }
+  .intro { font-size: 1.125rem; }
+  main section { margin-top: 3rem; }
+}

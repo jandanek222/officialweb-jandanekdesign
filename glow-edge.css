@@ -1,0 +1,105 @@
+/* Světelný vzhled – společný pro tlačítka služeb, CTA rám a karty (podle reference z Figmy,
+   v barvách webu): tmavé nitro s jemným přechodem tmy webu do světlejšího tónu tmy,
+   světlo shora (reference otočená o 180°): zevnitř u horní hrany tenká čistě bílá linka, pod ní modrá
+   #01BAFE, která se dolů ztrácí (vnitřní stíny 1–4 reference), zvenku nad prvkem modrá záře do ztracena. Odstíny modré: světlejší = #01BAFE
+   o 30 % k bílé, tmavší = #01BAFE o 20 % k tmě (stejný vztah jako barvy reference). Vše jsou statické vrstvy (box-shadow), nic se nepřepočítává při scrollu.
+   Lokální zesílení u kurzoru (jen tlačítka služeb) je jediný posouvaný bod (glow-edge.js);
+   CTA a karty s data-glow-edge="static" na kurzor nereagují.
+   Parametry (lze přepsat na konkrétní komponentě):
+     --edge-u        1 px reference (dlaždice 400 × 400 px) – měřítko všech stínů
+     --edge-glow     síla vnější modré záře (0–1)
+     --edge-hl       intenzita lokálního zesílení u kurzoru
+     --edge-spot     velikost světelného bodu u kurzoru
+     --edge-speed    rychlost reakce světla
+     --edge-radius   zaoblení komponenty */
+[data-glow-edge] {
+  --edge-u: 0.25px;
+  --edge-glow: 1;
+  --edge-hl: 1;
+  --edge-spot: 8rem;
+  --edge-speed: 280ms;
+  --edge-radius: 999px;
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--edge-radius);
+}
+.glow-edge__fx,
+.glow-edge__spot { position: absolute; pointer-events: none; }
+/* Nitro a vnitřní stíny 1, 2 a 4 reference + vnější modrá záře nahoru (vlastní vrstva). */
+.glow-edge__fx {
+  inset: 0; z-index: -2;
+  border-radius: inherit;
+  background: linear-gradient(rgb(var(--tone-dark)), var(--color-black));
+  box-shadow:
+    inset 0 calc(-6 * var(--edge-u)) calc(6 * var(--edge-u)) calc(-2 * var(--edge-u)) rgb(1 186 254 / 0.15),
+    inset 0 calc(40 * var(--edge-u)) calc(30 * var(--edge-u)) calc(-8 * var(--edge-u)) rgb(76 206 254 / 0.5),
+    inset 0 calc(80 * var(--edge-u)) calc(60 * var(--edge-u)) calc(-30 * var(--edge-u)) rgb(1 150 205),
+    0 calc(-40 * var(--edge-u)) calc(120 * var(--edge-u)) calc(-40 * var(--edge-u)) rgb(1 186 254 / calc(0.6 * var(--edge-glow))),
+    0 calc(-80 * var(--edge-u)) calc(240 * var(--edge-u)) calc(-60 * var(--edge-u)) rgb(1 150 205 / calc(0.35 * var(--edge-glow)));
+  will-change: transform;
+}
+/* Vnitřní stín 3 reference: čistě bílá jen jako tenká linka přímo na horní hraně (bez rozšíření
+   do stran → nezasahuje do boků, jen sleduje oblouk rohů), dál ji přebírá modrá. Plus Lighter. */
+.glow-edge__fx::before {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 max(3px, calc(6 * var(--edge-u))) max(2px, calc(4 * var(--edge-u))) 0 rgb(251 254 255);
+  mix-blend-mode: plus-lighter;
+}
+/* Světelný bod pod nitrem: vidět je jen jeho vnější polovina u obrysu. */
+.glow-edge__spot {
+  left: 0; top: 0; z-index: -3;
+  width: var(--edge-spot); height: var(--edge-spot);
+  margin: calc(var(--edge-spot) / -2) 0 0 calc(var(--edge-spot) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side,
+    rgb(251 254 255 / calc(0.95 * var(--edge-hl))) 0,
+    rgb(251 254 255 / calc(0.55 * var(--edge-hl))) 14%,
+    rgb(1 186 254 / calc(0.6 * var(--edge-hl))) 32%,
+    rgb(1 186 254 / calc(0.2 * var(--edge-hl))) 62%,
+    rgb(1 186 254 / 0) 100%);
+  opacity: 0;
+  transition: opacity var(--edge-speed) ease-out;
+  will-change: transform, opacity;
+}
+/* Bod plynule sleduje kurzor jen během najetí; při vstupu se neposouvá z rohu. */
+.is-edge-lit > .glow-edge__spot {
+  opacity: 1;
+  transition: opacity var(--edge-speed) ease-out, transform var(--edge-speed) cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .glow-edge__spot, .is-edge-lit > .glow-edge__spot { transition: none; }
+}
+
+/* ── Tlačítka služeb ───────────────────────────────────────────────────── */
+/* Měřítko podle výšky tlačítka (--seq-service-h = 400 px reference). Při zmenšování masky loga
+   vnější záře slábne spolu s tlačítky (services-portfolio.js). */
+.seq-service[data-glow-edge] {
+  --edge-u: calc(var(--seq-service-h) / 400);
+  --edge-spot: 6.5em;
+  --edge-glow: var(--seq-service-glow, 1);
+}
+
+/* ── CTA rám (formulář + fotografie) ───────────────────────────────────── */
+/* Stejný vzhled, statický. Záře zevnitř shora zůstává v pásu rámu (--cta-pad), takže
+   nezasahuje do tlačítka ani do textů: 1 px reference = okraj / 60. */
+.contact-layout[data-glow-edge] {
+  --cta-pad: round(nearest, clamp(2rem, 1.7vw, 2.25rem), 0.5rem);   /* po 8 px: 32 px všude, víc jen nad 2118 px */
+  --cta-image-radius: 2rem;
+  --edge-radius: calc(var(--cta-image-radius) + var(--cta-pad));
+  --edge-u: calc(var(--cta-pad) / 60);
+  padding: var(--cta-pad);   /* rám sahá na hranu obsahu (--page-gutter) jako footer */
+}
+/* Vnější záře u okraje nesmí rozšířit stránku do strany (vodorovný posuvník). */
+.contact-section { overflow-x: clip; }
+@media (max-width: 1400px) { .contact-layout[data-glow-edge] { --cta-image-radius: 1.5rem; } }
+/* Telefon: víc místa uvnitř rámu (32 px); záře zůstává v měřítku 16px okraje. */
+@media (max-width: 600px) {
+  .contact-layout[data-glow-edge] { --cta-image-radius: 1rem; --cta-pad: 2rem; --edge-u: calc(1rem / 60); }
+}
+/* Tablet (601–1400 px): uvnitř rámu také 32 px jako na PC a telefonu
+   (dřív 16 px), záře zůstává v měřítku 16px okraje jako dřív. */
+@media (min-width: 601px) and (max-width: 1400px) {
+  .contact-layout[data-glow-edge] { --cta-pad: 2rem; --edge-u: calc(1rem / 60); }
+}

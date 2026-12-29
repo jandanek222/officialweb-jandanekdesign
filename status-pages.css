@@ -1,0 +1,37 @@
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:var(--tone-dark-field),#000609;color:#FBFEFF;font-family:var(--font-sans);font-weight:300}a{color:inherit}header{padding:32px clamp(24px,6vw,120px)}header img{width:128px;height:auto}main{max-width:1000px;margin:auto;padding:64px 24px 96px;min-height:70svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}.eyebrow{color:#01BAFE;letter-spacing:.08em;font-size:16px}h1{font-weight:400;letter-spacing:-.04em;font-size:clamp(40px,6vw,80px);line-height:1.05;margin:24px 0}p{max-width:620px;font-size:20px;line-height:1.5;color:var(--color-secondary)}.actions{display:flex;flex-wrap:wrap;align-items:center;gap:24px;margin-top:24px}.button{display:inline-flex;align-items:center;gap:24px;text-decoration:none;border:1px solid #01BAFE;border-radius:999px;padding:8px 8px 8px 24px;background:#01BAFE;color:#000609;font-size:16px;min-height:60px}.arrow{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#FBFEFF;overflow:hidden}.arrow span{display:block}.button:hover .arrow span,.button:focus-visible .arrow span{animation:arrow .45s cubic-bezier(.65,0,.35,1)}a:focus-visible{outline:2px solid #FBFEFF;outline-offset:6px}footer{padding:24px clamp(24px,6vw,120px);font-size: var(--text-small);color:var(--color-secondary)}@keyframes arrow{0%{transform:translate(0,0)}49%{transform:translate(32px,-32px)}50%{transform:translate(-32px,32px)}100%{transform:translate(0,0)}}@media(max-width:600px){header{padding:24px}header img{width:80px}main{padding-top:32px}p{font-size:16px}.button{font-size: var(--text-small)}}@media(prefers-reduced-motion:reduce){.button .arrow span{animation:none!important}}
+
+/* Chybová stránka používá stejnou světelnou plochu jako závěry projektů.
+   Pevná poloha a natočení ponechají světlý lem ve spodní části. */
+.not-found-page .not-found-main {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  max-width: none;
+  justify-content: normal;
+  padding: clamp(2rem, 7svh, 4.5rem) max(1rem, env(safe-area-inset-right, 0px)) 1rem max(1rem, env(safe-area-inset-left, 0px));
+  overflow: clip;
+  text-align: center;
+}
+.not-found-main .ambient-light__orb {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(180deg);
+}
+.not-found-copy {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: clamp(.9rem, 2.5svh, 1.65rem);
+  gap: round(nearest, clamp(1rem, 2.5svh, 1.5rem), 0.5rem);
+}
+.not-found-copy h1 { display: grid; justify-items: center; gap: 1rem; margin: 0; color: #fbfeff; font-weight: 300; }
+.not-found-code { font-size: clamp(7rem, min(12vw, 25svh), 14rem); font-size: round(down, clamp(7rem, min(12vw, 25svh), 14rem), 0.5rem); line-height: .93; letter-spacing: -.045em; }
+.not-found-title { font-size: clamp(1.45rem, 1.65vw, 2rem); font-size: round(nearest, clamp(1.5rem, 1.65vw, 2rem), 0.5rem); line-height: 1.15; letter-spacing: -.02em; text-transform: uppercase; }
+.not-found-copy p { max-width: 26rem; margin: .5rem 0 0; color: var(--color-secondary); font: 300 var(--text-small)/1.3 var(--font-sans); }
+.not-found-copy .project-button { font-size: var(--text-small); }
+/* Tablet: číslo na výšku i na šířku stejně velké. */
+@media (min-width: 601px) and (max-width: 1400px) { .not-found-code { font-size: 8rem; } .not-found-copy { gap: 1.5rem; } }

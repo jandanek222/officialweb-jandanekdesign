@@ -1,0 +1,157 @@
+/* Všechny práce (prace.html): světlá plocha s názvem, obory a popisem karty nahoře
+   a kruhem karet (prace.js), který zdola zakrývá přechod do pozadí. */
+.works {
+  --works-bg: var(--color-white);
+  --works-card-w: clamp(5.5rem, 12.5vw, 18rem);    /* karta nahoře; poměr 1600 : 2320 jako karty 3D carouselu */
+  position: relative;
+  padding-top: calc(var(--site-bar-h, 6rem) + 1rem + env(safe-area-inset-top, 0px));
+  background: var(--works-bg);
+  color: var(--color-black);
+  overflow: clip;
+}
+
+/* Třídění podle oboru (prace.js): 42 px vysoká tlačítka, aktivní plné modré. */
+.works__filters {
+  position: relative; z-index: 2;
+  display: flex; flex-wrap: wrap; gap: 0.5rem;
+  margin-bottom: 3rem;
+  padding-inline: max(var(--page-gutter), env(safe-area-inset-left, 0px)) max(var(--page-gutter), env(safe-area-inset-right, 0px));
+}
+.works__filter {
+  position: relative; isolation: isolate; overflow: hidden;
+  height: 2.625rem; padding: 0 1.5rem; border: 0; border-radius: 999px;
+  background: transparent; box-shadow: inset 0 0 0 1px var(--color-blue);
+  color: var(--color-black); font: inherit; font-size: 1rem; line-height: 1; cursor: pointer;
+  transition: color 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Najetí myší: modrá výplň se rozlije z místa vstupu a stáhne do místa výstupu (prace.js). */
+.works__filter::before {
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  left: var(--choice-x, 50%); top: var(--choice-y, 50%);
+  width: var(--choice-diameter, 25rem); height: var(--choice-diameter, 25rem);
+  border-radius: 50%; background: var(--color-blue);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 1350ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.works__filter.is-hovered { color: var(--color-white); }   /* text bílý spolu s modrou výplní */
+.works__filter.is-hovered::before { transform: translate(-50%, -50%) scale(1); }
+.works__filter > span { position: relative; z-index: 1; }
+.works__filter[aria-pressed="true"] { background: var(--color-blue); color: var(--color-white); cursor: default; }
+.works__filter:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .works__filter, .works__filter::before { transition: none; } }
+
+/* Název, pod ním obory a popis (od 601 px v levém sloupci až do půlky). */
+.works__head {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding-inline: max(var(--page-gutter), env(safe-area-inset-left, 0px)) max(var(--page-gutter), env(safe-area-inset-right, 0px));
+}
+.works__info, .works__desc { text-align: left; width: 100%; }
+.works__title {
+  margin: 0; font-size: clamp(2.5rem, 2.5vw, 4.5rem); font-size: clamp(2.5rem, round(down, 2.5vw, 0.5rem), 4.5rem);
+  font-weight: 400; line-height: 1.1; text-transform: uppercase;
+}
+.works__tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.works__tag {
+  display: inline-flex; align-items: center; height: 2rem; padding: 0 1rem;
+  border-radius: 999px; box-shadow: inset 0 0 0 1px var(--color-black);
+  font-size: 0.9375rem; line-height: 1.2;
+}
+.works__desc { margin: 1.5rem 0 0; color: var(--color-secondary-on-light); font-size: 1rem; line-height: 1.5; }
+/* Slova názvu vyjíždí každé ze své masky (prace.js). */
+.works__word { display: inline-block; overflow: hidden; vertical-align: top; padding-block: 0.12em 0.06em; margin-block: -0.12em -0.06em; }
+.works__word > span { display: inline-block; }
+
+/* Oblouk: výšku a střed počítá prace.js (--works-ring-h); dolní část zakrývá přechod.
+   Hlavička má min. výšku nejvyšší práce (prace.js), takže oblouk při změně názvu neposkočí. */
+.works__ring {
+  position: relative;
+  height: var(--works-ring-h, 70vh);
+  margin-top: 4rem;
+  isolation: isolate;   /* karty mají z-index podle polohy na oblouku (do 63), přechod je nad všemi */
+  cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.works__ring.is-dragging { cursor: grabbing; }
+.works__ring::after {
+  content: ""; position: absolute; z-index: 101; inset: auto 0 0; height: 62%;
+  background: linear-gradient(rgb(251 254 255 / 0), var(--works-bg) 78%);
+}
+.works-card {
+  position: absolute; left: 0; top: 0;
+  width: var(--works-card-w); aspect-ratio: 1600 / 2320;   /* jako karty 3D carouselu (--seq-card-ratio) */
+  margin: calc(var(--works-card-w) * -0.725) 0 0 calc(var(--works-card-w) / -2);   /* střed karty v bodě 0,0 (½ × 2320 / 1600) */
+  overflow: hidden; border-radius: calc(var(--works-card-w) * 0.07);
+  background: rgb(var(--tone-light)); opacity: 0;
+  will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent;
+}
+.works-card:not(.is-front) { cursor: inherit; }   /* boční karty jen táhnout, kliknout jde na kartu nahoře */
+.works-card[hidden] { display: none; }
+.works-card.is-split { display: grid; grid-template-rows: 1fr 1fr; }
+.works-card__logo { position: relative; background: var(--logo-bg); }
+.works-card__logo img { position: absolute; inset: 29% 21%; width: 58%; height: 42%; object-fit: contain; }
+.works-card__media { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; pointer-events: none; }
+.works-card:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 3px; }
+
+.works-page .site-footer { padding-top: 7.5rem; }
+
+/* PC i tablet (od 601 px, 22. 12. 2026 podle návrhu): dva sloupce s mezerou 48 px – vlevo název, obory a popis
+   až do půlky, vpravo tlačítka třídění zarovnaná doprava, svisle na středu prvního řádku názvu (1,1 em);
+   oblouk karet pod nimi přes celou šířku. */
+@media (min-width: 601px) {
+  .works {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3rem; align-content: start;
+    padding-top: calc(var(--site-bar-h, 6rem) + 4rem + env(safe-area-inset-top, 0px));
+  }
+  .works__head { grid-area: 1 / 1; padding-right: 0; }
+  .works__filters {
+    grid-area: 1 / 2; align-self: start; justify-content: flex-end; margin: 0; padding-left: 0;
+    margin-top: calc((clamp(2.5rem, 2.5vw, 4.5rem) * 1.1 - 2.625rem) / 2);
+    margin-top: calc((clamp(2.5rem, round(down, 2.5vw, 0.5rem), 4.5rem) * 1.1 - 2.625rem) / 2);
+  }
+  .works__ring { grid-column: 1 / -1; margin-top: 0; }   /* karty blíž pod popisem (podle návrhu) */
+}
+/* PC: mezera mezi sloupci široká jako další sloupec – 3 stejné sloupce s mezerami 48 px (název, obory a popis
+   v prvním, tlačítka třídění ve třetím, druhý prázdný). */
+@media (min-width: 1025px) and (orientation: landscape), (min-width: 1401px) {
+  .works {
+    grid-template-columns:
+      max(var(--page-gutter), env(safe-area-inset-left, 0px)) minmax(0, 1fr) 3rem minmax(0, 1fr) 3rem minmax(0, 1fr)
+      max(var(--page-gutter), env(safe-area-inset-right, 0px));
+    column-gap: 0;
+  }
+  .works__head { grid-area: 1 / 2; padding-inline: 0; }
+  .works__filters { grid-area: 1 / 6; padding-inline: 0; }
+}
+/* PC do 1920 px: karta podle výšky okna nejvýš 240 px, aby nebyla menší než na tabletu. */
+@media (min-width: 1401px) and (max-width: 1919px) {
+  .works { --works-card-w: max(12.5vw, min((100svh - 27.5rem) * 0.63, 15rem)); }
+}
+/* PC s oknem blízko 4 : 3 (monitory 5 : 4): větší karty – na širokých zůstává 12,5vw. */
+@media (min-width: 1401px) and (max-aspect-ratio: 3 / 2) {
+  .works { --works-card-w: clamp(5.5rem, 22vw, 24rem); }
+}
+/* Tablet (601–1400 px): větší název a velký oblouk –
+   karta 36vw, nanejvýš tak, aby se na výšku okna vešla pod hlavičku. */
+@media (min-width: 601px) and (max-width: 1400px) {
+  .works {
+    --works-card-w: clamp(8rem, (100svh - 26rem) * 0.63, 36vw);
+    padding-top: calc(var(--site-bar-h, 6rem) + 3rem + env(safe-area-inset-top, 0px));
+  }
+}
+/* Tablet na šířku: karta tak vysoká, aby byla pod hlavičkou vidět celá, nejvýš 240 px jako na PC; okno blízko 4 : 3 (iPady) až 22vw. */
+@media (min-width: 1025px) and (max-width: 1400px) and (orientation: landscape) {
+  .works { --works-card-w: clamp(8rem, (100svh - 27.5rem) * 0.63, 15rem); }
+}
+@media (min-width: 1025px) and (max-width: 1400px) and (orientation: landscape) and (max-aspect-ratio: 3 / 2) { .works { --works-card-w: clamp(8rem, (100svh - 27.5rem) * 0.63, 22vw); } }
+/* Telefon: tlačítka se zalomí, popis skrytý jako v návrhu, karta 48vw. */
+@media (max-width: 600px) {
+  .works { --works-card-w: 48vw; }
+  .works__title { font-size: 2rem; }
+  .works__filters { margin-bottom: 2rem; }
+  .works__filter { font-size: var(--text-small); }
+  .works__desc { display: none; }
+  .works__tags { margin-top: 1rem; }
+  .works__ring { margin-top: 2rem; }
+  .works-page .site-footer { padding-top: var(--section-gap-mobile); }
+}

@@ -1,263 +1,1363 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="cs" class="portfolio-document" data-nav-restore data-nav-style="diagonal">
 <head>
 	<meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="icon" type="image/avif" href="images/logoss.avif">
-	<title>Home | DANĚK</title>
-	<link rel="stylesheet" type="text/css" href="styly.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net; font-src 'self' https://use.typekit.net; img-src 'self' data: blob: https://p.typekit.net; media-src 'self'; connect-src 'self' blob: https://formsubmit.co; frame-src https://www.youtube-nocookie.com; form-action https://formsubmit.co; object-src 'none'; base-uri 'self'">
+  <style id="page-navigation-critical">
+/* Vloženo přímo do head obou stránek; krytí je omezené na viewport. */
+html.has-page-navigation { background: #000609; }
+html.has-page-navigation::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483600;
+  background-color: rgba(0, 6, 9, 0);
+  visibility: hidden;
+  pointer-events: none;
+  transition: background-color 440ms cubic-bezier(.4, 0, .2, 1), backdrop-filter 440ms, -webkit-backdrop-filter 440ms, visibility 0s 440ms;
+}
+html.is-nav-leaving::after, html.is-nav-covered::after, html.is-nav-revealing::after {
+  visibility: visible;
+  pointer-events: auto;
+}
+html.is-nav-leaving::after, html.is-nav-covered::after {
+  background-color: #000609;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition-delay: 0s;
+}
+html.is-nav-covered::after { transition: none; }
+html.is-nav-revealing::after {
+  background-color: rgba(0, 6, 9, 0);
+  -webkit-backdrop-filter: blur(0px);
+  backdrop-filter: blur(0px);
+  transition: background-color 620ms cubic-bezier(.16, 1, .3, 1), backdrop-filter 620ms, -webkit-backdrop-filter 620ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.has-page-navigation::after { transition: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+  </style>
+  <script src="page-navigation.js?v=135"></script>
+  <style id="page-loader-critical">
+    .page-loader { display: none; }
+    html.is-page-loading, html.is-page-loading body { overflow: hidden !important; overscroll-behavior: none; }
+    html.is-page-loading .page-loader { display: block; position: fixed; inset: 0; z-index: 2147483000; background: #FBFEFF; }
+    .page-loader[hidden] { display: none !important; }
+    /* Header a texty hero čekají na svůj nástup po loaderu (enterHero v portfolio-page-loader). */
+    html.is-page-loading :is(.site-bar, .hero-intro, .hero-status, .hero-copy p, .hero-service, .hero-button) { opacity: .002; }   /* ne 0: prohlížeč si je připraví už pod loaderem a nástup necukne */
+  </style>
+  <script id="page-loader-boot">
+// Malá pojistka běží před styly i před skriptem hero.
+(() => {
+  const root = document.documentElement;
+  const boot = window.DanekLoaderBoot = {
+    started: performance.now(), finished: false, timer: 0,
+    release() {
+      if (boot.finished) return;
+      boot.finished = true;
+      clearTimeout(boot.timer);
+      root.classList.remove('is-page-loading');
+      const loader = document.getElementById('page-loader');
+      if (loader) loader.hidden = true;
+      document.querySelectorAll('[data-loader-inert]').forEach(node => {
+        node.removeAttribute('inert');
+        node.removeAttribute('data-loader-inert');
+      });
+    }
+  };
+  // Loader při každém načtení homepage, i při příchodu z jiné stránky webu – 3D hero se vždy načte pod ním.
+  root.classList.add('is-page-loading');
+  // I chyba hlavního skriptu nebo nefunkční síť musí stránku nakonec odemknout (loader sám čeká na 3D hero nejvýš 60 s).
+  boot.timer = setTimeout(() => {
+    if (window.DanekLoader) boot.timer = setTimeout(() => window.DanekLoader.dismiss(), 50000);
+    else boot.release();
+  }, 22000);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) {
+      if (window.DanekLoader) window.DanekLoader.dismiss();
+      else boot.release();
+    }
+  });
+})();
+
+  </script>
+	<link rel="icon" href="images/shared/favicons/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="images/shared/favicons/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/shared/favicons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+	<meta name="theme-color" content="#000609">
+	<title>Jan Daněk | Brand designer Olomouc | Brand design, UX/UI, Motion</title>
+	<link rel="stylesheet" type="text/css" href="styly2.css?v=176">
+  <link rel="stylesheet" href="hero-landscape.css?v=158">
+  <link rel="stylesheet" href="ambient-light.css?v=81">
+  <script src="ambient-light.js?v=60" defer></script>
 	<link rel="stylesheet" href="https://use.typekit.net/ykr2zxb.css">
+  <script src="smooth-scroll.js?v=117" defer></script>
+  <script src="cta-slideshow.js?v=85" defer></script>
+  <link rel="stylesheet" href="glow-edge.css?v=16">
+  <script src="glow-edge.js?v=2" defer></script>
+  <link rel="stylesheet" href="services-portfolio.css?v=81">
+  <script src="services-portfolio.js?v=118" defer></script>
+  <script src="hero-scene.js?v=85" defer></script>
+  <script src="site-header.js?v=33" defer></script>
+  <meta name="description" content="Pomáhám značkám představit jejich produkty. Navrhuji loga, etikety a obaly, weby i animace v jednotném vizuálním stylu. Jan Daněk — brand designer.">
+  <link rel="canonical" href="https://jandanekdesign.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:site_name" content="Jan Daněk">
+  <meta property="og:title" content="Jan Daněk | Brand designer, který pošle vaši konkurenci pod led.">
+  <meta property="og:description" content="Pomáhám značkám představit jejich produkty. Navrhuji loga, etikety a obaly, weby i animace v jednotném vizuálním stylu. Jan Daněk — brand designer.">
+  <meta property="og:url" content="https://jandanekdesign.com/">
+  <meta property="og:image" content="https://jandanekdesign.com/images/socials/og-homepage.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jan Daněk | Brand designer">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jan Daněk | Brand designer, který pošle vaši konkurenci pod led.">
+  <meta name="twitter:description" content="Pomáhám značkám představit jejich produkty. Navrhuji loga, etikety a obaly, weby i animace v jednotném vizuálním stylu. Jan Daněk — brand designer.">
+  <meta name="twitter:image" content="https://jandanekdesign.com/images/socials/og-homepage.png">
+  <meta name="twitter:image:alt" content="Jan Daněk | Brand designer">
+  <link rel="stylesheet" href="site-header.css?v=31">
+  <link rel="stylesheet" href="site-basics.css?v=156">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://jandanekdesign.com/#website", "url": "https://jandanekdesign.com/", "name": "Jan Daněk", "inLanguage": "cs", "publisher": {"@id": "https://jandanekdesign.com/#person"}}, {"@type": "Person", "@id": "https://jandanekdesign.com/#person", "name": "Jan Daněk", "url": "https://jandanekdesign.com/", "jobTitle": "Brand designer", "knowsAbout": ["Brand design", "Obalový design", "UX/UI design", "Animace"], "sameAs": ["https://www.instagram.com/_danek.design/", "https://www.behance.net/jandank"]}]}</script>
 </head>
-<body>
-
-	<div id="header">
-		<div class="container">
-			<nav>
-				<a href="home"><img id="image" src="images/logos.png" class="logo"></a> 
-				<ul>
-					<li class="ou"><a href="brand">Brand</a></li>
-					<li class="ou"><a href="motion">Motion</a></li>
-					<li class="ou"><a href="web">Web</a></li>
-				</ul>
-
-			</nav>
-		</div>	
-	</div>
-
-	<!-------------portfolio-------->
-
-	
-<div id="portfolio">
-	<video playsinline autoplay= "autoplay"  loop muted src="video/video17.mp4" class="pc"></video>
-	<video playsinline autoplay= "autoplay"  loop muted src="video/video18.mp4" class="mobil"></video>
-		<div class="work-container">
-			<div class="colum">
-				<a class="odkazy" href="medusa"><div class="work-card">
-					<video autoplay 
-  						muted 
-  						loop 
- 						playsinline 
-  						webkit-playsinline
-  						preload="auto"
-						src="video/video09.mp4">
-						
-					</video>
-				
-					<div class="work-detaily">
-						<h3 class="work-nápis">Medusa</h3>
-					</div>
-				</div></a>
-				
-				
-				<a class="odkazy" href="hame"><div class="work-card">
-					<video autoplay 
-  						muted 
-  						loop 
- 						playsinline 
-  						webkit-playsinline
-  						preload="auto"
-						 src="video/video11.mp4"></video>
-				
-					<div class="work-detaily">
-						<h3 class="work-nápis">Hamé</h3>
-					</div>
-				</div></a>
-
-				<a class="odkazy" href="zd"><div class="work-card">
-					<img src="images/zd09.avif">
-				
-					<div class="work-detaily">
-						<h3 class="work-nápis">ZD Autoservis</h3>
-					</div>
-				</div></a>
-
-				<a class="odkazy" href="babit"><div class="work-card">
-					<video autoplay 
-  						muted 
-  						loop 
- 						playsinline 
-  						webkit-playsinline
-  						preload="auto"
-						src="video/video10.mp4"></video>
-				
-					<div class="work-detaily">
-						<h3 class="work-nápis">Babit</h3>
-					</div>
-				</div></a>
+<body class="carousel-page has-footer-logo">
+  <div id="page-loader" class="page-loader" tabindex="-1" role="region" aria-label="Načítání portfolia">
+    <div class="page-loader__base" aria-hidden="true"></div>
+    <div class="page-loader__content" role="progressbar" aria-label="Připravenost stránky" aria-valuemin="0" aria-valuemax="100" aria-valuenow="1" data-loader-progress>
+      <span class="page-loader__percent" aria-hidden="true" data-loader-percent>1&nbsp;%</span>
+      <div class="page-loader__logo" aria-hidden="true">
+        <div class="page-loader__logo-base"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 197.78 48.24">
+  <path d="M0,9.86v38.38s24.59,0,24.59,0L49.09,9.86H0ZM21.64,42.95H5.28s.1-27.83.1-27.83l33.97.03-17.72,27.8Z"/>
+  <polygon points="84.59 38.47 66.29 9.87 60.04 9.87 84.56 48.21 102.92 19.64 121.16 48.23 127.43 48.23 102.9 9.87 84.59 38.47"/>
+  <polygon points="29.94 48.22 36.24 48.21 54.59 19.64 72.96 48.21 79.2 48.21 54.59 9.86 29.94 48.22"/>
+  <polygon points="173.74 28.83 197.67 9.93 189.29 9.93 165.32 28.79 169.51 32.18 189.41 48.24 197.78 48.24 173.74 28.83"/>
+  <polygon points="155.37 15.11 155.37 9.87 108.38 9.88 111.73 15.13 155.37 15.11"/>
+  <polygon points="122.27 31.67 155.37 31.65 155.37 26.39 118.89 26.39 122.27 31.67"/>
+  <polygon points="155.37 5.26 155.37 0 126.74 0 130.12 5.28 155.37 5.26"/>
+  <polygon points="129.45 42.92 132.83 48.19 155.37 48.18 155.36 42.91 129.45 42.92"/>
+  <rect x="159.96" y="9.87" width="5.28" height="38.35"/>
+</svg></div>
+        <div class="page-loader__logo-fill"><svg aria-hidden="true" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 197.78 48.24">
+  <path d="M0,9.86v38.38s24.59,0,24.59,0L49.09,9.86H0ZM21.64,42.95H5.28s.1-27.83.1-27.83l33.97.03-17.72,27.8Z"/>
+  <polygon points="84.59 38.47 66.29 9.87 60.04 9.87 84.56 48.21 102.92 19.64 121.16 48.23 127.43 48.23 102.9 9.87 84.59 38.47"/>
+  <polygon points="29.94 48.22 36.24 48.21 54.59 19.64 72.96 48.21 79.2 48.21 54.59 9.86 29.94 48.22"/>
+  <polygon points="173.74 28.83 197.67 9.93 189.29 9.93 165.32 28.79 169.51 32.18 189.41 48.24 197.78 48.24 173.74 28.83"/>
+  <polygon points="155.37 15.11 155.37 9.87 108.38 9.88 111.73 15.13 155.37 15.11"/>
+  <polygon points="122.27 31.67 155.37 31.65 155.37 26.39 118.89 26.39 122.27 31.67"/>
+  <polygon points="155.37 5.26 155.37 0 126.74 0 130.12 5.28 155.37 5.26"/>
+  <polygon points="129.45 42.92 132.83 48.19 155.37 48.18 155.36 42.91 129.45 42.92"/>
+  <rect x="159.96" y="9.87" width="5.28" height="38.35"/>
+</svg></div>
+      </div>
+    </div>
+    <div class="page-loader__line" aria-hidden="true"></div>
+    <div class="page-loader__columns" aria-hidden="true">
+      <span class="page-loader__column" style="--column-distance: 0"></span>
+      <span class="page-loader__column" style="--column-distance: 1"></span>
+      <span class="page-loader__column" style="--column-distance: 2"></span>
+      <span class="page-loader__column" style="--column-distance: 3"></span>
+      <span class="page-loader__column" style="--column-distance: 4" data-loader-edge></span>
+    </div>
+  </div>
 
 
-				<a class="odkazy" href="tokio"><div class="work-card">
-					<video autoplay 
-  						muted 
-  						loop 
- 						playsinline 
-  						webkit-playsinline
-  						preload="auto"
-						 src="video/video0001.mp4"></video>
-				
-					<div class="work-detaily">
-						<h3 class="work-nápis">Tokio</h3>
-					</div>
-				</div></a>
-			
-				<a class="odkazy" href="danek"><div class="work-card">
-					<video autoplay 
-  						muted 
-  						loop 
- 						playsinline 
-  						webkit-playsinline
-  						preload="auto"
-						src="video/video15.mp4">
-						
-					</video>
-				
-					<div class="work-detaily">
-						<h3 class="work-nápis">DANĚK</h3>
-					</div>
-				</div></a>
+  <header class="site-bar" data-site-bar>
+    <a class="site-bar__home" href="index.html" aria-label="Jan Daněk – úvodní stránka"><img class="site-bar__logo" src="images/homepage/header/logo-black.gif" alt="Jan Daněk" width="201" height="60"></a>
+  </header>
+  <main id="hlavni-obsah" tabindex="-1">
+    <div class="hero-scroll-track" data-hero-scroll-track data-landscape-hero>
+      <div class="hero-scroll-pin" data-hero-scroll-pin>
+        <div class="hero-exit" data-hero-exit>
+          <div class="glass-hero__stage" data-glass-stage data-hero-landscape>
+            <h1 class="carousel-sr-only">Jan Daněk — Brand designer</h1>
+            <div class="hero-landscape__scene" data-landscape-scene>
+              <img class="hero-landscape__layer" data-hero-layer="01" data-depth="0.00000" style="z-index: 0" src="images/homepage/hero/homapage-hero-01-2x.webp?v=10" alt="" aria-hidden="true" decoding="async" loading="eager" draggable="false" fetchpriority="high">
+            </div>
+          </div>
+          <div id="portfolio" class="portfolio-hero page-frame">
+            <div class="hero-layout">
+              <p class="hero-intro"><span class="hero-intro__light">Je důležité to vidět,</span><br> ale důležitější je to cítit.</p>
+              <p class="hero-status"><span class="hero-status__dot" aria-hidden="true"></span>Otevřený novým projektům</p>
+              <div class="hero-bottom">
+                <div class="hero-overview">
+                  <div class="hero-copy">
+                    <p>Brand designer, který vybaví vaši značku <span>na cestu od prvního dojmu až k první poptávce.</span></p>
+                    <div class="hero-services" role="group" aria-label="Zaměření">
+                      <span class="hero-service category-face"><span>Brand design</span></span>
+                      <span class="hero-service category-face"><span>UX/UI design</span></span>
+                      <span class="hero-service category-face"><span>Motion design</span></span>
+                      <span class="hero-service hero-service--more category-face"><span aria-hidden="true">+</span><span class="carousel-sr-only">a další</span></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="hero-actions" aria-label="Další krok">
+                  <a class="hero-button hero-button--filled" href="#projekty" data-scroll-projects>
+                    <span class="button-face">
+                      <span>Práce</span>
+                      <span class="showcase-button__arrow hero-button__arrow" aria-hidden="true">
+                        <svg class="button-arrow__icon--main" focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <svg class="button-arrow__icon--copy" focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </span>
+                    </span>
+                  </a>
+                  <a class="hero-button hero-button--outline" href="#kontakt">
+                    <span class="button-face">
+                      <span>Zahájit spolupráci</span>
+                      <span class="showcase-button__arrow hero-button__arrow" aria-hidden="true">
+                        <svg class="button-arrow__icon--main" focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <svg class="button-arrow__icon--copy" focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </span>
+                    </span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-				
-				<a class="odkazy" href="hol"><div class="work-card">
-					<img src="images/work15.avif">
-				
-					<div class="work-detaily">
-						<h3 class="work-nápis">CDs.</h3>
-					</div>
-				</div></a>
-			
+      </div>
+    </div>
 
-			</div>	
-			<div class="colum2">
+    <section class="statement" aria-label="Přístup k práci" data-statement>
+      <div class="statement__stage page-frame">
+        <p class="statement__text" data-statement-text>Tohle řemeslo dělám, protože mě baví. Tak proč bych tu nejlepší část nechával umělé inteligenci?</p>
+      </div>
+    </section>
 
-				<a class="odkazy" href="Florián"><div class="work-card">
-					<video autoplay 
-  						muted 
-  						loop 
- 						playsinline 
-  						webkit-playsinline
-  						preload="auto"
-						src="video/video19.mp4"></video>
-				
-					<div class="work-detaily">
-						<h3 class="work-nápis">Florián & partneřit</h3>
-					</div>
-				</div></a>
-				
-				
-				<a class="odkazy" href="va"><div class="work-card">
-					<img src="images/work17.avif">
-					<div class="work-detaily">
-						<h3 class="work-nápis">V-A.com Branding</h3>
-					</div>
-				</div></a>
+    <section class="seq" id="sluzby" aria-label="Služby a vybrané projekty" data-seq>
+      <div class="seq__stage" tabindex="-1" data-seq-stage>
+        <div class="seq-services" data-seq-services>
+          <!-- Místo pro led, ruku, částice a světlo; maska přechodu je nezávislá. -->
+          <div class="seq-services__scene" aria-hidden="true" data-seq-scene>
+            <!-- Pád pod vodou (3D scéna, fall-scene.bundle.js): po zhasnutí ledu za textem služeb. -->
+            <div class="seq-fall" data-seq-fall></div>
+          </div>
+          <div class="seq-services__intro" data-seq-intro>
+            <h2 class="seq-services__title">Komplexní služby<br> na jednom místě</h2>
+            <p class="seq-services__lead"><span>Nemusíte hledat 5&nbsp;různých lidí, abyste vytvořili kvalitní prezentaci svojí firmy</span>&nbsp;– stačí vám jeden dobrý designér.</p>
+          </div>
+          <button class="seq-core" type="button" aria-label="Odhalit služby" data-seq-core hidden></button>
+          <ul class="seq-services__list">
+            <li class="seq-service seq-service--brand" data-glow-edge="static"><a class="seq-service__link" href="branding.html" data-page-transition>Brand design</a></li>
+            <li class="seq-service seq-service--web" data-glow-edge="static"><a class="seq-service__link" href="ux-ui-design.html" data-page-transition>UX/UI design</a></li>
+            <li class="seq-service seq-service--motion" data-glow-edge="static"><a class="seq-service__link" href="motion-design.html" data-page-transition>Motion design</a></li>
+            <li class="seq-service seq-service--ai" data-glow-edge="static"><a class="seq-service__link" href="vibe-coding.html" data-page-transition>Vibe coding</a></li>
+          </ul>
+        </div>
+        <svg class="seq-mask" aria-hidden="true" focusable="false" data-seq-mask>
+          <defs>
+            <radialGradient id="seq-tone" gradientUnits="userSpaceOnUse" cx="0" cy="100%" r="85%">
+              <stop offset="0" stop-color="#E9EEF1"/>
+              <stop offset=".4" stop-color="#F1F5F7"/>
+              <stop offset="1" stop-color="#FBFEFF"/>
+            </radialGradient>
+            <mask id="seq-logo-mask" maskUnits="userSpaceOnUse" x="-2" y="-2" width="100%" height="100%">
+              <rect x="-2" y="-2" width="100%" height="100%" fill="#fff"/>
+              <g data-seq-logo-fade><g fill="#000" data-seq-logo>
+                <path d="M0,9.86v38.38s24.59,0,24.59,0L49.09,9.86H0ZM21.64,42.95H5.28s.1-27.83.1-27.83l33.97.03-17.72,27.8Z"/>
+                <polygon points="84.59 38.47 66.29 9.87 60.04 9.87 84.56 48.21 102.92 19.64 121.16 48.23 127.43 48.23 102.9 9.87 84.59 38.47"/>
+                <polygon points="29.94 48.22 36.24 48.21 54.59 19.64 72.96 48.21 79.2 48.21 54.59 9.86 29.94 48.22"/>
+                <polygon points="173.74 28.83 197.67 9.93 189.29 9.93 165.32 28.79 169.51 32.18 189.41 48.24 197.78 48.24 173.74 28.83"/>
+                <polygon points="155.37 15.11 155.37 9.87 108.38 9.88 111.73 15.13 155.37 15.11"/>
+                <polygon points="122.27 31.67 155.37 31.65 155.37 26.39 118.89 26.39 122.27 31.67"/>
+                <polygon points="155.37 5.26 155.37 0 126.74 0 130.12 5.28 155.37 5.26"/>
+                <polygon points="129.45 42.92 132.83 48.19 155.37 48.18 155.36 42.91 129.45 42.92"/>
+                <rect x="159.96" y="9.87" width="5.28" height="38.35"/>
+              </g></g>
+            </mask>
+          </defs>
+          <rect class="seq-mask__fill" x="-2" y="-2" width="100%" height="100%" mask="url(#seq-logo-mask)"/>
+        </svg>
+        <div class="seq-portfolio" data-seq-portfolio>
+          <p class="seq-portfolio__headline" aria-hidden="true" data-seq-headline>Design, který mění klima</p>
+          <div class="seq-prism-wrap" data-seq-prism-wrap>
+            <div class="seq-prism" data-seq-prism></div>
+          </div>
+          <div class="seq-portfolio__info" data-seq-info>
+            <div aria-live="polite" data-seq-swap>
+              <h2 class="seq-portfolio__title" data-seq-title></h2>
+              <ul class="seq-portfolio__tags" aria-label="Zaměření projektu" data-seq-tags></ul>
+            </div>
+          </div>
+          <div class="seq-portfolio__all" data-seq-all>
+            <a class="seq-all swap-button" href="prace.html">
+              <span class="swap-button__ball swap-button__ball--lead" aria-hidden="true">
+                <svg focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="swap-button__label">Všechny projekty</span>
+              <span class="swap-button__ball swap-button__ball--tail" aria-hidden="true">
+                <svg focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <span class="seq__anchor" id="projekty" data-seq-anchor></span>
+    </section>
 
-				<a class="odkazy" href="vaweb"><div class="work-card">
-					<video autoplay 
-  						muted 
-  						loop 
- 						playsinline 
-  						webkit-playsinline
-  						preload="auto"
-						 src="video/video12.mp4"></video>
-				
-					<div class="work-detaily">
-						<h3 class="work-nápis">V-A.com UX/UI design</h3>
-					</div>
-				</div></a>
+    <section class="contact-section page-frame" id="kontakt" aria-labelledby="contact-title">
+      <div class="contact-layout contact-layout--steps" data-glow-edge="static">
+        <div class="contact-content">
+          <div class="contact-head">
+            <h2 class="contact-title" id="contact-title">Váš projekt začíná tady.</h2>
+            <div class="contact-progress" role="progressbar" aria-label="Vyplnění poptávky" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-contact-progress>
+              <svg viewBox="0 0 48 48" focusable="false" aria-hidden="true">
+                <circle class="contact-progress__track" cx="24" cy="24" r="22.5"/>
+                <circle class="contact-progress__bar" cx="24" cy="24" r="22.5" pathLength="100" data-contact-bar/>
+              </svg>
+              <span class="contact-progress__value" aria-hidden="true" data-contact-percent>0&nbsp;%</span>
+            </div>
+          </div>
+          <!-- Po prvním odeslání potvrďte aktivační e-mail FormSubmit. -->
+          <form class="contact-form" id="contact-form" action="https://formsubmit.co/design.danek@gmail.com" method="POST" accept-charset="UTF-8" aria-labelledby="contact-title" aria-describedby="contact-privacy" novalidate>
+            <input type="hidden" name="_subject" value="Nová poptávka z portfolia | Jan Daněk">
+            <input type="hidden" name="_template" value="table">
+            <input type="hidden" name="_url" data-contact-url disabled>
+            <div class="contact-form__trap" aria-hidden="true">
+              <label for="contact-website">Toto pole nevyplňujte</label>
+              <input id="contact-website" type="text" name="_honey" tabindex="-1" autocomplete="off">
+            </div>
+            <!-- Kroky leží přes sebe: výška bloku je stejná ve všech krocích, tlačítka neskáčou. -->
+            <div class="contact-steps">
+              <div class="contact-step is-active" role="radiogroup" aria-labelledby="contact-q1" data-contact-step>
+                <p class="contact-question" id="contact-q1" tabindex="-1">S čím Vám mohu pomoci?</p>
+                <div class="contact-options">
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Služba" value="Brand design"><span class="contact-option__face">Brand design</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Služba" value="UX/UI design"><span class="contact-option__face">UX/UI design</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Služba" value="Motion design"><span class="contact-option__face">Motion design</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Služba" value="Něco jiného"><span class="contact-option__face">Něco jiného</span></label>
+                </div>
+              </div>
+              <div class="contact-step" role="radiogroup" aria-labelledby="contact-q2" data-contact-step>
+                <p class="contact-question" id="contact-q2" tabindex="-1">Jaká je vaše cenová představa?</p>
+                <div class="contact-options">
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Cenová představa" value="Do 10 000 Kč"><span class="contact-option__face">Do 10&nbsp;000&nbsp;Kč</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Cenová představa" value="Do 25 000 Kč"><span class="contact-option__face">Do 25&nbsp;000&nbsp;Kč</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Cenová představa" value="Do 50 000 Kč"><span class="contact-option__face">Do 50&nbsp;000&nbsp;Kč</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Cenová představa" value="Více než 50 000 Kč"><span class="contact-option__face">Více než 50&nbsp;000&nbsp;Kč</span></label>
+                </div>
+              </div>
+              <div class="contact-step" role="radiogroup" aria-labelledby="contact-q3" data-contact-step>
+                <p class="contact-question" id="contact-q3" tabindex="-1">Očekávaný deadline?</p>
+                <div class="contact-options">
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Deadline" value="Do dvou týdnů"><span class="contact-option__face">Do dvou týdnů</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Deadline" value="Do měsíce"><span class="contact-option__face">Do měsíce</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Deadline" value="Do dvou měsíců"><span class="contact-option__face">Do dvou měsíců</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Deadline" value="Dokud práce nebude perfektní"><span class="contact-option__face">Dokud práce nebude perfektní</span></label>
+                </div>
+              </div>
+              <div class="contact-step" data-contact-step>
+                <label class="contact-question" for="contact-email">Zadejte svůj e-mail</label>
+                <div class="contact-email">
+                  <input id="contact-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="jmeno@email.cz" maxlength="254" required>
+                </div>
+              </div>
+              <div class="contact-step" data-contact-step>
+                <p class="contact-question" tabindex="-1">Brzy se Vám ozvu.</p>
+              </div>
+            </div>
+            <p class="contact-privacy" id="contact-privacy">Vaše údaje použiji k vyřízení poptávky a domluvě spolupráce. Formulář doručuje služba FormSubmit. Podrobnosti najdete v <a href="soukromi.html">informacích o zpracování osobních údajů</a>.</p>
+            <div class="contact-form__actions">
+              <button class="contact-back swap-button" type="button" data-contact-back hidden>
+                <span class="swap-button__ball swap-button__ball--lead" aria-hidden="true">
+                  <svg focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="swap-button__label">Zpět</span>
+                <span class="swap-button__ball swap-button__ball--tail" aria-hidden="true">
+                  <svg focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </button>
+              <button class="showcase-button contact-submit" type="submit" data-contact-submit>
+                <span class="button-face">
+                  <span class="contact-submit__label" data-contact-label aria-live="polite"><span>Další</span></span>
+                  <span class="showcase-button__arrow" aria-hidden="true">
+                    <svg class="button-arrow__icon--main" focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <!-- Po odeslání se šipka přetvoří ve fajfku (stejná skladba příkazů cesty). -->
+                      <path d="M6 18L18 6M7 6L18 6L18 17" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" values="M6 18L18 6M7 6L18 6L18 17;M9.5 17L19 7.5M5 12.5L9.5 17L19 7.5" dur="0.9s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 1 0.3 1" data-contact-check/></path>
+                    </svg>
+                    <svg class="button-arrow__icon--copy" focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                </span>
+              </button>
+              <p class="contact-form__status" role="status" aria-live="polite" data-contact-status hidden></p>
+            </div>
+          </form>
+          <ul class="contact-info" aria-label="Kontakt">
+            <li><a href="mailto:design.danek@gmail.com">design.danek@gmail.com</a></li>
+            <li><a href="tel:+420735875535">+420 735 875 535</a></li>
+            <li>Česká republika, Olomouc</li>
+          </ul>
+        </div>
+        <figure class="contact-visual" data-image-motion>
+          <div class="motion-image__surface">
+            <video data-cta-video data-src="images/homepage/cta/cta-video.mp4" muted loop playsinline preload="auto" disablepictureinpicture
+              aria-label="Ukázky vizuální tvorby a práce s logem Daněk"></video>
+          </div>
+        </figure>
+      </div>
+    </section>
+  </main>
 
-				<a class="odkazy" href="theoff"><div class="work-card">
-					<video autoplay 
-  						muted 
-  						loop 
- 						playsinline 
-  						webkit-playsinline
-  						preload="auto"
-						 src="video/video13.mp4"></video>
-				
-					<div class="work-detaily">
-						<h3 class="work-nápis">THE OFF.</h3>
-					</div>
-				</div></a>
-
-				<a class="odkazy" href="jw"><div class="work-card">
-					<img src="images/jw02.avif">
-				
-					<div class="work-detaily">
-						<h3 class="work-nápis">Jwood design</h3>
-					</div>
-				</div></a>
-
-				<a class="odkazy" href="plakaty"><div class="work-card">
-					<img src="images/work20.avif">
-
-					<div class="work-detaily">
-						<h3 class="work-nápis">Posters</h3>
-					</div>
-				</div></a>
-
-				<a class="odkazy" href="sl"><div class="work-card">
-					<img src="images/sl02.avif">
-				
-					<div class="work-detaily">
-						<h3 class="work-nápis">Spicy labels</h3>
-					</div>
-				</div></a>
-				
-				<a class="odkazy" href="býci"><div class="work-card">
-					<video autoplay 
-  						muted 
-  						loop 
- 						playsinline 
-  						webkit-playsinline
-  						preload="auto" 
-						src="video/video0002.mp4"></video>
-					<div class="work-detaily">
-						<h3 class="work-nápis">Býci nesnáší červenou barvu?</h3>
-					</div>
-				</div></a>
-				
-				<a class="odkazy" href="js"><div class="work-card">
-					<img src="images/js01.avif">
-				
-					<div class="work-detaily">
-						<h3 class="work-nápis">Jan Šalman</h3>
-					</div>
-				</div></a>
-				
-				<a class="odkazy" href="casopis"><div class="work-card">
-					<img src="images/work14.avif">
-			
-					<div class="work-detaily">
-						<h3 class="work-nápis">D’Vinci</h3>
-					</div>
-				</div></a>
-
+  <footer class="site-footer site-footer--glow" id="paticka">
+    <div class="ambient-light ambient-light--footer" data-ambient-light aria-hidden="true"></div>
+		<div class="footerContainer page-frame">
+      <nav class="footer-columns" aria-label="Navigace v patičce">
+        <div class="footer-column">
+          <h2 class="footer-column__title">Navigace</h2>
+          <ul class="footer-column__links">
+            <li><a href="#hlavni-obsah" data-scroll-top>Domů</a></li>
+            <li><a href="prace.html" data-page-transition>Projekty</a></li>
+            <li><a href="#kontakt">Kontakt</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h2 class="footer-column__title"><a href="#sluzby">Služby</a></h2>
+          <ul class="footer-column__links">
+            <li><a href="branding.html" data-page-transition>Brand design</a></li>
+            <li><a href="ux-ui-design.html" data-page-transition>UX/UI design</a></li>
+            <li><a href="motion-design.html" data-page-transition>Motion design</a></li>
+            <li><a href="vibe-coding.html" data-page-transition>Vibe coding</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h2 class="footer-column__title">Fakturace</h2>
+          <ul class="footer-column__links">
+            <li><span class="footer-column__text">Jan Daněk</span></li>
+            <li><span class="footer-column__text">IČO: 29528950</span></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h2 class="footer-column__title">Právní informace</h2>
+          <ul class="footer-column__links">
+            <li><a href="soukromi.html" data-page-transition>Ochrana osobních údajů</a></li>
+            <li><a href="podminky.html" data-page-transition>Podmínky užívání</a></li>
+            <li><a href="soukromi.html#cookies" data-cookie-settings aria-haspopup="dialog">Cookies</a></li>
+          </ul>
+        </div>
+      </nav>
+			<div class="footerbottom">
+        <ul class="footer-social" aria-label="Sociální sítě">
+          <li><a href="https://www.behance.net/jandank" target="_blank" rel="noopener noreferrer" aria-label="Behance (otevře se v nové záložce)"><img src="images/homepage/social/homepage-footer-behance.svg" width="24" height="24" alt="" loading="lazy" decoding="async"></a></li>
+          <li><a href="https://www.instagram.com/_danek.design/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (otevře se v nové záložce)"><img src="images/homepage/social/homepage-footer-instagram.svg" width="24" height="24" alt="" loading="lazy" decoding="async"></a></li>
+        </ul>
+        <p class="footer-copy">Copyright &copy; 2026; Designed by Jan Daněk</p>
+        <button class="footer-top swap-button" type="button" data-scroll-top>
+          <span class="swap-button__ball swap-button__ball--lead" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="swap-button__label">Zpátky nahoru</span>
+          <span class="swap-button__ball swap-button__ball--tail" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
 			</div>
 		</div>
-	</div>
-	<!-------------footer-------->
-	<footer>
-		<div class="footerContainer">
-			<div class="socialmedia">
-				<a target="blank" href="https://www.instagram.com/_danek.design/">Instagram</a>
-				<a target="blank" href="https://www.behance.net/jandank">Behance</a>
-				<a target="blank" href="https://www.linkedin.com/in/jan-dan%C4%9Bk-a50831313/">LinkedIn</a>
-			</div>
-			<div class="footerbottom">
-				<p>Copyright & copy; 2024; Desined by <span class="desiner-name">Jan Daněk</span></p>
+		<div class="site-footer__art">
+			<div class="page-frame site-footer__logo-frame">
+				<img class="site-footer__logo" src="images/logosw.png" width="4038" height="1056" alt="Jan Daněk" loading="lazy" decoding="async">
 			</div>
 		</div>
 	</footer>
 
-    <script src="script.js"></script>
+  <script id="portfolio-page-loader">
+// Procenta vyjadřují dokončené kroky úvodního zobrazení, nikoli přenesené bajty. Začínají vždy na 1 % a jedou plynule
+// (nikdy neskočí, ani když je většina kroků hotová dřív, než se loader poprvé vykreslí); většinu tvoří příprava 3D hero.
+// Další média carouselu zůstávají lazy. Každý nový dokument spustí nový loader.
+(() => {
+  'use strict';
+  const boot = window.DanekLoaderBoot;
+  const overlay = document.getElementById('page-loader');
+  if (!boot || boot.finished || !overlay) return;
+  const number = overlay.querySelector('[data-loader-percent]');
+  const progressbar = overlay.querySelector('[data-loader-progress]');
+  const edgeBar = overlay.querySelector('[data-loader-edge]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const weights = { document: 3, styles: 4, fonts: 5, images: 6, script: 2, frame: 2, load: 3, scene: 75 };   // load = celá stránka stažená
+  const MOVE = { smooth: 0.32, speed: 62, creep: 3 };   // dojezd (s), nejvyšší rychlost (%/s), nejvýš o kolik % popojede při čekání na další krok
+  // Hned po prvním vykreslení prohlížeč ještě překládá kreslení stránky (stíny, písma) a na chvíle se zastavuje: počítadlo počká
+  // na 1 %, dokud neproběhne tolik plynulých snímků po sobě (nejdéle max ms) – pak už se nezadrhne.
+  const CALM = { frames: 12, max: 2500 };
+  const stages = Object.fromEntries(Object.keys(weights).map(key => [key, 0]));
+  const listeners = [], timers = new Set();
+  let phase = 'loading', shown = 1, target = 1, velocity = 0, waited = 0, frame = 0, lastTick = 0, firstTick = 0, calm = 0, finishing = false;
+  const oldFocus = document.activeElement;
 
-	<style>
-		.hero {
-			background-image: url();
-		}
-	</style>
+  const later = (fn, delay) => {
+    const id = setTimeout(() => { timers.delete(id); fn(); }, delay);
+    timers.add(id);
+    return id;
+  };
+  const cancelTimer = id => { clearTimeout(id); timers.delete(id); };
+  function listen(node, type, fn, options) {
+    node.addEventListener(type, fn, options);
+    const remove = () => node.removeEventListener(type, fn, options);
+    listeners.push(remove);
+    return remove;
+  }
+  function paint(value) {
+    const percent = Math.floor(value);
+    overlay.style.setProperty('--loader-progress', value.toFixed(2) + '%');
+    overlay.style.setProperty('--loader-ratio', (value / 100).toFixed(4));
+    number.textContent = percent + '\u00a0%';
+    progressbar.setAttribute('aria-valuenow', String(percent));
+    progressbar.setAttribute('aria-valuetext', percent + ' %');
+  }
+  function allReady() { return Object.values(stages).every(value => value === 1); }
+  function wake() {
+    if (!frame && phase === 'loading' && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+  function tick(time) {
+    frame = 0;
+    if (phase !== 'loading') return;
+    const gap = lastTick ? time - lastTick : 1000, dt = Math.min(gap, 40) / 1000;   // dlouhý snímek pohyb jen pozdrží, nepřeskočí
+    // Příchod z jiné stránky webu: počítadlo stojí na 1 %, dokud neodjedou modré pásy, které ho zakrývají.
+    if (document.documentElement.matches('.is-nav-covered, .is-nav-revealing')) { lastTick = 0; wake(); return; }
+    lastTick = time; firstTick ||= time;
+    if (calm < CALM.frames && time - firstTick < CALM.max && !reduced.matches) {
+      calm = gap < 40 ? calm + 1 : 0;
+      wake();
+      return;
+    }
+    // Kriticky tlumený dojezd s omezenou rychlostí: plynulý rozjezd i dobrzdění, žádný skok. Při čekání na další krok
+    // procenta ještě nepatrně popojedou (creep), aby nestála.
+    waited += dt;
+    const goal = target < 99 ? Math.min(99, target + MOVE.creep * (1 - Math.exp(-waited / 4))) : target;
+    if (reduced.matches) shown = Math.max(shown, target);
+    else {
+      const w = 2 / MOVE.smooth, x = w * dt, decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+      const change = Math.max(shown - goal, -MOVE.speed * MOVE.smooth), push = (velocity + w * change) * dt;
+      velocity = (velocity - w * push) * decay;
+      const next = shown - change + (change + push) * decay;
+      if (next >= goal || goal - next < 0.05) { shown = Math.max(shown, goal); velocity = 0; } else shown = Math.max(shown, next);
+    }
+    paint(shown);
+    if (allReady() && shown === 100 && !finishing) {
+      finishing = true;
+      later(beginCover, reduced.matches ? 0 : 160);
+    } else if (!finishing) wake();
+  }
+  function report(key, value = 1) {
+    if (phase !== 'loading' || !Object.hasOwn(weights, key)) return;
+    stages[key] = Math.max(stages[key], Math.min(1, Math.max(0, value)));
+    const sum = Object.entries(weights).reduce((total, [name, weight]) => total + weight * stages[name], 0);
+    const next = Math.max(target, allReady() ? 100 : Math.min(99, sum));
+    if (next > target) { target = next; waited = 0; }
+    wake();
+  }
+  function heroFailed() {
+    document.querySelector("[data-landscape-hero]")?.removeAttribute("data-hero-transition");
+    window.dispatchEvent(new Event("danek:hero-revealed"));
+    ['script', 'frame'].forEach(key => report(key));
+  }
 
-	<script src=".htaccess"></script>
+  // 5 pruhů po jednom zleva doprava (poslední vpravo hlásí konec), v obou fázích nahoru.
+  function waitForEdge(next) {
+    let finished = false;
+    let timer;
+    const done = () => {
+      if (finished || phase === 'done') return;
+      finished = true;
+      remove();
+      cancelTimer(timer);
+      next();
+    };
+    const remove = listen(edgeBar, 'transitionend', event => {
+      if (event.target === edgeBar && event.propertyName === 'transform') done();
+    });
+    // Pojistka pro ztracený transitionend (změna velikosti, uspání záložky).
+    timer = later(done, 1320);
+  }
+  function beginCover() {
+    if (phase !== 'loading') return;
+    if (reduced.matches) { finish(); return; }
+    phase = 'covering';
+    waitForEdge(() => {
+      phase = 'revealing';
+      // Všechny pruhy už zakrývají obrazovku; teprve teď odstraníme černý podklad.
+      waitForEdge(finish);
+      overlay.classList.add('is-revealing');
+    });
+    overlay.classList.add('is-covering');
+  }
+  function finish() {
+    if (phase === 'done') return;
+    phase = 'done';
+    cancelAnimationFrame(frame);
+    frame = 0;
+    timers.forEach(clearTimeout);
+    timers.clear();
+    listeners.forEach(remove => remove());
+    const restoreFocus = document.activeElement === overlay;
+    boot.release();
+    if (restoreFocus) {
+      if (oldFocus && oldFocus !== document.body && oldFocus.isConnected) oldFocus.focus({ preventScroll: true });
+      else overlay.blur();
+    }
+    overlay.remove();
+    enterHero();   // ve stejné úloze jako odebrání třídy: skryté prvky neproblikne
+    window.dispatchEvent(new Event('danek:loader-finished'));
+  }
+  // Nástup hero hned po loaderu, stejný pohyb jako zbytek webu (page-motion): header
+  // shora → hlavní text → spodní text se štítky → tlačítka vpravo po jednom. Do té doby
+  // prvky skrývá kritické CSS (html.is-page-loading); bez loaderu je hero rovnou hotové.
+  function enterHero() {
+    if (reduced.matches || document.visibilityState !== 'visible') return;
+    const ease = window.DanekMotionCurve?.css || 'cubic-bezier(0.16, 1, 0.3, 1)';
+    const play = (selector, from, delay, step = 0, duration = 1500) =>
+      document.querySelectorAll(selector).forEach((node, i) => node.animate(
+        [{ transform: from, opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration, delay: delay + i * step, easing: ease, fill: 'backwards' }));
+    play('[data-site-bar]', 'translateY(-100%)', 0, 0, 1100);
+    play('.hero-intro, .hero-status', 'translateY(3rem)', 120);
+    play('.hero-copy p, .hero-service', 'translateY(3rem)', 240, 70);
+    play('.hero-actions .hero-button', 'translateY(3rem)', 480, 110);
+  }
+  window.DanekLoader = {
+    get active() { return phase !== 'done'; },
+    complete: report, heroFailed, dismiss: finish
+  };
+
+  document.querySelectorAll('body > header, body > main, body > footer').forEach(node => {
+    if (!node.hasAttribute('inert')) {
+      node.setAttribute('data-loader-inert', '');
+      node.setAttribute('inert', '');
+    }
+  });
+  overlay.focus({ preventScroll: true });
+  listen(document, 'keydown', event => {
+    if (event.key === 'Tab') { event.preventDefault(); overlay.focus({ preventScroll: true }); }
+  });
+  listen(document, 'visibilitychange', () => {
+    if (document.hidden) { cancelAnimationFrame(frame); frame = 0; lastTick = 0; }
+    else wake();
+  });
+  listen(reduced, 'change', () => {
+    if (reduced.matches && phase !== 'loading') finish();
+    else wake();
+  });
+  listen(window, 'pagehide', finish);
+  listen(window, 'error', event => {
+    if (event.target?.id === 'glass-hero-script' || /(?:^|\/)glass-hero\.js(?:[?#]|$)/.test(event.filename || '')) heroFailed();
+  }, true);
+
+  function imageReady(image) {
+    return new Promise(resolve => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        removeLoad(); removeError();
+        // Ani chybějící obrázek nesmí zablokovat dostupnou stránku.
+        if (image.naturalWidth > 0 && image.decode) image.decode().then(resolve, resolve);
+        else resolve();
+      };
+      const removeLoad = listen(image, 'load', done);
+      const removeError = listen(image, 'error', done);
+      if (image.complete) done();
+    });
+  }
+  function styleReady(link) {
+    return new Promise(resolve => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        removeLoad(); removeError(); removeWindow(); resolve();
+      };
+      const removeLoad = listen(link, 'load', done);
+      const removeError = listen(link, 'error', done);
+      // Pokryje i chybu stylesheetu, ke které došlo před připojením listeneru.
+      const removeWindow = listen(window, 'load', done);
+      if (link.sheet || document.readyState === 'complete') done();
+    });
+  }
+  const styles = [...document.querySelectorAll('link[rel="stylesheet"]')];
+  let stylesDone = 0;
+  Promise.all(styles.map(link => styleReady(link).then(() => report('styles', ++stylesDone / styles.length))))
+    .then(async () => {
+      report('styles');
+      if (document.fonts) {
+        await Promise.all([
+          document.fonts.load('300 16px "coolvetica"', 'Pokud nemá pevné základy, celá se časem sesype.'),
+          document.fonts.load('400 16px "coolvetica"', 'Design značky je jako stavba domu.')
+        ]).catch(() => {});
+        await document.fonts.ready;
+      }
+      report('fonts');
+    }).catch(() => report('fonts'));
+  const images = [...document.querySelectorAll('img[src]')].filter(image => image.loading !== 'lazy');
+  let imagesDone = 0;
+  if (!images.length) report('images');
+  images.forEach(image => imageReady(image).then(() => report('images', ++imagesDone / images.length)));
+  if (document.readyState === 'loading') listen(document, 'DOMContentLoaded', () => report('document'));
+  else report('document');
+  if (document.readyState === 'complete') report('load');
+  else listen(window, 'load', () => report('load'));
+  // Po dlouhém čekání je připravená náhradní statická verze; nikdy nekonečný loader. 3D hero (hero-scene.js) ohlásí krok „scene“,
+  // až plynule běží (nebo selže); na zaseknuté stahování scény se čeká nejvýš 60 s.
+  later(() => Object.keys(stages).forEach(key => key !== 'scene' && report(key)), 18000);
+  later(() => report('scene'), 60000);
+  paint(1);
+  wake();
+})();
+
+  </script>
+  <script id="portfolio-motion-core">
+/* Společná křivka a velké fotografie. Bez knihoven, bez trvalého RAF. */
+(() => {
+  'use strict';
+  const css = 'cubic-bezier(0.16, 1, 0.3, 1)';
+  // Stejná Bézierova křivka pro ručně kreslený WebGL i CSS/WAAPI.
+  function value(progress) {
+    const x = Math.max(0, Math.min(1, progress));
+    if (x === 0 || x === 1) return x;
+    let low = 0, high = 1, t = x;
+    for (let i = 0; i < 16; i++) {
+      const inverse = 1 - t;
+      const sample = 3 * inverse * inverse * t * 0.16 + 3 * inverse * t * t * 0.3 + t * t * t;
+      if (Math.abs(sample - x) < 0.000001) break;
+      if (sample < x) low = t; else high = t;
+      t = (low + high) / 2;
+    }
+    return 1 - (1 - t) ** 3;
+  }
+  window.DanekMotionCurve = { css, value };
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduced.matches || !('IntersectionObserver' in window) || !document.documentElement.animate) return;
+  const records = [];
+  let observer, disabled = false;
+  const ready = () => !window.DanekNavigation?.arriving && !window.DanekLoader?.active && !document.documentElement.classList.contains('is-page-loading');
+  const visible = () => document.visibilityState !== 'hidden';
+  const pose = record => ({ opacity: '1', transform: 'translateY(0) scale(1)',
+    clipPath: `inset(0 0% round ${record.radius})` });
+  function finish(record) {
+    if (record.animation) { record.animation.onfinish = null; record.animation.cancel(); }
+    record.animation = null;
+    Object.assign(record.surface.style, pose(record), { willChange: '' });
+    record.state = 'done';
+  }
+  function play(record) {
+    if (disabled || record.state !== 'waiting' || !record.visible || !visible() || !ready()) return;
+    record.radius = getComputedStyle(record.root).getPropertyValue('--image-radius').trim() || '1rem';
+    record.state = 'running';
+    try {
+      record.surface.style.willChange = 'transform, clip-path, opacity';
+      record.animation = record.surface.animate([
+        { opacity: '0', transform: 'translateY(2rem) scale(0.8)', clipPath: `inset(0 50% round ${record.radius})` },
+        pose(record)
+      ], {
+        duration: 2200, delay: Math.min(2000, Number(record.root.dataset.imageDelay || 0) * 1.25),
+        easing: css, fill: 'both'
+      });
+      record.animation.onfinish = () => finish(record);
+    } catch (_) { finish(record); }
+  }
+  const revealVisible = () => records.forEach(play);
+  function showAll() {
+    disabled = true; observer?.disconnect();
+    records.forEach(finish);
+  }
+  try {
+    observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const record = records.find(item => item.root === entry.target);
+        if (!record) continue;
+        record.visible = entry.isIntersecting;
+        if (record.visible) play(record);
+        else if (record.state === 'running') finish(record);
+      }
+    }, { rootMargin: '0px 0px -4% 0px', threshold: 0 });
+    document.querySelectorAll('[data-image-motion]').forEach(root => {
+      const surface = root.querySelector('.motion-image__surface');
+      if (!surface) return;
+      const record = { root, surface, state: 'waiting', visible: false,
+        radius: getComputedStyle(root).getPropertyValue('--image-radius').trim() || '1rem', animation: null };
+      records.push(record);
+      Object.assign(surface.style, { transform: 'translateY(2rem) scale(0.8)', opacity: '0', clipPath: `inset(0 50% round ${record.radius})` });
+      observer.observe(root); // Rámeček má plný rozměr po celou dobu animace.
+      // Případné budoucí video nebo odkaz uvnitř se při fokusu ihned zpřístupní.
+      root.addEventListener('focusin', () => finish(record));
+    });
+    window.addEventListener('danek:loader-finished', revealVisible);
+    window.addEventListener('danek:navigation-reveal', revealVisible);
+    // Návrat historií: už navštívené fotografie (nad výřezem a v něm) se ukážou rovnou.
+    window.addEventListener('danek:history-restore', () => records.forEach(record => {
+      const rect = record.root.getBoundingClientRect();
+      if (record.state === 'waiting' && rect.height > 0 && rect.top < window.innerHeight) finish(record);
+    }));
+    window.addEventListener('resize', () => records.forEach(record => {
+      record.radius = getComputedStyle(record.root).getPropertyValue('--image-radius').trim() || '1rem';
+      if (record.state !== 'waiting') finish(record);
+    }), { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (visible()) revealVisible();
+      else records.forEach(record => { if (record.state === 'running') finish(record); });
+    });
+    window.addEventListener('pagehide', () => records.forEach(record => {
+      if (record.state !== 'waiting') finish(record);
+    }));
+    window.addEventListener('pageshow', event => { if (event.persisted) showAll(); });
+    reduced.addEventListener('change', () => { if (reduced.matches) showAll(); });
+  } catch (_) { showAll(); }
+})();
+</script>
+  <script id="portfolio-page-motion">
+// Skutečný pohyb celých prvků s opacity 0 → 1, bez odkrývací masky.
+// Hero zůstává beze změny; nativní WAAPI pracuje pouze během přechodu.
+(() => {
+  'use strict';
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const capable = 'IntersectionObserver' in window && typeof document.documentElement.animate === 'function';
+  const ease = window.DanekMotionCurve?.css || 'cubic-bezier(0.16, 1, 0.3, 1)';
+  const FOOTER = { step: 150, duration: 1500 };   // patička: rozestup a délka nástupu (ms), o něco svižnější než zbytek
+  const records = new Map(), watched = new Map(), listeners = [];
+  let observer, logoObserver, logoFrame = 0, logoVisible = false, readyTimer = 0;
+  let disabled = !capable || reduced.matches;
+  const logo = document.querySelector('.site-footer__logo');
+  let viewportWidth = window.innerWidth;
+  const listen = (target, event, fn, options) => {
+    target.addEventListener(event, fn, options);
+    listeners.push(() => target.removeEventListener(event, fn, options));
+  };
+  const ready = () => !window.DanekLoader?.active && !document.documentElement.classList.contains('is-page-loading');
+  const canRun = () => !disabled && !reduced.matches && document.visibilityState !== 'hidden' && ready();
+  const restoreItems = record => record.items.forEach(item => {
+    item.element.style.transform = item.saved.transform;
+    item.element.style.opacity = item.saved.opacity;
+    item.element.style.willChange = item.saved.willChange;
+  });
+  const unwatch = record => {
+    const group = watched.get(record.anchor);
+    group?.delete(record);
+    if (group && !group.size) { observer?.unobserve(record.anchor); watched.delete(record.anchor); }
+  };
+  const watch = record => {
+    if (!watched.has(record.anchor)) { watched.set(record.anchor, new Set()); observer.observe(record.anchor); }
+    watched.get(record.anchor).add(record);
+  };
+
+  function finish(record) {
+    if (!record || record.state === 'done') return;
+    record.state = 'done';
+    unwatch(record);
+    record.animations.forEach(animation => { animation.onfinish = null; animation.cancel(); });
+    record.animations = [];
+    restoreItems(record);
+  }
+
+  function arm(record) {
+    record.items = record.factory().map(item => ({ ...item, saved: {
+      transform: item.element.style.transform || '', opacity: item.element.style.opacity || '',
+      willChange: item.element.style.willChange || ''
+    } }));
+    record.items.forEach(item => {
+      // Čekající fotografie si ponechá skutečný obdélník pro observer a lazy
+      // načtení; scale(0) nastane až v prvním neviditelném snímku animace.
+      item.element.style.transform = item.waitTransform || item.from;
+      item.element.style.opacity = '0';
+    });
+  }
+
+  function prepare(element, factory, group, anchor = element) {
+    if (!element || disabled) return null;
+    const record = { element, anchor, factory, group, items: [], animations: [], state: 'waiting', visible: false };
+    records.set(element, record);
+    arm(record);
+    watch(record);
+    return record;
+  }
+
+  function play(record, delay = 0) {
+    if (record.state !== 'waiting') return;
+    record.state = 'running';
+    try {
+      let remaining = record.items.length;
+      if (!remaining) { finish(record); return; }
+      for (const item of record.items) {
+        item.element.style.transform = item.saved.transform;
+        // I během stagger delay zůstává skutečný prvek na nule. Neobjeví se
+        // předčasně ani tehdy, když prohlížeč zařadí WAAPI až v dalším snímku.
+        item.element.style.opacity = '0';
+        item.element.style.willChange = 'transform, opacity';
+        const animation = item.element.animate([
+          { transform: item.from, opacity: 0 }, { transform: item.saved.transform || 'none', opacity: 1 }
+        ], { duration: item.duration || 1800, delay: delay + (item.delay || 0), easing: ease, fill: 'both' });
+        record.animations.push(animation);
+        animation.onfinish = () => { if (--remaining === 0) finish(record); };
+      }
+    } catch (_) { finish(record); }
+  }
+
+  function flush() {
+    if (!canRun()) return;
+    clearTimeout(readyTimer);
+    const counts = new Map();
+    for (const record of records.values()) {
+      if (!record.visible || record.state !== 'waiting') continue;
+      const order = counts.get(record.group) || 0;
+      counts.set(record.group, order + 1);
+      // Patička bez stropu: i poslední sloupec najede řádek po řádku (strop by spojil poslední řádky).
+      play(record, record.group === 'footer' ? order * FOOTER.step : Math.min(order * 200, 2200));
+    }
+    requestLogo();
+  }
+
+  function updateLogo() {
+    logoFrame = 0;
+    if (!logo || disabled || !canRun()) return;
+    const rect = logo.getBoundingClientRect(), height = window.innerHeight;
+    const travel = Math.max(1, Math.min(rect.height, height * 0.65) - height * 0.02);
+    let progress = Math.max(0, Math.min(1, (height * 0.98 - rect.top) / travel));
+    if (window.scrollY + height >= document.documentElement.scrollHeight - 2) progress = 1;
+    logo.style.opacity = String(0.25 * (window.DanekMotionCurve?.value(progress) ?? (1 - (1 - progress) ** 4)));
+  }
+  function requestLogo() {
+    if (logoVisible && !logoFrame && canRun()) logoFrame = requestAnimationFrame(updateLogo);
+  }
+  function showEverything() {
+    disabled = true;
+    records.forEach(finish);
+    observer?.disconnect(); logoObserver?.disconnect();
+    cancelAnimationFrame(logoFrame); logoFrame = 0;
+    if (logo) logo.style.opacity = '0.25';
+    clearTimeout(readyTimer);
+  }
+
+  if (disabled) return;
+  listen(window, 'danek:hero-revealed', flush);
+  try {
+    observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        for (const record of watched.get(entry.target) || []) {
+          record.visible = entry.isIntersecting;
+          if (!entry.isIntersecting && record.state === 'running') finish(record);
+        }
+      }
+      flush();
+    }, { rootMargin: '0px 0px -4% 0px', threshold: 0 });
+    const up = element => [{ element, from: 'translateY(3rem)' }];
+    document.querySelectorAll('.contact-info li, .contact-title, .contact-progress, .contact-field, .contact-services legend, .contact-choice, .contact-step.is-active .contact-question, .contact-step.is-active .contact-option, .contact-privacy, .contact-form__actions').forEach(node => prepare(node, () => up(node), 'contact'));
+    // Velké fotografie řídí motion-core.js; text a obrázek nesdílejí transform.
+    // Pozorujeme neměnný sloupec, ne ořezaný/posunutý odkaz. První sloupec
+    // proto nemůže čekat navždy skrytý mimo levý okraj nebo v prázdné masce.
+    document.querySelectorAll('.footer-column').forEach(column => {
+      column.querySelectorAll('.footer-column__title, .footer-column__links a, .footer-column__text').forEach(node => {
+        prepare(node, () => [{ element: node, from: 'translateX(-3rem)', duration: FOOTER.duration }], 'footer', column);
+      });
+    });
+    // Spodní řada patičky: v jedné řadě (PC, tablet podstránek) vyjíždí zdola nahoru prvek po prvku (rozestup jako sloupce).
+    // V dvousloupcové kompozici (telefon, tablet homepage – řada je display: contents) jako sloupce v pořadí mřížky: Právní informace (nadpis a řádky),
+    // ikony sítí (pozoruje se jejich seznam – Behance by po posunu stál celý mimo okno a nikdy by se
+    // neodkryl), Zpátky nahoru a pod ním copyright. Homepage má právní odkazy jako čtvrtý sloupec (nástup se sloupci)
+    // a copyright samostatně (.footer-copy).
+    const footerRow = document.querySelector('.footerbottom');
+    if (footerRow && getComputedStyle(footerRow).display !== 'contents') {
+      const nodes = [...footerRow.querySelectorAll('.footer-social li, .footer-legal li, .footer-copy, .footer-top')];
+      // Pozoruje se seznam ikon: na telefonu je řada display: contents (bez rámečku) – po přepnutí šířky by se jinak nikdy neodkryla.
+      prepare(footerRow, () => nodes.map((element, i) => ({ element, from: 'translateY(3rem)', delay: i * FOOTER.step, duration: FOOTER.duration })), 'footer', footerRow.querySelector('.footer-social') || footerRow);
+    } else {
+      const slide = (node, anchor) => prepare(node, () => [{ element: node, from: 'translateX(-3rem)', duration: FOOTER.duration }], 'footer', anchor);
+      const legal = [...document.querySelectorAll('.footer-legal li')];
+      [document.querySelector('.footer-legal__title'), ...legal.slice(0, -1)].forEach(node => node && slide(node));
+      document.querySelectorAll('.footer-social li').forEach(node => slide(node, node.parentElement));
+      [document.querySelector('.footer-top'), ...legal.slice(-1), document.querySelector('.footer-copy')].forEach(node => node && slide(node));
+    }
+
+    if (logo) {
+      logo.style.opacity = '0';
+      logoObserver = new IntersectionObserver(entries => {
+        const entry = entries[0];
+        logoVisible = entry.isIntersecting;
+        if (logoVisible) requestLogo();
+        else logo.style.opacity = entry.boundingClientRect.bottom < 0 ? '0.25' : '0';
+      });
+      logoObserver.observe(logo);
+      listen(logo, 'load', requestLogo);
+    }
+    const focus = event => records.forEach(record => {
+      if (record.element === event.target || record.element.contains(event.target)) finish(record);
+    });
+    listen(document, 'focusin', focus, true);
+    listen(document, 'invalid', focus, true);
+    // Prvky, které převezme vlastní logika (kroky poptávky), se dokončí hned – nástup už nesmí držet jejich styl.
+    listen(window, 'danek:motion-finish', event => (event.detail || []).forEach(element => finish(records.get(element))));
+    listen(window, 'danek:loader-finished', flush);
+    // Návrat historií: už navštívené části (nad výřezem a v něm) se ukážou rovnou.
+    listen(window, 'danek:history-restore', () => {
+      records.forEach(record => {
+        const rect = record.anchor.getBoundingClientRect();
+        if (record.state === 'waiting' && rect.height > 0 && rect.top < window.innerHeight) finish(record);
+      });
+      requestLogo();
+    });
+    listen(window, 'scroll', requestLogo, { passive: true });
+    listen(window, 'resize', () => {
+      // Schování lišty mobilního prohlížeče mění výšku, ne šířku. Nesmí tím
+      // zrušit dosud nepřehrané vstupy v dalších sekcích.
+      if (window.innerWidth !== viewportWidth) {
+        viewportWidth = window.innerWidth;
+        records.forEach(record => {
+          if (record.state === 'running') finish(record);
+          else if (record.state === 'waiting') { restoreItems(record); arm(record); }
+        });
+      }
+      requestLogo();
+    }, { passive: true });
+    listen(window, 'pageshow', event => { if (event.persisted) showEverything(); else flush(); });
+    listen(window, 'pagehide', event => {
+      records.forEach(record => { if (record.state === 'running') finish(record); });
+      cancelAnimationFrame(logoFrame); logoFrame = 0;
+      if (!event.persisted) { showEverything(); listeners.forEach(remove => remove()); }
+    });
+    listen(document, 'visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        records.forEach(record => { if (record.state === 'running') finish(record); });
+        cancelAnimationFrame(logoFrame); logoFrame = 0;
+      } else flush();
+    });
+    listen(reduced, 'change', () => { if (reduced.matches) showEverything(); });
+    readyTimer = setTimeout(() => { if (ready()) flush(); else showEverything(); }, 27000);
+  } catch (_) { showEverything(); }
+})();
+
+</script>
+  <script id="portfolio-buttons">
+// Tlačítka bez magnetického uhýbání (celý web; kopie v site-sections.js).
+(() => {
+  'use strict';
+  // Dotyk (mobil, tablet – bez hoveru): ťuknutí přehraje animaci najetí myší tam a zpět – třída na dobu
+  // nájezdu (CSS): tlačítko se swapem 700 ms, dock tlačítka (hero, Další/Odeslat, Prolomit ledy) 900 ms, šipka karty.
+  const touchHover = window.matchMedia('(hover: none) and (prefers-reduced-motion: no-preference)');
+  const TAP = [['.swap-button', 'is-swapped', 700], ['.hero-button, .showcase-button, .seq-card', 'is-tapped', 900]];
+  document.addEventListener('click', event => {
+    if (!touchHover.matches) return;
+    for (const [selector, name, ms] of TAP) {
+      const button = event.target.closest?.(selector);
+      if (!button) continue;
+      button.classList.add(name);
+      clearTimeout(button.tapTimer);
+      button.tapTimer = setTimeout(() => button.classList.remove(name), ms);
+    }
+  });
+})();
+  </script>
+  <script id="portfolio-category-hover">
+// Směrová výplň nezávazných štítků hero: jen hover z bodu vstupu a výstupu, bez výběru a klikání.
+(() => {
+  'use strict';
+  const finePointer = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
+  const group = document.querySelector('.hero-services');
+  const faces = [...(group?.querySelectorAll('.hero-service') || [])];
+  if (!faces.length) return;
+  let hovered = null;
+
+  function origin(face, event) {
+    const r = face.getBoundingClientRect();
+    const x = Math.max(0, Math.min(r.width, event.clientX - r.left));
+    const y = Math.max(0, Math.min(r.height, event.clientY - r.top));
+    const radius = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+    face.style.setProperty('--choice-x', `${x}px`);
+    face.style.setProperty('--choice-y', `${y}px`);
+    face.style.setProperty('--choice-diameter', `${Math.ceil(radius * 2) + 2}px`);
+  }
+  const paint = () => faces.forEach(face => face.classList.toggle('is-category-active', face === hovered));
+  const resetHover = () => { hovered = null; paint(); };
+
+  faces.forEach(face => {
+    face.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse' || event.buttons || !finePointer.matches) return;
+      if (face !== hovered) origin(face, event);
+      hovered = face;
+      paint();
+    }, { passive: true });
+    face.addEventListener('pointerleave', event => {
+      if (hovered !== face) return;
+      origin(face, event);
+      resetHover();
+    }, { passive: true });
+  });
+  window.addEventListener('blur', resetHover);
+  window.addEventListener('pagehide', resetHover);
+  finePointer.addEventListener('change', resetHover);
+  paint();
+  group.classList.add('is-category-enhanced');
+})();
+  </script>
+  <script id="portfolio-footer-top">
+// Tlačítko „Zpátky nahoru“ v patičce: plynulý posun na začátek stránky.
+(() => {
+  'use strict';
+  // „Zpátky nahoru“ i odkaz „Domů“ v patičce
+  const buttons = document.querySelectorAll('[data-scroll-top]');
+  if (!buttons.length) return;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  buttons.forEach(button => button.addEventListener('click', event => {
+    event.preventDefault();
+    window.scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' });
+    document.getElementById('hlavni-obsah')?.focus({ preventScroll: true });
+  }));
+})();
+</script>
+  <script id="portfolio-contact">
+// Poptávka po krocích: 3 nepovinné otázky, e-mail, potvrzení. Graf vedle nadpisu ukazuje,
+// kolik z formuláře je vyplněno (každá otázka i platný e-mail po 25 %, odesláno 100 %). Odeslání přes AJAX endpoint FormSubmit; potvrzení se ukáže až po
+// potvrzení služby: text tlačítka zmizí, bílé kolečko se protáhne a šipka se změní ve fajfku. Po chvíli se formulář objeví
+// znovu (prázdný, 1. krok), aby šlo poslat další poptávku.
+(() => {
+  'use strict';
+  const form = document.getElementById('contact-form');
+  if (!form?.querySelector('[data-contact-step]')) return;
+  const steps = [...form.querySelectorAll('[data-contact-step]')];
+  const submit = form.querySelector('[data-contact-submit]');
+  const back = form.querySelector('[data-contact-back]');
+  const status = form.querySelector('[data-contact-status]');
+  const source = form.querySelector('[data-contact-url]');
+  const label = form.querySelector('[data-contact-label]');
+  const email = form.querySelector('#contact-email');
+  let check = form.querySelector('[data-contact-check]');
+  const progress = document.querySelector('[data-contact-progress]');
+  const bar = progress.querySelector('[data-contact-bar]');
+  const percent = progress.querySelector('[data-contact-percent]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const EASE = window.DanekMotionCurve?.css || 'cubic-bezier(0.16, 1, 0.3, 1)';
+  const curve = window.DanekMotionCurve?.value || (t => 1 - (1 - t) ** 3);
+  const EASE_IN = 'cubic-bezier(0.7, 0, 0.84, 0)';   // odchod jako u prací: rychle, ease-in
+  const CHECK = 'M9.5 17L19 7.5M5 12.5L9.5 17L19 7.5', ARROW = check.parentNode.getAttribute('d');
+  const RESTART = 4000;   // ms: jak dlouho po odeslání zůstane potvrzení, než se formulář objeví znovu
+  const EMAIL = steps.length - 2, DONE = steps.length - 1;
+  const chosen = {};   // vybraná možnost každé otázky – opětovné kliknutí výběr zruší
+  let step = 0, shown = 0, frame = 0, moving = false, sending = false, sent = false;
+  let rolling = Promise.resolve();
+  steps.forEach(item => { item.inert = !item.classList.contains('is-active'); });
+
+  const still = () => reduced.matches || typeof document.documentElement.animate !== 'function';
+  const filled = () => Object.values(chosen).filter(Boolean).length + (email.checkValidity() ? 1 : 0);
+  const update = () => setProgress(sent ? 100 : Math.round(filled() / (EMAIL + 1) * 100));
+  const parts = index => [...steps[index].querySelectorAll('.contact-question, .contact-option, .contact-email')];
+  const caption = index => index === EMAIL ? 'Odeslat' : 'Další';
+
+  function clearStatus() {
+    if (sending) return;
+    status.hidden = true;
+    status.textContent = '';
+  }
+  function showStatus(message) {
+    status.textContent = message;
+    status.hidden = false;
+  }
+  // Oblouk grafu a číslo jedou spolu stejnou křivkou jako zbytek webu.
+  function setProgress(target) {
+    cancelAnimationFrame(frame);
+    progress.setAttribute('aria-valuenow', target);
+    const from = shown, start = performance.now(), duration = still() ? 0 : 1400;
+    const tick = now => {
+      const t = duration ? Math.min(1, (now - start) / duration) : 1;
+      shown = from + (target - from) * curve(t);
+      bar.style.strokeDashoffset = String(100 - shown);
+      percent.textContent = `${Math.round(shown)}\u00a0%`;
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    tick(start);
+  }
+  // Svislé protočení textu uvnitř tlačítka; tělo tlačítka se nemění.
+  function roll(text) {
+    const current = label.firstElementChild;
+    if (current.textContent === text) return Promise.resolve();
+    const next = document.createElement('span');
+    next.textContent = text;
+    if (still()) { current.replaceWith(next); return Promise.resolve(); }
+    const from = label.getBoundingClientRect().width;
+    next.className = 'is-entering';
+    label.append(next);
+    const to = next.getBoundingClientRect().width;
+    const timing = { duration: 720, easing: EASE, fill: 'both' };
+    label.animate([{ width: `${from}px` }, { width: `${to}px` }], timing);
+    current.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-115%)' }], timing);
+    return next.animate([{ transform: 'translateY(115%)' }, { transform: 'translateY(0)' }], timing).finished.then(() => {
+      current.remove();
+      next.className = '';
+      [label, next].forEach(node => node.getAnimations().forEach(animation => animation.cancel()));
+    });
+  }
+  // Odchod rychle a najednou (klesnou a vyprchají), příchod postupně jako zbytek webu.
+  function leave(elements) {
+    if (still()) return Promise.resolve();
+    const animations = elements.map((element, i) => element.animate(
+      [{ opacity: 0, transform: 'translateY(0.75rem)' }],
+      { duration: 380, delay: i * 30, easing: EASE_IN, fill: 'forwards' }));
+    return Promise.all(animations.map(animation => animation.finished.catch(() => {})));
+  }
+  function enter(elements) {
+    if (still()) return;
+    elements.forEach((element, i) => element.animate(
+      [{ opacity: 0, transform: 'translateY(2rem)' }, { opacity: 1, transform: 'none' }],
+      { duration: 1400, delay: i * 90, easing: EASE, fill: 'backwards' }));
+  }
+  // Odeslání: text zmizí, bílé kolečko se protáhne přes tělo a šipka se přetvoří ve fajfku.
+  function morph() {
+    const face = submit.querySelector('.button-face');
+    const arrow = submit.querySelector('.showcase-button__arrow');
+    face.style.width = `${face.offsetWidth}px`;
+    submit.classList.add('is-sent');
+    const from = arrow.offsetWidth;   // až po is-sent: kapsle po najetí (kolečko je jinak v klidu ořezané clip-path)
+    const to = face.clientWidth - 2 * arrow.offsetTop;
+    if (still() || typeof check.beginElementAt !== 'function') {
+      arrow.style.width = `${to}px`;
+      label.style.opacity = '0';
+      check.parentNode.setAttribute('d', CHECK);
+      return;
+    }
+    label.animate([{ opacity: 0, transform: 'translateY(-0.75rem)' }], { duration: 380, easing: EASE_IN, fill: 'forwards' });
+    arrow.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 1400, delay: 200, easing: EASE, fill: 'forwards' });
+    check.beginElementAt(0.35);
+  }
+  // Tlačítko zpět do výchozího stavu (je přitom neviditelné): text Další, kolečko se šipkou.
+  function unmorph() {
+    const face = submit.querySelector('.button-face');
+    const arrow = submit.querySelector('.showcase-button__arrow');
+    [submit, label, arrow].forEach(node => node.getAnimations().forEach(animation => animation.cancel()));
+    submit.classList.remove('is-sent');
+    face.style.width = arrow.style.width = label.style.opacity = '';
+    label.replaceChildren(Object.assign(document.createElement('span'), { textContent: caption(0) }));
+    const fresh = check.cloneNode();   // fajfka zpět na šipku (animace cesty drží konečný stav)
+    check.replaceWith(fresh);
+    check = fresh;
+    check.parentNode.setAttribute('d', ARROW);
+    submit.removeAttribute('aria-label');
+    submit.disabled = false;
+  }
+  // Po potvrzení se formulář objeví znovu: zpráva i tlačítko odejdou, výběr, e-mail a graf se vynulují a nastoupí 1. krok.
+  async function restart() {
+    if (!sent || moving) return;
+    sent = false;
+    Object.keys(chosen).forEach(name => { chosen[name] = null; });
+    form.reset();
+    update();
+    const out = leave([submit]);
+    await go(0);
+    await out;
+    unmorph();
+    enter([submit]);
+  }
+
+  async function go(next) {
+    if (moving || next === step) return;
+    moving = true;
+    const prev = step, focused = form.contains(document.activeElement);
+    // Nástup stránky (page-motion) předá části kroků: jinak by po návratu zůstaly skryté.
+    // i řádek tlačítek: na telefonu je Zpět v něm umístěné vůči formuláři a běžící nástup by ho posunul
+    window.dispatchEvent(new CustomEvent('danek:motion-finish', { detail: parts(prev).concat(parts(next), back.parentElement) }));
+    step = next;
+    clearStatus();
+    if (next === DONE) { update(); morph(); }
+    else if (caption(prev) !== caption(next)) rolling = rolling.then(() => roll(caption(next)));
+    const backOut = !back.hidden && (next === 0 || next === DONE);
+    await leave(parts(prev).concat(backOut ? [back] : []));
+    // Nejdřív zrušit všechny animace částí obou kroků, pak přepnout krok a přepočítat styly, a teprve potom nástup:
+    // Chrome animovaným prvkům jinak občas nepřepočítá zděděný stav kroku – krok po návratu zůstal prázdný a neovladatelný.
+    parts(prev).concat(parts(next), back).forEach(element => element.getAnimations().forEach(animation => animation.cancel()));
+    steps[prev].classList.remove('is-active');
+    steps[next].classList.add('is-active');
+    steps[prev].inert = true;
+    steps[next].inert = false;
+    // Chrome částem kroku občas nepřepočítá zděděné inert (vypadají normálně, ale nejdou kliknout ani zaměřit) –
+    // změna jejich vlastního stylu přepočet vynutí.
+    parts(prev).concat(parts(next)).forEach(element => element.style.setProperty('--contact-step', next));
+    if (backOut) back.hidden = true;
+    const backIn = back.hidden && next > 0 && next < DONE;
+    if (backIn) back.hidden = false;
+    void form.offsetHeight;
+    enter(parts(next).concat(backIn ? [back] : []));
+    moving = false;
+    // Čtečka i klávesnice pokračují v novém kroku (u telefonu rovnou v poli).
+    if (focused) (next === EMAIL ? email : steps[next].querySelector('.contact-question')).focus({ preventScroll: true });
+  }
+
+  form.addEventListener('click', event => {
+    const input = event.target;
+    if (!input.matches?.('.contact-option__input') || chosen[input.name] !== input) return;
+    input.checked = false;
+    chosen[input.name] = null;
+    update();
+  });
+  form.addEventListener('change', event => {
+    if (event.target.matches('.contact-option__input')) { chosen[event.target.name] = event.target; update(); }
+    clearStatus();
+  });
+  form.addEventListener('input', event => {
+    if (event.target === email) update();
+    clearStatus();
+  });
+  back.addEventListener('click', () => { if (!sending && !sent && step > 0) go(step - 1); });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (moving || sending || sent) return;
+    if (step < EMAIL) { go(step + 1); return; }
+    if (!email.reportValidity()) return;
+    if (!/^https?:$/.test(window.location.protocol)) {
+      showStatus('Z místní kopie webu nelze poptávku odeslat. Otevřete web na jeho internetové adrese, nebo napište na design.danek@gmail.com.');
+      return;
+    }
+    if (window.navigator.onLine === false) {
+      showStatus('Jste bez připojení k internetu. Vyplněné údaje zůstaly zachované; po připojení můžete poptávku odeslat znovu.');
+      return;
+    }
+    source.value = window.location.origin + window.location.pathname;
+    source.disabled = false;
+    const data = new FormData(form);
+    sending = true;
+    submit.disabled = true;
+    form.setAttribute('aria-busy', 'true');
+    showStatus('Odesílám poptávku…');
+    const endpoint = form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/');
+    fetch(endpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: data, signal: AbortSignal.timeout?.(20000) })
+      .then(response => response.json().catch(() => ({})).then(result => {
+        // Úspěch jen při skutečném potvrzení služby (např. neaktivovaný formulář vrací success: false).
+        if (!response.ok || String(result.success) !== 'true') throw new Error(result.message || `HTTP ${response.status}`);
+      }))
+      .then(() => {
+        sending = false;
+        sent = true;
+        clearStatus();
+        submit.setAttribute('aria-label', 'Odesláno');
+        go(DONE).then(() => setTimeout(restart, RESTART));
+      })
+      .catch(() => {
+        showStatus('Poptávku se nepodařilo odeslat. Vyplněné údaje zůstaly zachované; zkuste to prosím znovu, nebo napište na design.danek@gmail.com.');
+      })
+      .finally(() => {
+        sending = false;
+        submit.disabled = sent;
+        source.disabled = true;
+        form.removeAttribute('aria-busy');
+      });
+  });
+  window.addEventListener('pageshow', () => {
+    sending = false;
+    submit.disabled = sent;
+    form.removeAttribute('aria-busy');
+    clearStatus();
+  });
+})();
+</script>
+  <script id="glass-hero-script" src="glass-hero.js?v=116" defer></script>
 </body>
 </html>

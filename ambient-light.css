@@ -1,4 +1,4 @@
-/* Světelné plochy hero, patičky a závěrů projektů. */
+/* Světelné plochy patičky a závěrů projektů. */
 .ambient-light {
   position: absolute; z-index: 0; inset: 0;
   overflow: hidden; pointer-events: none;
@@ -9,32 +9,8 @@
   animation-play-state: paused;
 }
 
-/* Měkké světlo pod hero. */
-.ambient-light--hero {
-  --wash-opacity: 0.96;
-  --footer-blue: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAwIiBoZWlnaHQ9IjEwMDAiIHZpZXdCb3g9IjAgMCAyMDAwIDEwMDAiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPgogIDxkZWZzPgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJiZWQiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjMDFCQUZFIiBzdG9wLW9wYWNpdHk9Ii45MiIvPgogICAgICA8c3RvcCBvZmZzZXQ9Ii4zNSIgc3RvcC1jb2xvcj0iIzAxQkFGRSIgc3RvcC1vcGFjaXR5PSIuNzgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuNjQiIHN0b3AtY29sb3I9IiMwMUJBRkUiIHN0b3Atb3BhY2l0eT0iLjM1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjg0IiBzdG9wLWNvbG9yPSIjMDFCQUZFIiBzdG9wLW9wYWNpdHk9Ii4wOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMUJBRkUiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0icmlzZSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiMwMUJBRkUiIHN0b3Atb3BhY2l0eT0iLjk4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjI3IiBzdG9wLWNvbG9yPSIjMDFCQUZFIiBzdG9wLW9wYWNpdHk9Ii45Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjUyIiBzdG9wLWNvbG9yPSIjMDFCQUZFIiBzdG9wLW9wYWNpdHk9Ii41NyIvPgogICAgICA8c3RvcCBvZmZzZXQ9Ii43MiIgc3RvcC1jb2xvcj0iIzAxQkFGRSIgc3RvcC1vcGFjaXR5PSIuMjMiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuODgiIHN0b3AtY29sb3I9IiMwMUJBRkUiIHN0b3Atb3BhY2l0eT0iLjAzNSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMUJBRkUiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ic2hvdWxkZXIiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjMDFCQUZFIiBzdG9wLW9wYWNpdHk9Ii45Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjM1IiBzdG9wLWNvbG9yPSIjMDFCQUZFIiBzdG9wLW9wYWNpdHk9Ii43MiIvPgogICAgICA8c3RvcCBvZmZzZXQ9Ii42NyIgc3RvcC1jb2xvcj0iIzAxQkFGRSIgc3RvcC1vcGFjaXR5PSIuMjUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDFCQUZFIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxlbGxpcHNlIGN4PSIxMDkwIiBjeT0iMTA4MCIgcng9IjEyNDAiIHJ5PSI2NTAiIGZpbGw9InVybCgjYmVkKSIvPgogIDxlbGxpcHNlIGN4PSIxMjMwIiBjeT0iODE1IiByeD0iNTAwIiByeT0iNTk1IiB0cmFuc2Zvcm09InJvdGF0ZSgtMTEgMTIzMCA4MTUpIiBmaWxsPSJ1cmwoI3Jpc2UpIi8+CiAgPGVsbGlwc2UgY3g9Ijg0NSIgY3k9IjkyNSIgcng9IjUyMCIgcnk9IjQwMCIgdHJhbnNmb3JtPSJyb3RhdGUoOSA4NDUgOTI1KSIgZmlsbD0idXJsKCNzaG91bGRlcikiLz4KICA8ZWxsaXBzZSBjeD0iMTA2MCIgY3k9IjEwNzAiIHJ4PSIxMDgwIiByeT0iMzAwIiBmaWxsPSJ1cmwoI2JlZCkiLz4KPC9zdmc+Cg==");
-  --footer-white: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAwIiBoZWlnaHQ9IjEwMDAiIHZpZXdCb3g9IjAgMCAyMDAwIDEwMDAiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPgogIDxkZWZzPgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJtaXN0Ij4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI0ZCRkVGRiIgc3RvcC1vcGFjaXR5PSIuNTYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuNCIgc3RvcC1jb2xvcj0iI0ZCRkVGRiIgc3RvcC1vcGFjaXR5PSIuMjUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuNzUiIHN0b3AtY29sb3I9IiNGQkZFRkYiIHN0b3Atb3BhY2l0eT0iLjA2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0ZCRkVGRiIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJzcHJlYWQiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjRkJGRUZGIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjM4IiBzdG9wLWNvbG9yPSIjRkJGRUZGIiBzdG9wLW9wYWNpdHk9Ii44NyIvPgogICAgICA8c3RvcCBvZmZzZXQ9Ii42NyIgc3RvcC1jb2xvcj0iI0ZCRkVGRiIgc3RvcC1vcGFjaXR5PSIuNDMiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuODUiIHN0b3AtY29sb3I9IiNGQkZFRkYiIHN0b3Atb3BhY2l0eT0iLjEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkJGRUZGIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImhvdHNwb3QiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjRkJGRUZGIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjM4IiBzdG9wLWNvbG9yPSIjRkJGRUZGIiBzdG9wLW9wYWNpdHk9Ii45OCIvPgogICAgICA8c3RvcCBvZmZzZXQ9Ii42NSIgc3RvcC1jb2xvcj0iI0ZCRkVGRiIgc3RvcC1vcGFjaXR5PSIuNjUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuODQiIHN0b3AtY29sb3I9IiNGQkZFRkYiIHN0b3Atb3BhY2l0eT0iLjIiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkJGRUZGIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxlbGxpcHNlIGN4PSIxMDkwIiBjeT0iOTcwIiByeD0iNzEwIiByeT0iMzU1IiBmaWxsPSJ1cmwoI21pc3QpIi8+CiAgPGVsbGlwc2UgY3g9IjEwODAiIGN5PSIxMDA1IiByeD0iMTA1MCIgcnk9IjI5MCIgZmlsbD0idXJsKCNzcHJlYWQpIi8+CiAgPGVsbGlwc2UgY3g9IjEwMDAiIGN5PSI5NDAiIHJ4PSI0OTAiIHJ5PSIxOTAiIGZpbGw9InVybCgjaG90c3BvdCkiLz4KPC9zdmc+Cg==");
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%);
-  mask-image: linear-gradient(to bottom, transparent, #000 35%);
-}
-.ambient-light--hero::before,
-.ambient-light--hero::after {
-  inset: -8% -50% -16%;
-  background-size: 100% 100%; background-repeat: no-repeat;
-  opacity: var(--wash-opacity);
-  transform: translateX(var(--footer-glow-x, -11.5%));
-  transition: transform 1200ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.ambient-light--hero::before { background-image: var(--footer-blue); }
-.ambient-light--hero::after { background-image: var(--footer-white); }
 .hero-scroll-pin { isolation: isolate; }
-.ambient-light--hero {
-  top: auto; bottom: -4rem; height: clamp(16rem, 36vh, 32rem);
-  --wash-opacity: 0.55;
-  /* Rozptýlený okraj pokračuje pod hero; nevznikne vodorovný řez záře. */
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 70%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 70%, transparent);
-}
+
 /* Spodní hrana vyplňuje patičku i na dotyku a bez pohybu. */
 .ambient-light--footer {
   top: clamp(-16rem, -12vw, -8rem);
@@ -131,11 +107,16 @@
 .ambient-light.is-active::before,
 .ambient-light.is-active::after { animation-play-state: running; }
 
-@media (max-width: 768px) {
-  .ambient-light--footer { top: -6rem; }
-  .ambient-light--hero { height: 20rem; bottom: -3rem; }
+@media (max-width: 600px) {
+  /* Telefon: záře jen u loga dole (výška podle loga, ne celé vysoké patičky) – do textů nezasahuje. */
+  .ambient-light--footer { top: auto; height: calc(26vw + 12rem); }
+
   .ambient-light--project { --arc-size: min(136vw, 90vh); }
   .ambient-light__orb::after { filter: blur(1.5rem); }
+}
+@media (min-width: 601px) and (max-width: 1024px), (min-width: 601px) and (max-width: 1400px) and (orientation: portrait) {
+  /* Tablet: patička ve dvousloupcové kompozici jako telefon – záře také jen u loga. */
+  .ambient-light--footer { top: auto; height: calc(26vw + 12rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ambient-light__orb { opacity: 1; }

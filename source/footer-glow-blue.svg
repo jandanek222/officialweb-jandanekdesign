@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1000" viewBox="0 0 2000 1000" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="bed">
+      <stop stop-color="#01BAFE" stop-opacity=".92"/>
+      <stop offset=".35" stop-color="#01BAFE" stop-opacity=".78"/>
+      <stop offset=".64" stop-color="#01BAFE" stop-opacity=".35"/>
+      <stop offset=".84" stop-color="#01BAFE" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#01BAFE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rise">
+      <stop stop-color="#01BAFE" stop-opacity=".98"/>
+      <stop offset=".27" stop-color="#01BAFE" stop-opacity=".9"/>
+      <stop offset=".52" stop-color="#01BAFE" stop-opacity=".57"/>
+      <stop offset=".72" stop-color="#01BAFE" stop-opacity=".23"/>
+      <stop offset=".88" stop-color="#01BAFE" stop-opacity=".035"/>
+      <stop offset="1" stop-color="#01BAFE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shoulder">
+      <stop stop-color="#01BAFE" stop-opacity=".9"/>
+      <stop offset=".35" stop-color="#01BAFE" stop-opacity=".72"/>
+      <stop offset=".67" stop-color="#01BAFE" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#01BAFE" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="1090" cy="1080" rx="1240" ry="650" fill="url(#bed)"/>
+  <ellipse cx="1230" cy="815" rx="500" ry="595" transform="rotate(-11 1230 815)" fill="url(#rise)"/>
+  <ellipse cx="845" cy="925" rx="520" ry="400" transform="rotate(9 845 925)" fill="url(#shoulder)"/>
+  <ellipse cx="1060" cy="1070" rx="1080" ry="300" fill="url(#bed)"/>
+</svg>

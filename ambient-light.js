@@ -18,8 +18,9 @@
   const height = 400, edgeY = 376, padding = 224;
   const whiteDepth = height - edgeY, maxRise = 140;
   const haloBlur = 54, haloSpread = 52;
-  let field, profile, spot, art, layers, filters;
-  let width = 0, radius = 0, drawnRise = -1;
+  let field, spot, art, base, baseCtx, artCtx, shape, shapeCtx;
+  let k = 1; // pixely canvasu na jednotku kresby
+  let width = 0, radius = 0, drawnRise = -1, pixel = 1;
   let spotRadius = 0, contactRise = 0;
   let rise = 0, fromRise = 0, targetRise = 0, started = 0;
   // Vodorovné sledování kurzoru: posun pole v px, stejná křivka a délka (1200 ms)
@@ -28,37 +29,25 @@
   let shift = null, fromShift = 0, targetShift = 0, shiftStarted = 0, shownShift = null;
 
   function mountField() {
-    // Základ se kreslí jen při změně tvaru. Odlesk je malé okno s pevnou maskou,
-    // které se jen posouvá (transform); kresba v něm se posouvá opačně, takže
-    // zůstává přesně nad základem a rozostřený obsah se znovu nekreslí.
+    // Rozmazaný tvar se kreslí do canvasu ve čtvrtinovém rozlišení (pod rozmazáním
+    // rozdíl není vidět) a jen při změně tvaru. Dříve se při každém rozpínání
+    // znovu počítalo Gaussovo rozmazání velkých SVG vrstev na GPU – měřením to byla
+    // hlavní příčina sekání footeru. Odlesk dostane kopii hotového obrazu
+    // (drawImage), takže se rozmazání nepočítá podruhé. Odlesk je malé okno
+    // s pevnou maskou posouvané jen transformem; obsah v něm jede opačně.
     footer.insertAdjacentHTML('beforeend', `
       <div class="footer-glow__field" aria-hidden="true">
-        <svg class="footer-glow__layer" aria-hidden="true" focusable="false" preserveAspectRatio="none">
-          <defs>
-            <path id="footer-glow-profile"/>
-            <filter id="footer-glow-halo" filterUnits="userSpaceOnUse" x="${-padding}" y="0" height="${height + padding}" color-interpolation-filters="sRGB">
-              <feGaussianBlur stdDeviation="${haloBlur}"/>
-            </filter>
-            <filter id="footer-glow-core" filterUnits="userSpaceOnUse" x="${-padding}" y="0" height="${height + padding}" color-interpolation-filters="sRGB">
-              <feGaussianBlur stdDeviation="13"/>
-            </filter>
-            <g id="footer-glow-surface">
-              <use href="#footer-glow-profile" fill="#01bafe" stroke="#01bafe" stroke-width="${2 * haloSpread}" stroke-linejoin="round" filter="url(#footer-glow-halo)"/>
-              <use href="#footer-glow-profile" fill="#fbfeff" filter="url(#footer-glow-core)"/>
-            </g>
-          </defs>
-          <use href="#footer-glow-surface"/>
-        </svg>
-        <div class="footer-glow__spot">
-          <svg class="footer-glow__art" aria-hidden="true" focusable="false" preserveAspectRatio="none"><use href="#footer-glow-surface"/></svg>
-        </div>
+        <canvas class="footer-glow__layer"></canvas>
+        <div class="footer-glow__spot"><canvas class="footer-glow__art"></canvas></div>
       </div>`);
     field = footer.querySelector('.footer-glow__field');
-    layers = field.querySelectorAll('svg');
-    profile = field.querySelector('path');
-    filters = field.querySelectorAll('filter');
+    base = field.querySelector('.footer-glow__layer');
     spot = field.querySelector('.footer-glow__spot');
     art = spot.firstElementChild;
+    baseCtx = base.getContext('2d');
+    artCtx = art.getContext('2d');
+    shape = document.createElement('canvas');
+    shapeCtx = shape.getContext('2d');
   }
 
   function placeSpot(x, y, size) {
@@ -72,17 +61,38 @@
     art.style.transform = `translate3d(${-left}px, ${-top}px, 0)`;
   }
 
+  // Rozmazání: tvar se nakreslí ostře mimo plátno a do plátna dopadne jen jeho
+  // stín (shadowBlur = 2σ) – stejné Gaussovo rozmazání jako dřív filtr SVG.
+  function blurInto(path, color, sigma, stroke) {
+    shapeCtx.setTransform(1, 0, 0, 1, 0, 0);
+    shapeCtx.clearRect(0, 0, shape.width, shape.height);
+    shapeCtx.setTransform(k, 0, 0, k, padding * k, 0);
+    shapeCtx.fill(path);
+    if (stroke) { shapeCtx.lineWidth = stroke; shapeCtx.lineJoin = 'round'; shapeCtx.stroke(path); }
+    const away = shape.width + base.width + 100;
+    baseCtx.shadowColor = color;
+    baseCtx.shadowBlur = 2 * sigma * k;
+    baseCtx.shadowOffsetX = away;
+    baseCtx.drawImage(shape, -padding * k - away, 0);
+  }
+
   function draw() {
-    if (Math.abs(rise - drawnRise) < .03 && rise !== 0 && rise !== targetRise) return;
+    // Změna pod 0,4 px je pod rozmazáním neviditelná. Cílová a nulová poloha se vykreslí vždy přesně.
+    if (Math.abs(rise - drawnRise) < .4 * pixel && rise !== 0 && rise !== targetRise) return;
     if (rise === drawnRise) return;
     const center = width / 2, left = center - radius, right = center + radius;
     const handle = radius / 3, top = edgeY - rise;
     // Vodorovná část i výplň pokračují za výřez o celý dosah rozostření.
     // Modrá používá tutéž cestu s širším tahem pod bílým jádrem.
-    profile.setAttribute('d', `M ${-padding} ${edgeY} H ${left}
+    const path = new Path2D(`M ${-padding} ${edgeY} H ${left}
       C ${left + handle} ${edgeY} ${center - handle} ${top} ${center} ${top}
       C ${center + handle} ${top} ${right - handle} ${edgeY} ${right} ${edgeY}
       H ${width + padding} V ${height + padding} H ${-padding} Z`);
+    baseCtx.clearRect(0, 0, base.width, base.height);
+    blurInto(path, '#01bafe', haloBlur, 2 * haloSpread);
+    blurInto(path, '#fbfeff', 13, 0);
+    artCtx.clearRect(0, 0, art.width, art.height);
+    artCtx.drawImage(base, 0, 0);
     drawnRise = rise;
   }
 
@@ -93,14 +103,21 @@
     if (!rect.width || !rect.height) return;
     if (!field) mountField();
     const units = height / rect.height;
+    pixel = units;
     const nextWidth = 2 * rect.width * units;
     if (nextWidth !== width) {
       width = nextWidth;
       radius = Math.min(width * .2, Math.max(72, width * .067));
-      layers.forEach(layer => layer.setAttribute('viewBox', `0 0 ${width} ${height}`));
+      // Čtvrtinové rozlišení vůči CSS px (na HiDPI polovina CSS px). Měřením bylo
+      // opakované rozmazání canvasu při svislém pohybu myši hlavní příčinou sekání;
+      // pod rozmazáním (σ ≥ 30 px) je rozdíl proti polovičnímu rozlišení neviditelný.
+      k = .25 * Math.min(window.devicePixelRatio || 1, 2) / units;
+      base.width = art.width = Math.round(width * k);
+      base.height = art.height = Math.round(height * k);
+      shape.width = Math.ceil((width + 2 * padding) * k);
+      shape.height = Math.ceil((height + padding) * k);
       art.style.width = 2 * rect.width + 'px';
       art.style.height = rect.height + 'px';
-      filters.forEach(filter => filter.setAttribute('width', width + 2 * padding));
       drawnRise = -1;
     }
     footer.classList.add('has-footer-field');

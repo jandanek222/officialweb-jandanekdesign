@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net; font-src 'self' https://use.typekit.net; img-src 'self' data: blob: https://p.typekit.net; media-src 'self'; connect-src 'self' blob: https://formsubmit.co; frame-src https://www.youtube-nocookie.com; form-action https://formsubmit.co; object-src 'none'; base-uri 'self'">
+  <meta name="robots" content="noindex,follow">
+  <meta name="theme-color" content="#000609">
+  <title>404 · Stránka nenalezena | Jan Daněk</title>
+  <base href="/">
+  <script>
+    // Na hostingu se 404 zobrazuje i pod libovolně hlubokou chybnou adresou.
+    if (location.protocol === 'file:') {
+      document.querySelector('base').href = new URL('.', location.href).href;
+    }
+  </script>
+  <link rel="icon" href="images/shared/favicons/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="images/shared/favicons/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/shared/favicons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="https://use.typekit.net/ykr2zxb.css">
+  <link rel="stylesheet" href="projekt.css?v=138">
+  <link rel="stylesheet" href="ambient-light.css?v=81">
+  <link rel="stylesheet" href="status-pages.css?v=124">
+  <link rel="stylesheet" href="site-basics.css?v=156">
+  <script src="page-navigation.js?v=135" defer></script>
+  <script src="projekt.js?v=105" defer></script>
+  <script src="site-sections.js?v=6" defer></script>
+</head>
+<body class="not-found-page">
+  <main class="not-found-main" aria-labelledby="not-found-title">
+    <div class="ambient-light ambient-light--project" aria-hidden="true">
+      <div class="ambient-light__orb"></div>
+    </div>
+    <div class="not-found-copy" data-reveal-anchor>
+      <div data-reveal="up">
+        <a class="project-button showcase-button" href="index.html">
+          <span class="button-face"><span>Zpět na homepage</span>
+            <span class="showcase-button__arrow" aria-hidden="true"><svg class="button-arrow__icon--main" viewBox="0 0 24 24" fill="none"><path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="button-arrow__icon--copy" viewBox="0 0 24 24" fill="none"><path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </span>
+        </a>
+      </div>
+      <h1 id="not-found-title">
+        <span class="not-found-code" data-reveal="up" data-reveal-delay="90">404</span>
+        <span class="not-found-title" data-reveal="up" data-reveal-delay="180">Stránka nenalezena</span>
+      </h1>
+      <p data-reveal="up" data-reveal-delay="270">Vypadá to, že stránka, kterou hledáte, byla přesunuta, smazána nebo nikdy neexistovala. Možná se jen vloudil překlep do adresy.</p>
+    </div>
+  </main>
+</body>
+</html>

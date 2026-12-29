@@ -1,0 +1,6 @@
+# Repozitář je veřejný: tyhle věci do něj nepatří.
+node_modules/
+.backup-*/
+.claude/settings.local.json
+SOUKROMI-PRED-SPUSTENIM.md
+.env*
