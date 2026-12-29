@@ -251,6 +251,10 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
 /* Portfolio */
 .seq-portfolio { position: absolute; inset: 0; z-index: 4; visibility: hidden; color: var(--color-black); }
 .seq.is-portfolio .seq-portfolio { visibility: visible; }
+/* Telefon a tablet: vodorovný tah otáčí carousel (services-portfolio.js), svislý posouvá stránku. */
+@media (pointer: coarse) {
+  .seq-portfolio { touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+}
 /* Šedý nápis dole přes celou šířku: účaří versálek leží --page-gutter nad spodní hranou (posun z JS). */
 .seq-portfolio__headline {
   position: absolute; left: 0; right: 0; bottom: var(--page-gutter); z-index: 0;

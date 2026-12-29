@@ -13,7 +13,7 @@
   const loaderReady = () => !window.DanekLoader?.active && !document.documentElement.classList.contains('is-page-loading');
   function update() {
     // Načítání až poblíž CTA, aby video nebralo přenos úvodní 3D scéně.
-    if (nearby && loaderReady() && !video.src) video.src = video.dataset.src;
+    if (nearby && loaderReady() && !video.src) video.src = `${video.dataset.src}#t=0.001`;   // #t: Safari ukáže první snímek i bez přehrání
     if (video.src && inView && !suspended && !reduced.matches && document.visibilityState === 'visible') video.play()?.catch(() => {});
     else video.pause();
   }

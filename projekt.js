@@ -7,6 +7,16 @@
   const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
   const visible = () => document.visibilityState !== 'hidden';
   const listen = (target, type, handler, options) => target.addEventListener(type, handler, options);
+  // Lišta mobilního prohlížeče při scrollu mění jen výšku okna: rozložení zůstává (svh / lvh), nic se nepřeměřuje ani neposkočí.
+  const coarse = window.matchMedia('(pointer: coarse)');
+  const onResize = handler => {
+    let width = window.innerWidth;
+    listen(window, 'resize', () => {
+      if (coarse.matches && window.innerWidth === width) return;
+      width = window.innerWidth;
+      handler();
+    }, { passive: true });
+  };
 
   function createReveals() {
     const records = [], groups = new Map();
@@ -198,10 +208,10 @@
       if (!records.length) return;
       measure(); check();
       listen(window, 'scroll', () => request(), { passive: true });
-      listen(window, 'resize', () => {
+      onResize(() => {
         if (mobile.matches) { showAll(); return; }
         records.forEach(record => { if (record.state !== 'waiting') finish(record); }); request(true);
-      }, { passive: true });
+      });
       listen(mobile, 'change', () => { if (mobile.matches) showAll(); });
       listen(document, 'visibilitychange', () => {
         lastY = window.scrollY;
@@ -317,7 +327,7 @@
       const observer = new ResizeObserver(measure);
       rows.forEach(row => observer.observe(row.group));
     }
-    listen(window, 'resize', measure, { passive: true });
+    onResize(measure);
     // Jen měření již provedeného svislého scrollu, bez zachytávání wheel/touch.
     listen(window, 'scroll', () => {
       const now = performance.now(), y = window.scrollY;
@@ -335,6 +345,18 @@
     listen(window, 'pagehide', () => { suspended = true; stop(); });
     listen(window, 'pageshow', () => { suspended = false; lastScrollY = window.scrollY; measure(); });
     listen(reduced, 'change', () => { if (reduced.matches) stop(); else measure(); });
+  }
+
+  // Pásy a galerie obrázky ořezávají a posouvají, takže by je loading="lazy" stáhlo až při vjezdu do výřezu
+  // (na telefonu prázdné karty). Stáhnou se proto naráz, když je sekce o obrazovku a půl daleko.
+  function createMedia() {
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => entries.forEach(({ isIntersecting, target }) => {
+      if (!isIntersecting) return;
+      observer.unobserve(target);
+      target.querySelectorAll('img[loading="lazy"]').forEach(image => { image.loading = 'eager'; });
+    }), { rootMargin: '150% 0px' });
+    document.querySelectorAll('main section').forEach(section => observer.observe(section));
   }
 
   function createCarousel(reveals) {
@@ -448,7 +470,7 @@
       if (!scrollFrame) scrollFrame = requestAnimationFrame(paint);
       clearTimeout(settleTimer); settleTimer = setTimeout(announce, 160);
     }, { passive: true });
-    listen(window, 'resize', () => { endDrag(false); measure(); }, { passive: true });
+    onResize(() => { endDrag(false); measure(); });
     listen(viewport, 'wheel', stopTravel, { passive: true });
     listen(viewport, 'touchstart', stopTravel, { passive: true });
     listen(window, 'blur', () => { endDrag(false); stopTravel(); });
@@ -482,6 +504,10 @@
     let frame = 0, start = 0, end = 0, distance = 1, lastY = window.scrollY, scrollPending = false;
     let armed = false, navigating = false, warmed = false, previousValue = -1;
     let entranceSettled = false, paintedValue = -1, paintedReduced = null;
+    // Největší výška okna (lišta prohlížeče schovaná): na ni se závěr vycentruje a konec dráhy je dosažitelný v obou stavech lišty.
+    const tall = document.createElement('div');
+    tall.style.cssText = 'position: fixed; top: 0; width: 0; height: 100vh; height: 100lvh; visibility: hidden; pointer-events: none;';
+    document.body.append(tall);
     const configured = section.dataset.nextUrl?.trim();
     let nextURL = null;
     // Cizí URL ani náhradní # se nesmějí stát nečekaným přesměrováním.
@@ -524,7 +550,7 @@
     }
     const request = () => { if (!frame && visible()) frame = requestAnimationFrame(paint); };
     const measure = () => {
-      const viewport = window.innerHeight;
+      const viewport = tall.offsetHeight || window.innerHeight;
       // Původní odstup: text se připne uprostřed, záře je pod předchozím obsahem.
       const inset = Math.max(0, (viewport - content.getBoundingClientRect().height) / 2);
       section.style.setProperty('--next-viewport-height', `${viewport}px`);
@@ -538,7 +564,7 @@
       request();
     };
     listen(window, 'scroll', () => { scrollPending = true; request(); }, { passive: true });
-    listen(window, 'resize', measure, { passive: true });
+    onResize(measure);
     listen(document, 'visibilitychange', () => {
       if (visible()) { scrollPending = false; measure(); }
       else { cancelAnimationFrame(frame); frame = 0; }
@@ -558,7 +584,7 @@
 
   // Nezávislé části: případná chyba jedné nezablokuje čtení ani posouvání stránky.
   const reveals = createReveals();
-  for (const setup of [createTags, createGalleries, createBands, () => createCarousel(reveals), () => createNextProject(reveals)]) {
+  for (const setup of [createTags, createGalleries, createBands, createMedia, () => createCarousel(reveals), () => createNextProject(reveals)]) {
     try { setup(); } catch (error) { console.warn('Projekt: doplňková animace není dostupná.', error); }
   }
 })();

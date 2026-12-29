@@ -124,7 +124,9 @@
   window.addEventListener('scroll', () => {
     if (active && Math.abs(window.scrollY - lastWritten) > 2) stop();
   }, { passive: true });
-  window.addEventListener('resize', stop, { passive: true });
+  // Jen při změně šířky: na mobilu mění výšku okna lišta prohlížeče, rozjetý skok kvůli ní nesmí skončit v půlce.
+  let width = window.innerWidth;
+  window.addEventListener('resize', () => { if (window.innerWidth !== width) { width = window.innerWidth; stop(); } }, { passive: true });
   window.addEventListener('blur', stop);
   window.addEventListener('hashchange', stop);
   window.addEventListener('popstate', stop);

@@ -93,7 +93,7 @@
       inner = `<span class="works-card__logo"><img src="${item.logo}" alt="" draggable="false" decoding="async"></span>`;
     }
     inner += item.video
-      ? `<video class="works-card__media" src="${item.video}" muted loop playsinline ${reduce ? '' : 'autoplay'} preload="metadata" disablepictureinpicture tabindex="-1"></video>`
+      ? `<video class="works-card__media" src="${item.video}#t=0.001" muted loop playsinline ${reduce ? '' : 'autoplay'} preload="metadata" disablepictureinpicture tabindex="-1"></video>`
       : `<img class="works-card__media" src="${item.media[0]}" alt="" draggable="false" decoding="async">`;
     card.innerHTML = inner;
     ring.append(card);

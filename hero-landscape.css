@@ -9,6 +9,7 @@
 @media (hover: none), (pointer: coarse) {
   .carousel-page [data-landscape-hero] { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 }
+/* Výška 100svh, ne dvh: dvh se při schování lišty mobilního prohlížeče mění a celý obraz i s texty by při scrollu poskočil. */
 .hero-exit {
   position: relative;
   isolation: isolate;
@@ -32,7 +33,7 @@
   margin: 0 0 auto;
   padding-bottom: 3rem; /* nejmenší odstup od spodního bloku na nízkém okně */
   color: var(--color-white);
-  font-size: 4.5rem; /* 72 px na PC, tablet 64 px, telefon 48 px */
+  font-size: 4.5rem; /* 72 px na PC, tablet 64 px, telefon 32 px podle šířky */
   font-weight: 400;
   line-height: 5rem;
 }
@@ -111,10 +112,6 @@
 @media (min-width: 1025px) and (max-width: 1400px) and (orientation: landscape) {
   .carousel-page [data-hero-exit] .hero-status { top: calc(var(--site-header-height) + 1.75rem + 1rem); }
 }
-@supports (height: 100dvh) {
-  .hero-exit,
-  .carousel-page [data-hero-exit] .hero-layout { min-height: 100dvh; }
-}
 .carousel-page [data-hero-exit] > .glass-hero__stage[data-hero-landscape] {
   position: absolute;
   inset: 0;
@@ -135,7 +132,7 @@
      (services-portfolio.css). Střed loga je vždy přesně uprostřed hero (vodorovně i svisle); měřítko = nejmenší,
      které pokryje šířku i obě poloviny výšky (nad středem loga 872 řádků, pod ním 888 → nikdy nevznikne mezera). */
   --hero-s: calc(var(--hero-zoom, 1) * max(100cqw / 1920, 50cqh / 872));
-  --hero-top: calc(50cqh - var(--hero-s) * 872 + var(--hero-drop, 0px));
+  --hero-top: calc(50cqh - var(--hero-s) * 872);
   /* O kolik scéna pokračuje pod spodní hranou hero (přes tmavý začátek další sekce), aby přechod do tmy mohl začít až u tlačítek:
      nejvýš 10 rem a 16 % výšky (nízký notebook – ať nezakryje větu další sekce), a jen kolik záběru pod logem zbývá (tablet na výšku skoro nic). */
   --hero-out: max(0px, min(10rem, 16cqh, var(--hero-s) * 868 - 50cqh));
@@ -144,12 +141,8 @@
 @media (max-width: 600px) {
   .carousel-page [data-hero-exit] > .glass-hero__stage[data-hero-landscape] {
     --hero-zoom: 1.25;
-    /* Nízký displej (do ~744 px, telefon s lištami prohlížeče): střed loga nejvýš 372 px od horní hrany, aby nadpis (konec 350 px)
-       neležel přes logo; nejvýš o rezervu nad záběrem, kterou dává zvětšení. */
-    --hero-drop: clamp(0px, 372px - 50cqh, (var(--hero-zoom) - 1) * 44cqh);
   }
 }
-@media (max-width: 600px) and (max-height: 620px) { .carousel-page [data-hero-exit] > .glass-hero__stage[data-hero-landscape] { --hero-zoom: 1.4; } }
 .hero-landscape__scene {
   position: absolute;
   inset: 0 0 calc(-1 * var(--hero-out));
@@ -253,10 +246,10 @@
   /* Pilulka stavu 24 px pod headerem (lišta končí 24 px pod jeho prvky), nadpis 24 px pod ní, tlačítka 24 px nad spodní hranou. */
   .carousel-page [data-hero-exit] .hero-layout { padding-block: calc(var(--site-bar-row, 70px) + env(safe-area-inset-top, 0px)) max(1.5rem, env(safe-area-inset-bottom, 0px)); }
 }
-/* Mobilní typografie hero (telefon ≤ 600 px): hlavní text 48 / 56 px
+/* Mobilní typografie hero (telefon ≤ 600 px): hlavní text 32 px podle šířky okna
    přes celou šířku (bez zalomení po „vidět,“), spodní věta drobným písmem (15 px). */
 @media (max-width: 600px) {
-  .carousel-page [data-hero-exit] .hero-intro { font-size: 3rem; line-height: 3.5rem; }
+  .carousel-page [data-hero-exit] .hero-intro { font-size: 8.2vw; line-height: 1.15; }   /* 32 px na telefonu širokém 390 px, se šířkou roste a klesá – vždy dva řádky */
   .carousel-page [data-hero-exit] .hero-intro br { display: none; }
   .carousel-page [data-hero-exit] .hero-copy { font-size: var(--text-small); line-height: 1.5rem; }
 }

@@ -333,9 +333,6 @@ html.portfolio-document ::selection {
   padding-block: 2rem max(2rem, env(safe-area-inset-bottom, 0px));
   gap: 2rem;
 }
-@supports (height: 100dvh) {
-  .hero-layout { min-height: calc(100dvh - var(--site-header-height)); }
-}
 
 /* Řádek se zalomí podle skutečné šířky textu a tlačítek, ne typu zařízení. */
 .hero-bottom {

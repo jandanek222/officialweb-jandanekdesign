@@ -308,9 +308,11 @@ html.has-page-navigation.is-nav-clear::after { background-color: transparent; -w
     if (!destinations.has(url.href) || !/^https?:$/.test(url.protocol) || warmed.has(url.href) ||
         navigator.connection?.saveData) return;
     warmed.add(url.href);
-    const hint = document.createElement('link');
-    hint.rel = 'prefetch'; hint.href = url.href;
-    document.head.appendChild(hint);
+    // Stránka i její úvodní obrázek se stáhnou předem (rel=prefetch Safari neumí): pásy pak odjedou hned a nad hotovou stránkou.
+    fetch(url.href).then(response => response.text()).then(text => {
+      const hero = new DOMParser().parseFromString(text, 'text/html').querySelector('.project-hero img');
+      if (hero) document.importNode(hero.closest('picture') || hero, true);   // kopie v této stránce se hned načte (i výběr verze pro telefon)
+    }).catch(() => {});
   }
   function go(href) {
     const url = new URL(href, window.location.href);
@@ -347,10 +349,11 @@ html.has-page-navigation.is-nav-clear::after { background-color: transparent; -w
   }
   function waitMedia(node) {
     if (!node) return Promise.resolve();
-    const video = node.tagName === 'VIDEO';
-    if (video ? node.readyState >= 2 || node.error : node.complete) return Promise.resolve();
+    // Obrázek i dekódovaný: jinak by se dekódoval až během odjezdu pásů a obraz by se zasekl.
+    if (node.tagName === 'IMG') return Promise.race([node.decode().catch(() => {}), new Promise(resolve => setTimeout(resolve, 1400))]);
+    if (node.readyState >= 2 || node.error) return Promise.resolve();
     return new Promise(resolve => {
-      const events = video ? ['loadeddata', 'error'] : ['load', 'error'];
+      const events = ['loadeddata', 'error'];
       const done = () => {
         clearTimeout(timeout);
         events.forEach(name => node.removeEventListener(name, done));
@@ -358,7 +361,7 @@ html.has-page-navigation.is-nav-clear::after { background-color: transparent; -w
       };
       const timeout = setTimeout(done, 1400);
       events.forEach(name => node.addEventListener(name, done));
-      if (video) node.preload = 'auto';
+      node.preload = 'auto';
     });
   }
   // Obrázky v obnoveném výřezu (např. fotky karet portfolia), aby se neodkryla prázdná plocha.
@@ -424,4 +427,12 @@ html.has-page-navigation.is-nav-clear::after { background-color: transparent; -w
     if (restorable && event.persisted && !leaving && !reduced.matches) root.classList.add('is-nav-covered');
   });
   reduced.addEventListener('change', () => { if (reduced.matches && arriving) reset(); });
+  // iPhone v úsporném režimu (i spořič dat) videa sám nespustí: rozběhnou se prvním ťuknutím.
+  document.addEventListener('touchend', () => {
+    if (reduced.matches) return;
+    document.querySelectorAll('video').forEach(video => {
+      const rect = video.getBoundingClientRect();
+      if (video.paused && video.muted && !video.controls && rect.width && rect.bottom > 0 && rect.top < window.innerHeight) video.play().catch(() => {});
+    });
+  }, { passive: true });
 })();

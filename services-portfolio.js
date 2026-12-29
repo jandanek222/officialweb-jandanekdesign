@@ -1,6 +1,7 @@
 /* Služby → maska loga → 3D portfolio (homepage). Stránky služeb mají jen 3D portfolio
    (sekce bez služeb a masky, data-seq-projects = výběr projektů).
-   Scroll-driven: maska loga, odhalení světlého pozadí, rotace hranolu, připnutí.
+   Scroll-driven: maska loga, odhalení světlého pozadí, rotace hranolu (jen myš), připnutí.
+   Dotyk (telefon, tablet): hranol se otáčí tažením prstu do strany, scroll jede rovnou na další sekci.
    Scroll-triggered: příjezd karty, nadpis, název, štítky, tlačítka a změna
    projektu. Po překročení bodu se přehrají celé (WAAPI) a při návratu obrátí.
    Pohyb používá společnou křivku webu (DanekMotionCurve, motion-core).
@@ -22,6 +23,7 @@
       hold: 0.2,           // zastavení v čelní pozici (≈ jedno krátké potažení kolečkem)
       rotate: 1.05,        // jedna rotace o 90° na další projekt
       endHold: 0.2,        // zastavení posledního projektu před uvolněním sekce
+      touchHold: 1,      // dotyk: jak dlouho scéna po příjezdu karty stojí, než scroll pokračuje (homepage)
       mobileScale: 0.75    // mobil (≤ 600 px): všechny výše uvedené délky scrollu × 0,75
     },
     mask: {
@@ -37,6 +39,9 @@
     // Společné hodnoty motion systému webu (page-motion v index.html)
     // wordStagger: název projektu vyjíždí po slovech (pohyby se překrývají), štítky po něm.
     motion: { duration: 1500, shift: '3rem', stagger: 180, wordStagger: 110, outDuration: 500, reverseRate: 2 },
+    // Tažení na dotyku: step = kolik šířek karty prst ujede na jednu otočku (karta drží u prstu), flick = o kolik ms
+    // dopředu se počítá švih, settle = časová konstanta dojezdu (rychlý nájezd, pomalý dojezd).
+    drag: { step: 0.8, min: 0.12, flick: 180, settle: 170 },
     // logoOut: automatické dozmizení loga (ms); karta vyjede ve chvíli, kdy je logo
     // díky křivce už prakticky neviditelné (delay), takže mezi nimi není prázdno.
     card: { startScale: 0.06, duration: 1600, delay: 250, logoOut: 450, logoOutScale: 0.9 },
@@ -148,6 +153,7 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const fine = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
   const mobile = window.matchMedia('(max-width: 600px)');
+  const touch = window.matchMedia('(pointer: coarse)');   // telefon a tablet: carousel tažením, ne scrollem
   // Svislá (vystředěná) kompozice portfolia: vlastní hranice jen pro tuto sekci (telefon naležato = desktop);
   // i tablet na výšku do 1400 px; tablet naležato od 1024 px má kompozici PC – stejné hranice jako v services-portfolio.css.
   const stacked = window.matchMedia('(max-width: 1024px) and (orientation: portrait), (max-width: 1023px) and (min-height: 501px), '
@@ -167,10 +173,11 @@
     const card = document.createElement('a');
     card.className = 'seq-card';
     card.href = project.url;
+    card.draggable = false;
     card.setAttribute('aria-label', `Projekt ${project.title}`);
     card.style.setProperty('--seq-i', i);
     if (project.video) {
-      const video = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, autoplay: true, src: project.video });
+      const video = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, autoplay: true, src: `${project.video}#t=0.001` });   // #t: Safari ukáže první snímek i bez přehrání
       video.className = 'seq-card__media';
       card.append(video);
     } else if (project.image || project.src) {
@@ -193,8 +200,10 @@
     link.setAttribute('aria-hidden', 'true');
     link.innerHTML = arrow;
     card.append(link);
+    card.addEventListener('focus', () => { if (touch.matches && !turn.down) turnTo(i); });   // čtečka / klávesnice na dotyku
     // Stejný animovaný přechod jako ostatní odkazy na projekty (page-navigation.js).
     card.addEventListener('click', event => {
+      if (turn.moved) { event.preventDefault(); return; }   // konec tažení není ťuknutí
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (window.DanekNavigation?.go(card.href)) event.preventDefault();
     });
@@ -376,7 +385,7 @@
       T.logoFadeStart = T.maskStart + s.mask * CONFIG.mask.logoFadeFrom;
     }
     T.rotStart = T.trigger + s.hold;
-    total = T.rotStart + 3 * s.rotate + 2 * s.hold + s.endHold;
+    total = touch.matches ? (portfolioOnly ? 0 : T.trigger + s.touchHold) : T.rotStart + 3 * s.rotate + 2 * s.hold + s.endHold;
     K = mobile.matches ? s.mobileScale : 1;
     // Homepage: scéna zůstane připnutá o obrazovku déle – přes stojící carousel zatím zdola najede CTA
     // (#kontakt o obrazovku výš, services-portfolio.css).
@@ -503,6 +512,63 @@
     return 3;
   }
 
+  // ── Tažení prstem (dotyk) ────────────────────────────────────────────────
+  // at = natočení v projektech (bez konce dokola), to = cíl dojezdu po puštění. Svislý tah patří stránce (touch-action
+  // v services-portfolio.css): prohlížeč ho převezme, pošle pointercancel a karta se vrátí na místo.
+  const turn = { at: 0, to: 0, from: 0, x: 0, y: 0, v: 0, time: 0, id: null, down: false, moved: false };
+  const count = PROJECTS.length;
+  const wrap = i => ((i % count) + count) % count;
+  const turnStep = () => prismWrap.offsetWidth * CONFIG.drag.step || 1;
+  function turnTo(i) {   // nejkratší cestou na projekt i
+    const d = wrap(i - Math.round(turn.at));
+    turn.to = Math.round(turn.at) + (d > count / 2 ? d - count : d);
+    request();
+  }
+  function stepTurn(dt) {
+    if (turn.down || turn.at === turn.to) return false;
+    turn.at += (turn.to - turn.at) * (1 - Math.exp(-dt / (reduced.matches ? 1 : CONFIG.drag.settle)));
+    if (Math.abs(turn.to - turn.at) < 0.0005) turn.at = turn.to = wrap(turn.to);
+    scrollDirty = true;
+    return true;
+  }
+  const portfolio = prismWrap.parentElement;
+  portfolio.addEventListener('pointerdown', event => {
+    turn.moved = false;
+    if (!touch.matches || event.button || turn.id !== null) return;   // i myš / trackpad u tabletu
+    Object.assign(turn, { id: event.pointerId, x: event.clientX, y: event.clientY, from: turn.at, v: 0, time: event.timeStamp });
+  });
+  portfolio.addEventListener('pointermove', event => {
+    if (event.pointerId !== turn.id) return;
+    const dx = event.clientX - turn.x;
+    if (!turn.down) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(event.clientY - turn.y)) return;
+      turn.down = turn.moved = true;
+      Object.assign(turn, { x: event.clientX, from: turn.at, time: event.timeStamp });   // od místa, kde se tah poznal – karta neposkočí ani za dojezdu
+      portfolio.setPointerCapture(event.pointerId);
+      return;
+    }
+    const at = turn.from - dx / turnStep(), dt = event.timeStamp - turn.time;
+    if (dt > 0) { turn.v += ((at - turn.at) / dt - turn.v) * 0.5; turn.time = event.timeStamp; }
+    turn.at = turn.to = at;
+    scrollDirty = true; request();
+  });
+  for (const type of ['pointerup', 'pointercancel']) {
+    window.addEventListener(type, event => {   // window: myš se může pustit i mimo carousel
+      if (event.pointerId !== turn.id) return;
+      turn.id = null;
+      if (!turn.down) return;
+      turn.down = false;
+      setTimeout(() => { turn.moved = false; }, 50);   // jen click hned po tažení
+      const v = event.timeStamp - turn.time > 80 ? 0 : turn.v;   // prst před puštěním stál = žádný švih
+      const start = Math.round(turn.from), moved = turn.at - start;
+      let aim = Math.round(turn.at + v * CONFIG.drag.flick);
+      if (aim === start && Math.abs(moved) > CONFIG.drag.min && v * moved >= 0) aim += Math.sign(moved);
+      // Švih = nejvýš o jednu kartu; o víc jen tam, kam ji prst opravdu dotáhl.
+      turn.to = Math.max(Math.min(start - 1, Math.floor(turn.at)), Math.min(Math.max(start + 1, Math.ceil(turn.at)), aim));
+      request();
+    });
+  }
+
   function render() {
     const top = root.getBoundingClientRect().top;
     const u = -top / (H * K);
@@ -557,19 +623,20 @@
       setPortfolio(on, top);
     }
 
-    // Rotace hranolu (scroll-driven) a přepnutí projektu v polovině rotace
-    const pf = projectFloat(u);
-    const index = Math.min(PROJECTS.length - 1, Math.round(pf));
-    const angle = -90 * (reduced.matches ? index : pf);
+    // Rotace hranolu (myš = scroll, dotyk = tažení) a přepnutí projektu v polovině rotace
+    const pf = touch.matches ? turn.at : projectFloat(u);
+    const index = wrap(Math.round(pf));
+    const angle = -90 * (reduced.matches ? Math.round(pf) : pf);
     put('prism', angle.toFixed(3), v => { prism.style.setProperty('--seq-angle', `${v}deg`); });
     // Šipka je vidět, dokud je přední strana karty natočená k divákovi (méně než 90°). Kliknout jde
     // jen na prostřední (čelní) kartu – přes boční a odvrácené karty jde při scrollu dál scroll.
     cards.forEach(({ card, link }, i) => {
-      put(`face${i}`, Math.abs(i - pf) < 1, v => { link.style.visibility = v ? '' : 'hidden'; });
+      const off = Math.abs(wrap(i - pf + count / 2) - count / 2);   // vzdálenost od čelní polohy (dokola)
+      put(`face${i}`, off < 1, v => { link.style.visibility = v ? '' : 'hidden'; });
       put(`click${i}`, i === index, v => { card.style.pointerEvents = v ? '' : 'none'; });
-      put(`tab${i}`, i === index, v => { card.tabIndex = v ? 0 : -1; card.setAttribute('aria-hidden', String(!v)); });
+      put(`tab${i}`, i === index || touch.matches, v => { card.tabIndex = v ? 0 : -1; card.setAttribute('aria-hidden', String(!v)); });
       // Jemné rozostření podle natočení: čelní karta ostrá, boční a zadní lehce rozmazané.
-      put(`blur${i}`, Math.min(1, Math.abs(i - pf)).toFixed(2), v => {
+      put(`blur${i}`, Math.min(1, off).toFixed(2), v => {
         card.style.filter = +v ? `blur(calc(${v} * var(--seq-side-blur)))` : '';
       });
     });
@@ -589,7 +656,8 @@
       // Dokud logo nezmizí a karta se neobjeví, nejde pokračovat dolů (scroll se
       // nehromadí, carousel začne přesně na prvním projektu). Carousel je pak hned
       // ovladatelný – nečeká na nadpis, název, štítky ani tlačítko, ty doběhnou samy.
-      if (!jumping && -top / (H * K) < total) {
+      // Na dotyku se scroll nedrží: carousel na něm nezávisí a setrvačnost prstu by se s bránou přetahovala.
+      if (!touch.matches && !jumping && -top / (H * K) < total) {
         holdScroll(Math.ceil(window.scrollY + top + (T.trigger + 0.01) * H * K));
         // Karta je díky zpomalující křivce vizuálně na místě už po ~35 % příjezdu;
         // zbytek je jen dosednutí, na které se nečeká.
@@ -683,7 +751,7 @@
     if (!fall || fallLoading) return;
     if (!window.WebGL2RenderingContext) { fallShown(); return; }
     fallLoading = true;
-    import('./fall-scene.bundle.js?v=46')
+    import('./fall-scene.bundle.js?v=47')
       .then(module => module.mountFallScene({ host: fall, stage }))
       .then(scene => { fallScene = scene; updateFall(); })
       .catch(error => { fallShown(); console.warn('Pád pod vodou: zůstává tmavé pozadí služeb.', error); });
@@ -700,10 +768,11 @@
     frame = 0;
     const dt = Math.min(64, last ? now - last : 16);
     last = now;
+    const turning = stepTurn(dt);
     if (scrollDirty) { scrollDirty = false; render(); }
     // Po kliknutí kolečko přestane uhýbat a zůstane přesně tam, kde je (dotkne se ho ruka).
     const moving = !activated && !activating && stepDodge(dt);
-    if (moving) request(); else last = 0;
+    if (moving || turning) request(); else last = 0;
   }
   function request() { if (!frame) frame = requestAnimationFrame(tick); }
 
@@ -853,13 +922,16 @@
     jumpTimer = setTimeout(endJump, 1500); // pojistka, když se stránka vůbec nepohne
   }, true);
   window.addEventListener('scrollend', endJump);
-  let touchY = 0;
-  document.addEventListener('touchstart', event => { touchY = event.touches[0]?.clientY ?? 0; }, { passive: true });
-  document.addEventListener('touchmove', event => {
-    const y = event.touches[0]?.clientY ?? touchY;
-    if (y < touchY && atGate()) event.preventDefault();
-    touchY = y;
-  }, { passive: false });
+  // Telefon a tablet bránu nemají (setPortfolio) – bez posluchače, který by brzdil každý scroll prstem.
+  if (!touch.matches) {
+    let touchY = 0;
+    document.addEventListener('touchstart', event => { touchY = event.touches[0]?.clientY ?? 0; }, { passive: true });
+    document.addEventListener('touchmove', event => {
+      const y = event.touches[0]?.clientY ?? touchY;
+      if (y < touchY && atGate()) event.preventDefault();
+      touchY = y;
+    }, { passive: false });
+  }
 
   core?.addEventListener('click', activate);
   window.addEventListener('scroll', () => {
@@ -908,7 +980,8 @@
     [logoOut, ...triggered].filter(Boolean).forEach(play => play.animation.finish());
     infoNodes().forEach(node => node.getAnimations().forEach(animation => animation.finish()));
   });
-  window.addEventListener('resize', measure, { passive: true });
+  // Lišta mobilního prohlížeče při scrollu mění jen výšku okna, ne scénu (100lvh) – pak není co přeměřovat.
+  window.addEventListener('resize', () => { if (stage.clientWidth !== W || stage.clientHeight !== H) measure(); }, { passive: true });
   window.addEventListener('pointermove', event => {
     if (activated || !lit || !near || event.pointerType !== 'mouse') return;
     dodge.pointer = { x: event.clientX, y: event.clientY };
@@ -918,6 +991,7 @@
   window.addEventListener('blur', () => { dodge.pointer = null; request(); });
   reduced.addEventListener('change', () => { if (reduced.matches) stopFloat(); measure(); });
   mobile.addEventListener('change', measure);
+  touch.addEventListener('change', measure);
   stacked.addEventListener('change', measure);
   document.fonts?.ready.then(measure);
   measure();

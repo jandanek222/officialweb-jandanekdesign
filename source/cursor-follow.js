@@ -1,6 +1,6 @@
 /* Kamera za kurzorem – společná pro 3D hero (hero-scene.entry.js) a vodu ve službách (fall-scene.entry.js), aby se
-   perspektiva na obou místech měnila stejně. Cíl: poloha myši v okně, na dotyku tah prstem po prvku area (svislý tah dál
-   posouvá stránku – touch-action v CSS – a prohlížeč pak tah zruší) → −1…1 vodorovně i svisle (nahoře +1), uprostřed
+   perspektiva na obou místech měnila stejně. Cíl: poloha myši v okně, na dotyku vodorovný tah prstem po prvku area od místa
+   dotyku (svislý tah posouvá stránku – touch-action v CSS – a kamerou nesmí ani cuknout) → −1…1 vodorovně i svisle (nahoře +1), uprostřed
    klidnější: x · (1 − curve + curve · x²); mimo okno / po puštění zpět doprostřed, ťuknutí bez tažení kamerou nehne.
    K cíli jede kriticky tlumená pružina (damping 1): plynulý rozjezd a dojezd bez překmitu. freq 0,85 Hz = polovina pohybu
    za ~0,3 s, 90 % za ~0,7 s (20. 12. 2026 zjemněno z 1,1 Hz s překmitem – kamera za myší neskáče). Každá scéna si cam
@@ -15,9 +15,17 @@ export function cursorFollow(area) {
   const point = event => aim.set(curve(event.clientX / window.innerWidth * 2 - 1), curve(1 - event.clientY / window.innerHeight * 2));
   window.addEventListener('pointermove', event => { if (event.pointerType === 'mouse') point(event); }, { passive: true });
   document.documentElement.addEventListener('mouseleave', () => aim.set(0, 0));
-  let finger = null;
-  area.addEventListener('pointerdown', event => { if (event.pointerType !== 'mouse' && finger === null) finger = event.pointerId; }, { passive: true });
-  area.addEventListener('pointermove', event => { if (event.pointerId === finger) point(event); }, { passive: true });
+  let finger = null, x0 = 0, y0 = 0, drag = false;
+  area.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' || finger !== null) return;
+    finger = event.pointerId; x0 = event.clientX; y0 = event.clientY; drag = false;
+  }, { passive: true });
+  area.addEventListener('pointermove', event => {
+    if (event.pointerId !== finger) return;
+    const dx = event.clientX - x0, dy = event.clientY - y0;
+    drag ||= Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy);
+    if (drag) aim.set(curve(dx * 2 / window.innerWidth), curve(-dy * 2 / window.innerHeight));
+  }, { passive: true });
   for (const type of ['pointerup', 'pointercancel']) {
     area.addEventListener(type, event => { if (event.pointerId === finger) { finger = null; aim.set(0, 0); } }, { passive: true });
   }

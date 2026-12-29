@@ -176,8 +176,8 @@ button, a, [tabindex] { outline-offset: 0.25rem; }
   position: relative; width: 100%; height: var(--gallery-height);
   isolation: isolate; background: var(--color-black);
 }
-@supports (height: 100dvh) {
-  .project-gallery { --gallery-height: 100dvh; }
+@supports (height: 100svh) {   /* ne dvh: galerie by se na tabletu při pohybu lišty prohlížeče přeskládala */
+  .project-gallery { --gallery-height: 100svh; }
 }
 .project-gallery__pin {
   position: relative; width: 100%; height: var(--gallery-height);
@@ -314,7 +314,7 @@ button, a, [tabindex] { outline-offset: 0.25rem; }
 /* Tablet: galerie na vysokém okně jen tak vysoká, aby její obrázky nebyly větší než na PC (650 px). */
 @media (max-width: 1400px) {
   .project-gallery { --gallery-height: min(100vh, 61.75rem); }
-  @supports (height: 100dvh) { .project-gallery { --gallery-height: min(100dvh, 61.75rem); } }
+  @supports (height: 100svh) { .project-gallery { --gallery-height: min(100svh, 61.75rem); } }
 }
 /* Tablet (601–1400 px) na výšku i na šířku: 48 / 32 / 32 px, začátek práce blíž k headeru. */
 @media (max-width: 1400px) {

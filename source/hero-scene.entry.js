@@ -605,7 +605,13 @@ export async function mountHeroScene({ track, stage, scene: host, image, onReady
     if (press === 'mouse' || event.target.closest('a, button')) return;
     focus.tapped = !focus.tapped && overLogo(event.clientX, event.clientY, SLOW.pad[1]);
   });
-  const resize = () => { dirty = true; last = 0; wake(); };
+  // Lišta mobilního prohlížeče při scrollu mění jen výšku okna, ne hero (100svh) – scéna se pak nepřepočítává.
+  let hostW = 0, hostH = 0;
+  const resize = event => {
+    if (event?.type === 'resize' && host.clientWidth === hostW && host.clientHeight === hostH) return;
+    hostW = host.clientWidth; hostH = host.clientHeight;
+    dirty = true; last = 0; wake();
+  };
   new ResizeObserver(resize).observe(host);
   window.addEventListener('resize', resize, { passive: true });
   document.addEventListener('visibilitychange', () => { last = 0; wake(); });

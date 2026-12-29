@@ -5,7 +5,7 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const capable = 'IntersectionObserver' in window && typeof document.documentElement.animate === 'function';
   const ease = window.DanekMotionCurve?.css || 'cubic-bezier(0.16, 1, 0.3, 1)';
-  const FOOTER = { step: 150, duration: 1500 };   // patička: rozestup a délka nástupu (ms), o něco svižnější než zbytek
+  const FOOTER = { step: window.matchMedia('(max-width: 600px), (pointer: coarse)').matches ? 60 : 150, duration: 1500 };   // patička: rozestup a délka nástupu (ms); na telefonu a tabletu kratší – 20 položek by jinak naskakovalo přes 3 s
   const records = new Map(), watched = new Map(), listeners = [];
   let observer, logoObserver, logoFrame = 0, logoVisible = false, readyTimer = 0;
   let disabled = !capable || reduced.matches;
