@@ -438,26 +438,30 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
 /* Svislá kompozice (tablet na výšku do 1400 px, telefon, okna do 1023 px vyšší než 500 px; stejná podmínka stacked v services-portfolio.js):
    název → štítky → karta → „Všechny projekty“, vše na středu. Celý blok se vždy vejde pod header
    do viditelné části okna (100svh – i s vysunutou lištou mobilního prohlížeče) a je v ní vystředěný. --seq-info-h = nejvyšší blok názvu
-   se štítky ze všech projektů sekce, --seq-all-h = tlačítko (měří JS). Mezera nad kartou i pod ní je 6 % její výšky, nejméně 20 px –
+   se štítky ze všech projektů sekce, --seq-info-now = právě zobrazený, --seq-all-h = tlačítko (měří JS). Od horní hrany k názvu
+   je u každého projektu stejně daleko jako od tlačítka ke spodní hraně: --seq-stack-edge je stejné nahoře i dole, posun .seq-portfolio
+   dorovná nižší název (o polovinu rozdílu) a schovanou lištu prohlížeče (--seq-stack-shift; jen posun vrstvy, rozložení se nemění). Mezera nad kartou i pod ní je 6 % její výšky, nejméně 20 px –
    pokryje perspektivní zvětšení bližší hrany během rotace. --seq-stack-extra = větší mezery stránek služeb. */
 @media (max-width: 1400px) and (orientation: portrait), (max-width: 1023px) and (min-height: 501px) {
   .seq {
     --seq-stack-h: 100vh;
     /* Volno nad názvem a pod tlačítkem roste s výškou obrazovky, zbytek výšky dostane karta (tablet i telefon). */
     --seq-stack-air: clamp(0.5rem, (var(--seq-stack-h) - 31.25rem) * 0.2, 6rem);
-    --seq-stack-top: calc(var(--site-bar-h, 6rem) + var(--seq-stack-air));
-    --seq-stack-end: calc(1.5rem + var(--seq-stack-air));
+    --seq-stack-edge: max(5rem, 3.75rem + var(--seq-stack-air));   /* nejméně pod ikony headeru */
+    --seq-stack-shift: 0px;
     --seq-stack-gap: max(1.25rem, var(--seq-card-h) * 0.06);
     --seq-gap-info: var(--seq-stack-gap);                /* štítky → karta */
     --seq-gap-all: var(--seq-stack-gap);                 /* karta → tlačítko */
-    --seq-stack-room: calc(var(--seq-stack-top) + var(--seq-stack-end) + var(--seq-info-h, 10rem) + var(--seq-all-h, 2.625rem) + var(--seq-stack-extra, 0px));
+    --seq-stack-room: calc(2 * var(--seq-stack-edge) + var(--seq-info-h, 10rem) + var(--seq-all-h, 2.625rem) + var(--seq-stack-extra, 0px));
     --seq-stack-w: min(31.25rem, 100vw - 2 * var(--page-gutter));   /* karta nejvýš 500 px – nic není větší než na PC */
     --seq-card-w: min(var(--seq-stack-w), (var(--seq-stack-h) - var(--seq-stack-room)) / 1.12 * var(--seq-card-ratio), (var(--seq-stack-h) - var(--seq-stack-room) - 2.5rem) * var(--seq-card-ratio));
   }
-  @supports (height: 1svh) { .seq { --seq-stack-h: 100svh; } }
+  @supports (height: 1svh) { .seq { --seq-stack-h: 100svh; --seq-stack-shift: calc((100dvh - 100svh) / 2); } }
   .seq-portfolio {
     bottom: auto; height: var(--seq-stack-h);
-    --seq-card-y: calc(50% + (var(--seq-stack-top) - var(--seq-stack-end) + var(--seq-info-h, 10rem) + var(--seq-gap-info) - var(--seq-gap-all) - var(--seq-all-h, 2.625rem)) / 2);
+    --seq-card-y: calc(50% + (var(--seq-info-h, 10rem) + var(--seq-gap-info) - var(--seq-gap-all) - var(--seq-all-h, 2.625rem)) / 2);
+    translate: 0 calc(var(--seq-stack-shift) - (var(--seq-info-h, 10rem) - var(--seq-info-now, var(--seq-info-h, 10rem))) / 2);
+    transition: translate 900ms cubic-bezier(0.16, 1, 0.3, 1);
   }
   .seq-portfolio__headline { display: none; }
   .seq-portfolio__info {
@@ -476,14 +480,14 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
 @media (max-width: 600px) and (orientation: portrait), (max-width: 600px) and (min-height: 501px) {
   .seq {
     --seq-stack-air: clamp(0.5rem, (var(--seq-stack-h) - 31.25rem) * 0.16, 5rem);
-    --seq-stack-top: calc(var(--site-bar-row, 70px) + env(safe-area-inset-top, 0px) + var(--seq-stack-air));
+    --seq-stack-edge: calc(max(62px, 47px + var(--seq-stack-air)) + env(safe-area-inset-top, 0px));
     --seq-stack-w: calc((100vw - 2 * var(--page-gutter)) / 1.26);
   }
   .seq-portfolio__title { font-size: 2rem; }
   .seq-portfolio__tags { margin-top: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .seq-card__link svg { transition: none; }
+  .seq-card__link svg, .seq-portfolio { transition: none; }
   .seq-card__link .button-arrow__icon--copy { display: none; }
   .seq-card:hover .button-arrow__icon--main { transform: none; }
   .seq { --seq-core-light-duration: 1ms; --seq-core-out-duration: 1ms; }

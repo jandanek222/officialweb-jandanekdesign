@@ -6,7 +6,8 @@
       úzký vysoký zvon rozšiřuje a zplošťuje. Kreslí se do canvasu přes celou scénu: bílá
       s jemnými tóny + okraj; tma je průhledná (pozadí stránky, plynule navazují další sekce).
       Text hero mizí po slovech maskou ze stejného tvaru, text o AI leží pod canvasem.
-      Telefon a tablet: hero přitom odjíždí nahoru se scrollem jako běžná sekce a jen se pod ním mění pozadí.
+      Telefon a tablet: nic není připnuté – hero i text o AI jsou běžné sekce pod sebou, přes ně jen zespodu
+      vyjede zvon rychleji než stránka, cestou se narovná a zmizí, než sekce s textem dosedne (CONFIG.flow).
    3) Text o AI: slova z masek, pak odstavec; při scrollu nahoru hned zmizí. Na telefonu a tabletu stránka
       do dokončení textu končí (lockPage), takže dál jde scrollovat až potom.
    4) Spolupráce: nadpis, pak karty po jedné; technologie: nadpis, pak ikony.
@@ -24,6 +25,9 @@
   const CONFIG = {
     // Délky scrollu v obrazovkách: přechod, pak zastavení na textu před uvolněním.
     scroll: { sweep: 1.6, hold: 0, mobileScale: 0.75 },   // hold 0: po textu o AI se hned pokračuje dolů
+    // Telefon a tablet: přechod trvá jednu obrazovku scrollu; gone = kdy je okraj celý pryč (dřív než 1 = rychlejší než stránka),
+    // claimAt = kdy se začne odhalovat text o AI (sekce už je zespodu vidět), hideAt = pod čím se při návratu schová.
+    flow: { gone: 0.85, claimAt: 0.55, hideAt: 0.25, portrait: { from: { sigma: 0.3, drop: 0.5, edge: 0.3 }, to: { sigma: 1, drop: 0.06, edge: 0.26 }, flank: 0.6 } },
     peek: 0,        // kolik přechodu je dole vidět na začátku (podíl výšky okna); 0 = vůbec, vyjede až se scrollem
     // Tvar zvonu na začátku (from) a na konci (to) přechodu: sigma = šířka (šířky okna),
     // drop = výška špičky nad boky, edge = šíře barevného okraje (obojí výšky okna),
@@ -196,15 +200,14 @@
   }
 
   // Rozměry scény a tvar zvonu (v px scény; y od horní hrany scény).
-  let W = 1, H = 1, K = 1, scale = 1, image = null, data32 = null, toneT = null, white32 = null;
+  let W = 1, H = 1, K = 1, S = 1, scale = 1, image = null, data32 = null, toneT = null, white32 = null;
   let from = null, to = null, flank = 0, apex0 = 0, apex1 = 0;
   let sigma = 1, drop = 0, band = 1, apex = 0, lastP = -1;
-  let lift = 0;   // dotyk: o kolik px hero odjelo nahoru se scrollem
-  const copy = hero.querySelector('.svc-intro__copy');
+  let lift = 0;   // dotyk: o kolik px hero odjelo nahoru se scrollem (posouvá ho sama stránka)
   let ink = [], words = [], mediaBox = null;
 
-  function shapeAt(p) {
-    const m = smooth(p);
+  function shapeAt(progress) {
+    const p = touch.matches ? Math.min(1, progress / CONFIG.flow.gone) : progress, m = smooth(p);
     sigma = lerp(from.sigma, to.sigma, m) * W;
     drop = lerp(from.drop, to.drop, m) * H;
     band = lerp(from.edge, to.edge, m) * H;
@@ -305,10 +308,11 @@
   const put = (key, value, apply) => { if (written.get(key) !== value) { written.set(key, value); apply(value); } };
 
   function measure() {
-    W = stage.clientWidth || window.innerWidth;
-    H = stage.clientHeight || window.innerHeight;
-    K = mobile.matches || touch.matches ? CONFIG.scroll.mobileScale : 1;
-    const shape = H > W ? CONFIG.shape.portrait : CONFIG.shape.landscape;
+    W = canvas.clientWidth || window.innerWidth;
+    H = canvas.clientHeight || window.innerHeight;
+    K = mobile.matches ? CONFIG.scroll.mobileScale : 1;
+    S = touch.matches ? 1 : CONFIG.scroll.sweep * K;   // délka přechodu v obrazovkách
+    const shape = H <= W ? CONFIG.shape.landscape : touch.matches ? CONFIG.flow.portrait : CONFIG.shape.portrait;
     ({ from, to, flank } = shape);
     // Start: špička okraje vykukuje nad spodní hranou. Konec: celý okraj nad horní hranou
     // (největší hloubka okraje přes šířku scény, včetně šikmých boků).
@@ -467,25 +471,25 @@
   const start = performance.now();
   function updateClaim(p, direction, trigger) {
     const held = gateY !== null && window.scrollY >= gateY - 2;   // návrat k bráně není scroll nahoru
-    if (claimOn && (p < CONFIG.claimAt - 0.2 || (direction < 0 && !held))) { hideClaim(); releaseScroll(); return; }
-    if (claimOn || p < CONFIG.claimAt - 0.004 || direction < 0) return;   // rezerva: zamčená stránka končí přesně tady, zlomek px nesmí chybět
+    const { claimAt, hideAt } = touch.matches ? CONFIG.flow : { claimAt: CONFIG.claimAt, hideAt: CONFIG.claimAt - 0.2 };
+    if (claimOn && (p < hideAt || (direction < 0 && !held && !touch.matches))) { hideClaim(); releaseScroll(); return; }
+    if (claimOn || p < claimAt - 0.004 || direction < 0) return;
     const user = performance.now() - lastInput < 1200;   // včetně dojezdu plynulého scrollu
     // Příchod na stránku už za přechodem (obnovená pozice): text je rovnou hotový.
     showClaim(!user && performance.now() - start < 2500);
-    const gate = Math.ceil(trigger.start + CONFIG.claimAt * CONFIG.scroll.sweep * H * K);
+    const gate = Math.ceil(trigger.start + claimAt * S * H);
     if (user && !touch.matches && window.scrollY <= gate + 40) holdScroll(gate, CONFIG.release);
   }
 
   // ── Vykreslení podle scrollu (ScrollTrigger; zapisuje se jen změna) ───────
   function render(self) {
-    let p = clamp01(self.progress * (CONFIG.scroll.sweep + CONFIG.scroll.hold) / CONFIG.scroll.sweep);
+    let p = clamp01(touch.matches ? (self.scroll() - self.start) / H : self.progress * (CONFIG.scroll.sweep + CONFIG.scroll.hold) / CONFIG.scroll.sweep);
     // Přiblížení dvěma prsty: posouvání po zvětšené animaci mění i scroll – přechod přitom nezačne, dokud uživatel opravdu neodjede dolů.
     if (window.visualViewport?.scale > 1.02 && lastP <= 0.02 && p < 0.9) p = 0;
     if (p !== lastP) {
       lastP = p;
       shapeAt(p);
-      lift = touch.matches ? p * CONFIG.scroll.sweep * K * H : 0;
-      [copy, media].forEach(node => { if (node) node.style.translate = lift ? `0 ${-lift.toFixed(1)}px` : ''; });
+      lift = touch.matches ? p * H : 0;
       draw();
       maskWords();
       // Header se nad bílou invertuje (tmavé logo, zvuk a menu), každý prvek podle barvy pod ním.
