@@ -46,7 +46,7 @@
     // díky křivce už prakticky neviditelné (delay), takže mezi nimi není prázdno.
     card: { startScale: 0.06, duration: 1600, delay: 250, logoOut: 450, logoOutScale: 0.9 },
     // Zpoždění (ms) od spuštění příjezdu karty: nadpis → název → štítky → tlačítko
-    // touchInfo: na dotyku dřív, ať je pod kartou hned vidět název i „Všechny projekty“.
+    // touchInfo: na dotyku dřív, ať je hned vidět název i „Všechny projekty“.
     sequence: { headline: 680, headlineStagger: 110, info: 980, touchInfo: 620, all: 180 },
     cutFollow: 70,   // dotyk: vyhlazení výřezu loga za scrollem (časová konstanta, ms)
     core: {
@@ -951,14 +951,21 @@
   function jumpTo(target) {
     if (!activated) { root.classList.add('is-revealed'); unlock(); }
     const y = layoutTop(target);
-    const done = () => { jumpDriven = false; endJump(); };
+    // Skok smí přerušit jen uživatel; jinak stránka vždy skončí přesně na cíli (rozložení se během skoku mohlo změnit).
+    // endJump až chvíli po dojezdu – iPhone hlásí polohu se zpožděním a služby by se ze staré polohy znovu zamkly.
+    const done = cause => {
+      jumpDriven = false;
+      if (/^(pointerdown|touchstart|wheel|keydown|click)$/.test(cause)) { endJump(); return; }
+      window.scrollTo({ top: layoutTop(target), behavior: 'instant' });
+      clearTimeout(jumpTimer);
+      jumpTimer = setTimeout(endJump, 300);
+    };
     jumping = jumpDriven = true;
     clearTimeout(jumpTimer);
     releaseScroll();
     if (window.DanekScroll?.to(y, { duration: 1600, onComplete: done, onCancel: done })) return;
-    window.scrollTo({ top: y, behavior: 'instant' });   // omezený pohyb / načítání / už na místě
+    done();   // omezený pohyb / načítání / už na místě
     render();
-    done();
   }
 
   // ── Podmíněný scroll (vstup portfolia) ────────────────────────────────────

@@ -201,7 +201,7 @@ html.site-nav-open .service-page .site-bar > * { filter: none; }
     margin-bottom: calc(var(--svc-portfolio-tail-gap) - var(--section-gap) - var(--seq-tail, 0px));
   }
 }
-/* Telefon na výšku (svislá kompozice): karta → název stejně daleko jako štítky → „Všechny projekty“, po 8 px. */
+/* Telefon na výšku (svislá kompozice): štítky → karta stejně daleko jako karta → „Všechny projekty“, po 8 px. */
 @media (max-width: 600px) and (orientation: portrait), (max-width: 600px) and (min-height: 501px) {
   .svc-flow > .seq {
     --svc-card-gap: round(var(--seq-stack-gap) + 0.5rem, 8px);

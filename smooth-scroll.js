@@ -31,20 +31,23 @@
     return true;
   }
 
-  function stop(completed = false) {
+  // cause: true = skok dojel do cíle, jinak událost, která ho přerušila (onCancel dostane její typ).
+  function stop(cause) {
     const wasActive = active;
     const ended = journey;
     cancelAnimationFrame(frame);
     frame = 0; active = false; lastTime = 0; journey = null;
     position = target = lastWritten = window.scrollY;
     if (wasActive) window.dispatchEvent(new Event('danek:scroll-stop'));
-    const callback = completed === true ? ended?.onComplete : ended?.onCancel;
-    if (typeof callback === 'function') callback();
+    const callback = cause === true ? ended?.onComplete : ended?.onCancel;
+    if (typeof callback === 'function') callback(cause?.type);
   }
 
   function tick(time) {
     frame = 0;
-    if (blocked() || Math.abs(window.scrollY - lastWritten) > 2) { stop(); return; }
+    // Skok na cíl (journey) jiná poloha nepřerušuje: iPhone hlásí scrollY se zpožděním a skok z hero by skončil hned u věty pod ním.
+    // Zásah uživatele pozná dotyk, kolečko a klávesa níže.
+    if (blocked() || !journey && Math.abs(window.scrollY - lastWritten) > 2) { stop(); return; }
     const dt = clamp(time - lastTime, 0, 64);
     lastTime = time;
     let done;
@@ -87,19 +90,19 @@
 
   function onWheel(event) {
     if (blocked() || event.defaultPrevented || !event.cancelable || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
-        !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) { stop(); return; }
+        !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) { stop(event); return; }
     const rootStyle = getComputedStyle(root), bodyStyle = getComputedStyle(document.body);
-    if (/^(hidden|clip)$/.test(rootStyle.overflowY) || /^(hidden|clip)$/.test(bodyStyle.overflowY)) { stop(); return; }
+    if (/^(hidden|clip)$/.test(rootStyle.overflowY) || /^(hidden|clip)$/.test(bodyStyle.overflowY)) { stop(event); return; }
     const unit = event.deltaMode === 1 ? parseFloat(rootStyle.fontSize) || 16 : event.deltaMode === 2 ? window.innerHeight : 1;
     const delta = event.deltaY * unit;
-    if (!Number.isFinite(delta) || nestedScroll(event, delta)) { stop(); return; }
+    if (!Number.isFinite(delta) || nestedScroll(event, delta)) { stop(event); return; }
 
     // Další impuls ve stejném směru nesmí zrušit právě probíhající dorovnání.
     // Platí jen pro výslovně vyžádaný krátký přesun galerie, ne běžné scrollování.
     if (journey?.keepDirection && (journey.to - journey.from) * delta > 0) {
       event.preventDefault(); return;
     }
-    if (journey) stop();
+    if (journey) stop(event);
 
     const scroller = document.scrollingElement || root;
     maximum = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
@@ -107,7 +110,7 @@
     // Otočení kolečka změní směr hned, bez boje s rozjetou setrvačností.
     if ((target - position) * delta < 0) target = position;
     const next = clamp(target + delta, 0, maximum);
-    if (Math.abs(next - position) < 0.25) { stop(); return; }
+    if (Math.abs(next - position) < 0.25) { stop(event); return; }
     event.preventDefault();
     target = next;
     if (!active) { active = true; lastTime = performance.now(); }
@@ -122,7 +125,7 @@
   document.addEventListener('keydown', stop, true);
   document.addEventListener('click', stop, true);
   window.addEventListener('scroll', () => {
-    if (active && Math.abs(window.scrollY - lastWritten) > 2) stop();
+    if (active && !journey && Math.abs(window.scrollY - lastWritten) > 2) stop();
   }, { passive: true });
   // Jen při změně šířky: na mobilu mění výšku okna lišta prohlížeče, rozjetý skok kvůli ní nesmí skončit v půlce.
   let width = window.innerWidth;

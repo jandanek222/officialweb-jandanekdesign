@@ -108,10 +108,11 @@
 .ambient-light.is-active::after { animation-play-state: running; }
 /* Telefon a tablet: tentýž kruh i s rozmazanou kopií jako jeden hotový obrázek (bez SVG a filtru blur, které telefon při pohybu
    přepočítával a kruh sekal) ve vlastní vrstvě – při scrollu se mění jen její transformace a průhlednost. Vrstva vznikne
-   s předstihem (is-near, projekt.js). Obrázek má kolem kruhu 15 % místa na záři. */
+   s předstihem (is-near, projekt.js). Obrázek má kolem kruhu 15 % místa na záři;
+   AVIF 4:4:4 – ztrátový WebP dělal v tmavých přechodech mřížku, která se při pohybu kruhu hýbala. */
 @media (pointer: coarse) {
   .ambient-light--project.is-near .ambient-light__orb { will-change: transform, opacity; }
-  .ambient-light--project .ambient-light__orb::before { inset: -15%; opacity: 1; background-image: url("images/shared/next-project-orb.webp"); }
+  .ambient-light--project .ambient-light__orb::before { inset: -15%; opacity: 1; background-image: url("images/shared/next-project-orb.avif"); }
   .ambient-light--project .ambient-light__orb::after { content: none; }
 }
 

@@ -436,47 +436,47 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
 }
 
 /* Svislá kompozice (tablet na výšku do 1400 px, telefon, okna do 1023 px vyšší než 500 px; stejná podmínka stacked v services-portfolio.js):
-   karta → název → štítky → „Všechny projekty“, vše na středu (30. 12. 2026 – dřív název nad kartou). Celý blok se vždy vejde pod header
+   název → štítky → karta → „Všechny projekty“, vše na středu. Celý blok se vždy vejde pod header
    do viditelné části okna (100svh – i s vysunutou lištou mobilního prohlížeče) a je v ní vystředěný. --seq-info-h = nejvyšší blok názvu
-   se štítky ze všech projektů sekce, --seq-all-h = tlačítko (měří JS). Mezera pod kartou je 6 % její výšky, nejméně 20 px –
+   se štítky ze všech projektů sekce, --seq-all-h = tlačítko (měří JS). Mezera nad kartou i pod ní je 6 % její výšky, nejméně 20 px –
    pokryje perspektivní zvětšení bližší hrany během rotace. --seq-stack-extra = větší mezery stránek služeb. */
 @media (max-width: 1400px) and (orientation: portrait), (max-width: 1023px) and (min-height: 501px) {
   .seq {
     --seq-stack-h: 100vh;
-    --seq-stack-top: var(--site-bar-h, 6rem);
-    --seq-stack-end: 1.5rem;                             /* nejmenší okraj pod tlačítkem */
+    /* Volno nad názvem a pod tlačítkem roste s výškou obrazovky, zbytek výšky dostane karta (tablet i telefon). */
+    --seq-stack-air: clamp(0.5rem, (var(--seq-stack-h) - 31.25rem) * 0.2, 6rem);
+    --seq-stack-top: calc(var(--site-bar-h, 6rem) + var(--seq-stack-air));
+    --seq-stack-end: calc(1.5rem + var(--seq-stack-air));
     --seq-stack-gap: max(1.25rem, var(--seq-card-h) * 0.06);
-    --seq-gap-info: var(--seq-stack-gap);                /* karta → název */
-    --seq-gap-all: 2rem;                                 /* štítky → tlačítko */
-    --seq-stack-room: max(28rem, var(--seq-stack-top) + var(--seq-stack-end) + var(--seq-info-h, 10rem) + var(--seq-all-h, 2.625rem) + 2rem + var(--seq-stack-extra, 0px));
+    --seq-gap-info: var(--seq-stack-gap);                /* štítky → karta */
+    --seq-gap-all: var(--seq-stack-gap);                 /* karta → tlačítko */
+    --seq-stack-room: calc(var(--seq-stack-top) + var(--seq-stack-end) + var(--seq-info-h, 10rem) + var(--seq-all-h, 2.625rem) + var(--seq-stack-extra, 0px));
     --seq-stack-w: min(31.25rem, 100vw - 2 * var(--page-gutter));   /* karta nejvýš 500 px – nic není větší než na PC */
-    --seq-card-w: min(var(--seq-stack-w), (var(--seq-stack-h) - var(--seq-stack-room)) / 1.06 * var(--seq-card-ratio), (var(--seq-stack-h) - var(--seq-stack-room) - 1.25rem) * var(--seq-card-ratio));
+    --seq-card-w: min(var(--seq-stack-w), (var(--seq-stack-h) - var(--seq-stack-room)) / 1.12 * var(--seq-card-ratio), (var(--seq-stack-h) - var(--seq-stack-room) - 2.5rem) * var(--seq-card-ratio));
   }
   @supports (height: 1svh) { .seq { --seq-stack-h: 100svh; } }
   .seq-portfolio {
     bottom: auto; height: var(--seq-stack-h);
-    --seq-card-y: calc(50% + (var(--seq-stack-top) - var(--seq-stack-end) - var(--seq-gap-info) - var(--seq-info-h, 10rem) - var(--seq-gap-all) - var(--seq-all-h, 2.625rem)) / 2);
+    --seq-card-y: calc(50% + (var(--seq-stack-top) - var(--seq-stack-end) + var(--seq-info-h, 10rem) + var(--seq-gap-info) - var(--seq-gap-all) - var(--seq-all-h, 2.625rem)) / 2);
   }
   .seq-portfolio__headline { display: none; }
   .seq-portfolio__info {
     left: var(--page-gutter); right: var(--page-gutter); max-width: none;
-    top: calc(var(--seq-card-top) + var(--seq-card-h) + var(--seq-gap-info));
+    top: auto; bottom: calc(100% - var(--seq-card-top) + var(--seq-gap-info));
     text-align: center;
   }
   .seq-portfolio__title { margin: 0; font-size: 2.5rem; }
   .seq-portfolio__tags { justify-content: center; margin-top: 1.5rem; }
   .seq-portfolio__all {
-    top: calc(var(--seq-card-top) + var(--seq-card-h) + var(--seq-gap-info) + var(--seq-info-h, 10rem) + var(--seq-gap-all));
+    top: calc(var(--seq-card-top) + var(--seq-card-h) + var(--seq-gap-all));
     right: 50%; translate: 50% 0;
   }
 }
 /* Telefon: hranol je během 3D rotace široký až ~1,26× šířky karty (měřeno), proto šířka karty počítá s tímto rozpětím. */
 @media (max-width: 600px) and (orientation: portrait), (max-width: 600px) and (min-height: 501px) {
   .seq {
-    --seq-stack-top: calc(var(--site-bar-row, 70px) + env(safe-area-inset-top, 0px));
-    --seq-stack-end: 1rem;
-    --seq-gap-all: 1.5rem;
-    --seq-stack-room: calc(var(--seq-stack-top) + var(--seq-stack-end) + var(--seq-info-h, 8.25rem) + var(--seq-all-h, 2.625rem) + 1.5rem + var(--seq-stack-extra, 0px));
+    --seq-stack-air: clamp(0.5rem, (var(--seq-stack-h) - 31.25rem) * 0.16, 5rem);
+    --seq-stack-top: calc(var(--site-bar-row, 70px) + env(safe-area-inset-top, 0px) + var(--seq-stack-air));
     --seq-stack-w: calc((100vw - 2 * var(--page-gutter)) / 1.26);
   }
   .seq-portfolio__title { font-size: 2rem; }
