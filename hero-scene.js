@@ -11,7 +11,7 @@
   const step = value => window.DanekLoader?.complete('scene', value);   // 0…1: průběh pro procenta loaderu
   const done = () => { step(1); window.dispatchEvent(new Event('danek:hero-ready')); };   // událost: voda ve službách se bez loaderu chystá až po hero
   if (!track || !stage || !scene || !image || !window.WebGL2RenderingContext || !window.createImageBitmap) { done(); return; }
-  import('./hero-scene.bundle.js?v=88')
+  import('./hero-scene.bundle.js?v=89')
     .then(module => module.mountHeroScene({ track, stage, scene, image, onReady: done, onProgress: step }))
     .catch(error => {
       console.warn('3D hero: zůstává obrázek.', error);

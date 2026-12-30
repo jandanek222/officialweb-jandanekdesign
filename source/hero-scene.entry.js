@@ -54,10 +54,11 @@ const MOTION = {
 // Najetí myší na logo (na dotyku ťuknutí, další ťuknutí vypne): zpomalí se čas – logo a mraky na scene ×, sníh na snow ×.
 // time: rychlost zpomalení / návratu (1/s), pad: okraj loga pro najetí / prst (ipx, nejméně 44 px na výšku).
 const SLOW = { scene: 0.07, snow: 0.02, time: [9, 5], pad: [16, 26] };
-// Dotyk (30. 12. 2026): s ťuknutím na logo se kolem něj obraz rozloží do RGB a paprskovitě od něj rozmaže; logo zůstane ostré.
+// S najetím / ťuknutím na logo se kolem něj obraz rozloží do RGB a paprskovitě od něj rozmaže; logo zůstane ostré (30. 12. 2026 na všech
+// zařízeních). view: střední velikost výřezu na telefonu (ipx) – na tabletu a PC je záběr širší a efekt o to silnější, ať vypadá stejně.
 // rgb: rozklad pozadí kolem loga (ipx; dál od loga slábne na far), halo: rozklad jeho modré záře (ipx), blur: rozmazání u okrajů (ipx),
 // speed: nástup / odchod – dva dojezdy za sebou (1/s), tedy měkký rozjezd i dojezd.
-const TAP = { rgb: 7, far: 0.45, halo: 16, blur: 26, speed: [[11, 7], [10, 6]] };
+const TAP = { rgb: 7, far: 0.45, halo: 16, blur: 26, view: 1130, speed: [[11, 7], [10, 6]] };
 // Mraky: vodorovné vrstvy nad plání ve výškách decks (m) – perspektiva je u obzoru zploští do pruhů; cover: práh hustoty, soft: jak
 // měkké mají okraje, wind: posun doprava (m/s; vyšší vrstvy o trochu rychleji), seed: které místo oblohy je nad plání při startu
 const CLOUDS = { decks: [250, 310, 380, 470, 580], cover: 0.49, soft: 0.17, wind: 9, seed: [3.1, 7.7] };
@@ -374,12 +375,12 @@ export async function mountHeroScene({ track, stage, scene: host, image, onReady
     void main() {
       vec2 ipx = uV.xy + (1.0 - vUv) * uV.zw, at = rtUv(ipx), lb = abs(ipx - uLogoAt);   // zrcadlově: pravá strana záběru je na stránce vlevo
       vec3 c = texture(tScene, at).rgb;
-      // ťuknutí na logo (uFx: síla, RGB ipx, čas): od loga ven rozklad barev a k okrajům radiální blur; samotná písmena ostrá
+      // najetí / ťuknutí na logo (uFx: síla, RGB ipx, čas, měřítko podle výřezu): od loga ven rozklad barev a k okrajům radiální blur; samotná písmena ostrá
       vec2 fd = ipx - uLogoAt, dir = fd / max(length(fd), 1.0);
       if (uFx.x > 0.003) {
         float far = length(max(lb - vec2(200.0, 60.0), 0.0)), ang = atan(fd.y, fd.x + 0.001);
         float live = 0.8 + 0.25 * sin(5.0 * ang + 0.9 * uFx.z) + 0.2 * sin(11.0 * ang - 0.7 * uFx.z);   // paprsky různě dlouhé, pomalu se přelévají
-        float blur = ${f1(TAP.blur)} * smoothstep(0.45, 1.35, length(2.0 * fd / uV.zw)) * live, rgb = uFx.y * mix(1.0, ${TAP.far.toFixed(2)}, smoothstep(80.0, 620.0, far));
+        float blur = ${f1(TAP.blur)} * smoothstep(0.45, 1.35, length(2.0 * fd / uV.zw)) * live * uFx.w, rgb = uFx.y * uFx.w * mix(1.0, ${TAP.far.toFixed(2)}, smoothstep(80.0, 620.0, far));
         float len = uFx.x * smoothstep(6.0, 110.0, far) * (rgb + blur), part = rgb / max(rgb + blur, 0.01);   // part: kolik z délky je rozklad barev
         vec3 acc = vec3(0.0), ws = vec3(0.0);
         for (int i = 0; i < 16; i++) {
@@ -402,7 +403,7 @@ export async function mountHeroScene({ track, stage, scene: host, image, onReady
       float off = ${f1(PXM)} * mix(uCut[row], uCut[min(row + 1, ROWS - 1)], fract(ly)) * (1.0 - smoothstep(60.0, 130.0, lb.y));
       vec2 gp = ipx - vec2(off, 0.0) - uLogoShift, gu = (vec2(uImage.x - gp.x, gp.y) - uGlowRect.xy) / uGlowRect.zw;   // záře je vypečená nezrcadlově
       vec3 halo = texture(tGlow, gu).rgb;
-      if (uFx.x > 0.003) { vec2 split = uFx.x * ${f1(TAP.halo)} * vec2(-dir.x, dir.y) / uGlowRect.zw; halo.r = texture(tGlow, gu - split).r; halo.b = texture(tGlow, gu + split).b; }
+      if (uFx.x > 0.003) { vec2 split = uFx.x * uFx.w * ${f1(TAP.halo)} * vec2(-dir.x, dir.y) / uGlowRect.zw; halo.r = texture(tGlow, gu - split).r; halo.b = texture(tGlow, gu + split).b; }
       c += k * k * inside(gu) * decU(halo, uGlowScale);
       vec2 t = (ipx - uPad - vec2(${f1(IW / 2)}, 870.0)) / ${f1(W / (FR - FL))};
       c *= 1.0 - 0.26 * smoothstep(0.55, 1.15, length(t / vec2(0.514, 0.47)));                 // viněta přes původní záběr
@@ -414,7 +415,7 @@ export async function mountHeroScene({ track, stage, scene: host, image, onReady
     ...Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`tG${i}`, { value: (glare[i] || glare[0]).out.texture }])),
     uW: { value: Array.from({ length: 6 }, (_, i) => glare[i]?.w || 0) }, uCenter: { value: glareCenter }, uThr: { value: P.glare.threshold },
     uMix: { value: P.glare.mix }, uSat: { value: P.saturation }, uOffset: { value: new Vector3(...P.offset) }, uV: { value: new Vector4(0, 0, W, H) }, uPad: { value: new Vector2(PX, PY) },
-    tGlow: { value: tex.glow }, uGlowRect: { value: rectV(meta.glow.rect) }, uGlowScale: { value: meta.glow.scale }, uLogoShift: { value: logoShift }, uLogoAt: { value: logoAt }, uFx: { value: new Vector4(0, TAP.rgb, 0, 0) }
+    tGlow: { value: tex.glow }, uGlowRect: { value: rectV(meta.glow.rect) }, uGlowScale: { value: meta.glow.scale }, uLogoShift: { value: logoShift }, uLogoAt: { value: logoAt }, uFx: { value: new Vector4(0, TAP.rgb, 0, 1) }
   });
 
   // ── Velikost: kreslí se viditelný výřez záběru + okraj pro záři ────────────
@@ -434,6 +435,7 @@ export async function mountHeroScene({ track, stage, scene: host, image, onReady
     const x0 = PX + Math.max(0, (sr.left - ir.left) * k), y0 = PY + Math.max(0, (sr.top - ir.top) * k);
     V.set(x0, y0, PX + Math.min(IW, (sr.right - ir.left) * k) - x0, PY + Math.min(IH, (sr.bottom - ir.top) * k) - y0);
     V.x = W - V.x - V.z;   // stránka ukazuje záběr zrcadlově (finalMat)
+    finalMat.uniforms.uFx.value.w = Math.max(1, Math.sqrt(V.z * V.w) / TAP.view);
     const rx0 = Math.max(0, V.x - MARGIN), ry0 = Math.max(0, V.y - MARGIN);
     R.set(rx0, ry0, Math.min(W, V.x + V.z + MARGIN) - rx0, Math.min(H, V.y + V.w + MARGIN) - ry0);
     const dpr = Math.min(window.devicePixelRatio || 1, coarse.matches ? 2 : 1.5) * quality;
@@ -487,7 +489,7 @@ export async function mountHeroScene({ track, stage, scene: host, image, onReady
     return blink.dips.reduce((v, d) => { const p = (t - d.at) / d.length; return p > 0 && p < 1 ? v * (1 - d.depth * smooth(0, 0.25, p) * (1 - smooth(0.45, 1, p))) : v; }, 1);
   }
   // Najetí na logo: kurzor (nebo ťuknutí) nad logem v jeho skutečné poloze; time: jak moc je čas zpomalený (0–1, dojíždí v reálném čase)
-  const mouse = { x: 0, y: 0, on: false }, focus = { on: false, tapped: false, time: 0, mid: 0, fx: 0 };   // fx: blur a RGB po ťuknutí (0–1), mid: jeho první dojezd
+  const mouse = { x: 0, y: 0, on: false }, focus = { on: false, tapped: false, time: 0, mid: 0, fx: 0 };   // fx: blur a RGB kolem loga (0–1), mid: jeho první dojezd
   function overLogo(x, y, pad) {
     const r = host.getBoundingClientRect(); if (!r.width || !r.height) return false;
     const k = V.z / r.width, dx = Math.abs(V.x + (r.right - x) * k - logoAt.x), dy = Math.abs(V.y + (y - r.top) * V.w / r.height - logoAt.y);
@@ -500,9 +502,9 @@ export async function mountHeroScene({ track, stage, scene: host, image, onReady
     if (was !== focus.on) digi.burst = digi.tick = digi.t;                         // přepnutí spustí glitch
     focus.time += (focus.on - focus.time) * (1 - Math.exp(-dt * SLOW.time[focus.on ? 0 : 1]));
     digital(dt);
-    const to = +(focus.on && focus.tapped), [s1, s2] = TAP.speed[to ? 0 : 1], F = finalMat.uniforms.uFx.value;
+    const to = +focus.on, [s1, s2] = TAP.speed[to ? 0 : 1], F = finalMat.uniforms.uFx.value;
     focus.mid += (to - focus.mid) * (1 - Math.exp(-dt * s1)); focus.fx += (focus.mid - focus.fx) * (1 - Math.exp(-dt * s2));
-    F.set(focus.fx, TAP.rgb * (1 + 0.8 * digi.power), F.z + dt, 0);
+    F.set(focus.fx, TAP.rgb * (1 + 0.8 * digi.power), F.z + dt, F.w);
   }
   // Digitální pohyb loga: po krocích uskakují řádky písmen, občas jimi projede pruh a občas přijde glitch (MOTION.digital)
   const digi = { t: 0, tick: 0, burst: 2.5, left: 0, all: 1, power: 0, scan: 1.2 }, base = new Float32Array(MOTION.digital.rows);

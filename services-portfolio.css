@@ -346,28 +346,27 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
 .seq-card { display: block; color: inherit; -webkit-tap-highlight-color: transparent; }
 .seq-card:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 4px; }
 .seq-card__media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Šipka na kartě: PC 60 px, tablet 42 px, telefon 36 px (uživatel 30. 12. 2026). Při najetí se jen protočí šipka, kolečko se nemění. */
 .seq-card__link {
   position: absolute; right: 1.1rem; bottom: 1.1rem;
   display: grid; place-items: center;
-  width: var(--control-height); height: var(--control-height);
+  width: var(--seq-arrow); height: var(--seq-arrow);
   overflow: hidden;
-  background: var(--color-blue); color: var(--color-white);
-  /* Kolečko se při najetí soustředně zmenší a šipka proletí stejně jako u hlavních tlačítek (dock button, site-basics.css). */
-  --dock-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 50%; background: var(--color-blue); color: var(--color-white);
+  --seq-arrow: 3.75rem;
+  --dock-ease: cubic-bezier(0.16, 1, 0.3, 1);   /* průlet šipky jako u hlavních tlačítek (site-basics.css) */
   --dock-in: cubic-bezier(0.55, 0, 1, 0.45);
-  clip-path: inset(0 round calc(var(--control-height) / 2));
-  transition: clip-path 550ms var(--dock-ease) 40ms, scale 550ms var(--dock-ease);
 }
+@media (max-width: 1400px) { .seq-card__link { --seq-arrow: 2.625rem; } }
+@media (max-width: 600px) { .seq-card__link { --seq-arrow: 2.25rem; } }
 .seq-card__link svg { grid-area: 1 / 1; width: 55%; height: 55%; }
 .seq-card__link .button-arrow__icon--main { transition: transform 650ms var(--dock-ease) 150ms; }
 .seq-card__link .button-arrow__icon--copy { transform: translate(-200%, 200%); transition: transform 240ms var(--dock-in); }
 /* Spouští ji najetí na celou kartu, na dotyku ťuknutí (is-tapped přidá skript tlačítek). */
 @media (hover: hover) and (pointer: fine) {
-  .seq-card:hover .seq-card__link { scale: 0.95; clip-path: inset(calc(var(--control-height) / 12) round calc(var(--control-height) / 2)); }
   .seq-card:hover .button-arrow__icon--main { transform: translate(200%, -200%); transition: transform 240ms var(--dock-in) 60ms; }
   .seq-card:hover .button-arrow__icon--copy { transform: translate(0, 0); transition: transform 650ms var(--dock-ease) 200ms; }
 }
-.seq-card.is-tapped .seq-card__link { scale: 0.95; clip-path: inset(calc(var(--control-height) / 12) round calc(var(--control-height) / 2)); }
 .seq-card.is-tapped .button-arrow__icon--main { transform: translate(200%, -200%); transition: transform 240ms var(--dock-in) 60ms; }
 .seq-card.is-tapped .button-arrow__icon--copy { transform: translate(0, 0); transition: transform 650ms var(--dock-ease) 200ms; }
 .seq-card__link:focus-visible { outline: 2px solid var(--color-black); outline-offset: 3px; }
@@ -509,7 +508,7 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
   .seq-portfolio__tags { margin-top: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .seq .seq-card .seq-card__link, .seq .seq-card .seq-card__link svg { transition: none; }
+  .seq .seq-card .seq-card__link svg { transition: none; }
   .seq-card__link .button-arrow__icon--copy { display: none; }
   .seq-card:hover .button-arrow__icon--main { transform: none; }
   .seq { --seq-core-light-duration: 1ms; --seq-core-out-duration: 1ms; }
