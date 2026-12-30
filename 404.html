@@ -9,12 +9,23 @@
   <title>404 · Stránka nenalezena | Jan Daněk</title>
   <base href="/">
   <script>
+    // Adresy starého webu, které vyhledávače ještě znají: návštěvník jde rovnou na dnešní protějšek. Stav 404 zůstává,
+    // takže je Google z výsledků postupně vyřadí.
+    (() => {
+      const works = 'prace.html';
+      const moved = new Map(Object.entries({ home: '', profil: '', brand: 'branding.html', web: 'ux-ui-design.html', motion: 'motion-design.html',
+        portfolio: works, vaweb: 'va.html', casopis: works, danek: works, hol: works, js: works, plakaty: works, sl: works, tuttifrutti: works,
+        'flori%c3%a1n': 'florian.html', 'b%c3%bdci': 'byci.html' }));   // adresa je v location zakódovaná
+      const target = moved.get(location.pathname.replace(/^\/|\/$|\.html$/g, '').toLowerCase());
+      if (target !== undefined) location.replace('/' + target);
+    })();
     // Na hostingu se 404 zobrazuje i pod libovolně hlubokou chybnou adresou.
     if (location.protocol === 'file:') {
       document.querySelector('base').href = new URL('.', location.href).href;
     }
   </script>
-  <link rel="icon" href="images/shared/favicons/favicon.ico" sizes="32x32">
+  <link rel="icon" href="images/shared/favicons/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="96x96" href="images/shared/favicons/favicon-96.png">
   <link rel="icon" type="image/svg+xml" href="images/shared/favicons/favicon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="images/shared/favicons/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">

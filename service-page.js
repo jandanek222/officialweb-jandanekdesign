@@ -6,8 +6,9 @@
       úzký vysoký zvon rozšiřuje a zplošťuje. Kreslí se do canvasu přes celou scénu: bílá
       s jemnými tóny + okraj; tma je průhledná (pozadí stránky, plynule navazují další sekce).
       Text hero mizí po slovech maskou ze stejného tvaru, text o AI leží pod canvasem.
-      Telefon a tablet: nic není připnuté – hero i text o AI jsou běžné sekce pod sebou, přes ně jen zespodu
-      vyjede zvon rychleji než stránka, cestou se narovná a zmizí, než sekce s textem dosedne (CONFIG.flow).
+      Telefon a tablet (html.svc-rise): hero i text o AI jsou běžné sekce pod sebou, přes ně zespodu vyjede zvon
+      rychleji než stránka, cestou se narovná a zmizí, než sekce s textem dosedne (CONFIG.rise). Zvon je hotový
+      obrázek nakreslený jednou; při scrollu se jen posouvá a roztahuje (transform), nic se nekreslí ani nemaskuje.
    3) Text o AI: slova z masek, pak odstavec; při scrollu nahoru hned zmizí. Na telefonu a tabletu stránka
       do dokončení textu končí (lockPage), takže dál jde scrollovat až potom.
    4) Spolupráce: nadpis, pak karty po jedné; technologie: nadpis, pak ikony.
@@ -26,8 +27,11 @@
     // Délky scrollu v obrazovkách: přechod, pak zastavení na textu před uvolněním.
     scroll: { sweep: 1.6, hold: 0, mobileScale: 0.75 },   // hold 0: po textu o AI se hned pokračuje dolů
     // Telefon a tablet: přechod trvá jednu obrazovku scrollu; gone = kdy je okraj celý pryč (dřív než 1 = rychlejší než stránka),
-    // claimAt = kdy se začne odhalovat text o AI (sekce už je zespodu vidět), hideAt = pod čím se při návratu schová.
-    flow: { gone: 0.85, claimAt: 0.55, hideAt: 0.25, portrait: { from: { sigma: 0.3, drop: 0.5, edge: 0.3 }, to: { sigma: 1, drop: 0.06, edge: 0.26 }, flank: 0.6 } },
+    // claimAt = kdy se začne odhalovat text o AI (sekce už je zespodu vidět), hideAt = pod čím se při návratu schová (text leží nad
+    // zvonem, musí zmizet dřív, než pod ním zesvětlá), follow = dojezd za scrollem v s (vyhladí nepravidelné události scrollu),
+    // tvar jako shape, na konci roztažený do šířky stretch×.
+    rise: { gone: 0.85, claimAt: 0.55, hideAt: 0.45, follow: 0.2, resolution: 0.5,
+      landscape: { sigma: 0.16, drop: 0.6, edge: 0.3, flank: 1.6, stretch: 3.4 }, portrait: { sigma: 0.3, drop: 0.46, edge: 0.26, flank: 1.5, stretch: 3.3 } },
     peek: 0,        // kolik přechodu je dole vidět na začátku (podíl výšky okna); 0 = vůbec, vyjede až se scrollem
     // Tvar zvonu na začátku (from) a na konci (to) přechodu: sigma = šířka (šířky okna),
     // drop = výška špičky nad boky, edge = šíře barevného okraje (obojí výšky okna),
@@ -55,6 +59,7 @@
     [0.46, '007097'], [0.5, '016489'], [0.54, '005978'], [0.58, '014e6b'], [0.62, '00465e'], [0.65, '003a4f'],
     [0.69, '013244'], [0.73, '012c3b'], [0.81, '031d27'], [0.88, '021117'], [0.92, '000d0f'], [1, '000609']
   ];
+  const WHITE = [251, 254, 255];   // --color-white
   const BASE = [0, 6, 9];          // pozadí stránky #000609 (prosvítá pod okrajem)
   const TONE = [-18, -16, -14];    // --tone-light (233 238 241) minus bílá (251 254 255)
   const TONE_FADE = 0.15;          // tón bílé odezní do této části okraje
@@ -114,6 +119,8 @@
   // ── Nástup hero (pořadí a časy jako enterHero na homepage) ────────────────
   const section = document.querySelector('[data-svc-intro]');
   const live = Boolean(section) && html.classList.contains('svc-live');
+  const rising = live && touch.matches;   // telefon a tablet; platí do konce stránky
+  if (rising) html.classList.add('svc-rise');
   const hero = section?.querySelector('[data-svc-hero]');
   const titleWords = [];
   const heroWords = live ? [...hero.querySelectorAll('[data-svc-enter]')].flatMap(node => splitWords(node, () => {
@@ -175,7 +182,14 @@
   const canvas = document.createElement('canvas');
   canvas.className = 'svc-intro__canvas';
   canvas.setAttribute('aria-hidden', 'true');
-  stage.prepend(canvas);
+  let riseBox = null;
+  if (rising) {   // připnuté okno přes celou obrazovku, zvon v něm vyjíždí zespodu
+    riseBox = document.createElement('div');
+    riseBox.className = 'svc-intro__rise';
+    riseBox.setAttribute('aria-hidden', 'true');
+    riseBox.append(canvas);
+  }
+  stage.prepend(riseBox || canvas);
   const context = canvas.getContext('2d');
 
   // Tabulka barev okraje: barva a průhlednost tak, aby složení přes pozadí stránky dalo
@@ -193,21 +207,27 @@
       const f = clamp01((u - u0) / (u1 - u0));
       const color = c0.map((v, c) => v + (c1[c] - v) * f);
       const alpha = u <= 0.5 ? 1 : 1 - smooth((u - 0.5) / 0.5);
-      for (let c = 0; c < 3; c++) LUT[i * 4 + c] = alpha > 0.004 ? (color[c] - (1 - alpha) * BASE[c]) / alpha : 0;
-      LUT[i * 4 + 3] = Math.round(alpha * 255);
+      if (rising) {   // leží nad bílým hero i jeho textem: nejmenší krytí, které přes bílou dá barvu z návrhu (tma kryje úplně)
+        const cover = Math.max(...color.map((v, c) => (WHITE[c] - v) / WHITE[c]));
+        for (let c = 0; c < 3; c++) LUT[i * 4 + c] = cover > 0.004 ? (color[c] - (1 - cover) * WHITE[c]) / cover : WHITE[c];
+        LUT[i * 4 + 3] = i === 255 ? 255 : Math.round(cover * 255);
+      } else {
+        for (let c = 0; c < 3; c++) LUT[i * 4 + c] = alpha > 0.004 ? (color[c] - (1 - alpha) * BASE[c]) / alpha : 0;
+        LUT[i * 4 + 3] = Math.round(alpha * 255);
+      }
       LUM[i] = (0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2]) / 255;
     }
   }
 
   // Rozměry scény a tvar zvonu (v px scény; y od horní hrany scény).
-  let W = 1, H = 1, K = 1, S = 1, scale = 1, image = null, data32 = null, toneT = null, white32 = null;
+  let W = 1, H = 1, K = 1, scale = 1, image = null, data32 = null, toneT = null, white32 = null;
   let from = null, to = null, flank = 0, apex0 = 0, apex1 = 0;
   let sigma = 1, drop = 0, band = 1, apex = 0, lastP = -1;
-  let lift = 0;   // dotyk: o kolik px hero odjelo nahoru se scrollem (posouvá ho sama stránka)
+  const slant = rising ? 0 : 1;   // šíře okraje kolmo na něj; obrázek, který se roztahuje, ji má svisle (jinak by zvonu narostly rohy)
   let ink = [], words = [], mediaBox = null;
 
-  function shapeAt(progress) {
-    const p = touch.matches ? Math.min(1, progress / CONFIG.flow.gone) : progress, m = smooth(p);
+  function shapeAt(p) {
+    const m = smooth(p);
     sigma = lerp(from.sigma, to.sigma, m) * W;
     drop = lerp(from.drop, to.drop, m) * H;
     band = lerp(from.edge, to.edge, m) * H;
@@ -217,7 +237,7 @@
   function raw(x, y) {
     const dx = x - W / 2, g = Math.exp(-0.5 * (dx / sigma) ** 2);
     const slope = drop * g * dx / (sigma * sigma);
-    return 0.5 + (y - apex - drop * (1 - g)) / (Math.sqrt(1 + slope * slope) * band * (1 + flank * (1 - g)));
+    return 0.5 + (y - apex - drop * (1 - g)) / (Math.sqrt(1 + slant * slope * slope) * band * (1 + flank * (1 - g)));
   }
 
   function draw() {
@@ -255,7 +275,7 @@
   function maskWords() {
     let visible = false;
     words.forEach(word => {
-      const cx = word.x + word.w / 2, cy = word.y - lift + word.h / 2;
+      const cx = word.x + word.w / 2, cy = word.y + word.h / 2;
       const u = raw(cx, cy);
       const gx = (raw(cx + 6, cy) - raw(cx - 6, cy)) / 12, gy = (raw(cx, cy + 6) - raw(cx, cy - 6)) / 12;
       const reach = Math.abs(gx) * word.w / 2 + Math.abs(gy) * word.h / 2;   // rozptyl u přes slovo
@@ -283,7 +303,7 @@
   // v každém svislý přechod přesně podle okraje v jeho středu (u je ve svislém směru lineární).
   function maskMedia() {
     if (!mediaBox) return false;
-    const { x, w, h } = mediaBox, y = mediaBox.y - lift, n = Math.max(8, Math.min(64, Math.round(w / 16)));
+    const { x, y, w, h } = mediaBox, n = Math.max(8, Math.min(64, Math.round(w / 16)));
     let above = 0, below = 0;
     const layers = [];
     for (let i = 0; i < n; i++) {
@@ -304,15 +324,64 @@
     return state !== 'off';
   }
 
+  // ── Telefon a tablet: zvon jako hotový obrázek ────────────────────────────
+  // Plátno = zvon a pod ním tma vysoká jako obrazovka. Souřadnice kresby začínají jeho horní hranou, takže raw() platí i tady.
+  let depth = 0, stretch = 1, risen = '';
+  function paintRise() {
+    const shape = H > W ? CONFIG.rise.portrait : CONFIG.rise.landscape;
+    if (risen === `${W}x${H}`) return;
+    risen = `${W}x${H}`;
+    ({ flank, stretch } = shape);
+    sigma = shape.sigma * W; drop = shape.drop * H; band = shape.edge * H; apex = band / 2;
+    depth = 0;   // kam až sahá barva v části, která je po roztažení ještě vidět
+    for (let i = 0; i <= 32; i++) {
+      const x = W / 2 + W / 2 / stretch * i / 32, y = raw(x, 0);
+      depth = Math.max(depth, (1 - y) / (raw(x, 1) - y));
+    }
+    depth = Math.ceil(depth) + 2;
+    const s = CONFIG.rise.resolution, cw = canvas.width = Math.ceil(W * s), ch = canvas.height = Math.ceil((depth + H) * s);
+    canvas.style.height = `${ch / s}px`;
+    const picture = context.createImageData(cw, ch), pixels = new Uint32Array(picture.data.buffer);
+    for (let px = 0; px < cw; px++) {
+      const u0 = raw((px + 0.5) / s, 0), k = raw((px + 0.5) / s, 1) - u0;   // ve svislém směru je u lineární
+      for (let py = 0, o = px; py < ch; py++, o += cw) pixels[o] = LUT32[(clamp01(u0 + k * (py + 0.5) / s) * 255 + 0.5) | 0];
+    }
+    context.putImageData(picture, 0, 0);
+  }
+  const follow = { p: 0 };
+  const riseTo = rising && gsap.quickTo(follow, 'p', { duration: CONFIG.rise.follow, ease: 'power2.out', onUpdate: placeRise });
+  function placeRise() {
+    const t = Math.min(1, follow.p / CONFIG.rise.gone), y = lerp(H, -depth, t), sx = lerp(1, stretch, smooth(t));
+    canvas.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scaleX(${sx.toFixed(4)})`;
+    inkBar((px, py) => raw(W / 2 + (px - W / 2) / sx, py - y));
+  }
+
+  // Header se nad bílou invertuje (tmavé logo, zvuk a menu), každý prvek podle barvy pod ním.
+  function inkBar(shade) {
+    ink.forEach(({ key, x, y }) => {
+      const lum = LUM[Math.round(clamp01(shade(x, y)) * 255)];
+      put(`ink-${key}`, smooth(clamp01((lum - 0.25) / 0.25)).toFixed(3), v => bar.style.setProperty(`--svc-ink-${key}`, v));
+    });
+  }
+
   const written = new Map();
   const put = (key, value, apply) => { if (written.get(key) !== value) { written.set(key, value); apply(value); } };
 
   function measure() {
-    W = canvas.clientWidth || window.innerWidth;
-    H = canvas.clientHeight || window.innerHeight;
+    W = (riseBox || stage).clientWidth || window.innerWidth;
+    H = (riseBox || stage).clientHeight || window.innerHeight;
+    // Středy prvků headeru (bez transformací) pro jejich přebarvení.
+    const barY = bar ? bar.offsetHeight / 2 : 0;
+    ink = [['l', '.site-sound'], ['c', '.site-bar__home'], ['r', '.site-menu-toggle']]
+      .map(([key, selector]) => {
+        const node = bar?.querySelector(selector);
+        return node && { key, x: node.offsetLeft + node.offsetWidth / 2, y: barY };
+      }).filter(Boolean);
+    written.clear();
+    lastP = -1;
+    if (rising) { paintRise(); if (locked) setLock(); return; }   // po otočení má i zamčená stránka novou výšku
     K = mobile.matches ? CONFIG.scroll.mobileScale : 1;
-    S = touch.matches ? 1 : CONFIG.scroll.sweep * K;   // délka přechodu v obrazovkách
-    const shape = H <= W ? CONFIG.shape.landscape : touch.matches ? CONFIG.flow.portrait : CONFIG.shape.portrait;
+    const shape = H > W ? CONFIG.shape.portrait : CONFIG.shape.landscape;
     ({ from, to, flank } = shape);
     // Start: špička okraje vykukuje nad spodní hranou. Konec: celý okraj nad horní hranou
     // (největší hloubka okraje přes šířku scény, včetně šikmých boků).
@@ -364,15 +433,6 @@
       mediaBox = { x, y, w: media.offsetWidth, h: media.offsetHeight, state: undefined };
       media.style.visibility = ''; media.style.webkitMask = ''; media.style.mask = '';
     }
-    // Středy prvků headeru (bez transformací) pro jejich přebarvení.
-    const y = bar ? bar.offsetHeight / 2 : 0;
-    ink = [['l', '.site-sound'], ['c', '.site-bar__home'], ['r', '.site-menu-toggle']]
-      .map(([key, selector]) => {
-        const node = bar?.querySelector(selector);
-        return node && { key, x: node.offsetLeft + node.offsetWidth / 2, y };
-      }).filter(Boolean);
-    written.clear();
-    lastP = -1;
   }
 
   // ── Text o AI (GSAP): slova z masek, pak odstavec; schování rychle a bez obrácení ──
@@ -390,14 +450,15 @@
   section.classList.add('is-ready');
   let claimOn = false, claimTimeline = null, claimHide = null;
   // Dotyk: dokud se text o AI celý neobjeví, stránka za ním končí (main uříznuté na konci této sekce, patička skrytá) – prst i jeho
-  // setrvačnost se zastaví samy, bez cukání. Polohy sekcí pod ním se nemění. Zamyká se až dotykem nad textem, takže obnovená
-  // pozice po návratu zůstane.
+  // setrvačnost se zastaví samy, bez cukání. Polohy sekcí pod ním se nemění. Při běžném otevření stránky se zamkne hned
+  // (přepočet rozložení až při prvním tahu by scroll zadrhl), po návratu nebo obnovení až dotykem, aby zůstala obnovená pozice.
   const main = section.parentElement;
   let locked = false, unlockTimer = 0;
+  const setLock = () => main.style.setProperty('--svc-lock', `${section.offsetTop + section.offsetHeight - main.offsetTop}px`);
   function lockPage() {
-    if (locked || claimOn || !touch.matches || window.scrollY > section.offsetTop + section.offsetHeight - window.innerHeight) return;
+    if (locked || claimOn || !rising || window.scrollY > section.offsetTop + section.offsetHeight - window.innerHeight) return;
     locked = true;
-    main.style.setProperty('--svc-lock', `${section.offsetTop + section.offsetHeight - main.offsetTop}px`);
+    setLock();
     html.classList.add('svc-locked');
   }
   function unlockPage() {
@@ -408,6 +469,7 @@
   }
   function showClaim(instant) {
     claimOn = true;
+    section.classList.add('is-claim');
     clearTimeout(unlockTimer);
     unlockTimer = setTimeout(unlockPage, 4000);   // pojistka, kdyby animace neproběhla
     claimHide?.kill();
@@ -422,6 +484,7 @@
   }
   function hideClaim() {
     claimOn = false;
+    section.classList.remove('is-claim');
     clearTimeout(unlockTimer);
     lockPage();
     claimTimeline?.kill();
@@ -454,11 +517,11 @@
   // Na dotyku drží lockPage: posluchač, který smí scroll zastavit, by na telefonu brzdil každý tah prstem.
   document.addEventListener('touchmove', event => {
     input();
-    if (touch.matches) return;
+    if (rising) return;
     const y = event.touches[0]?.clientY ?? touchY;
     if (y < touchY && atGate()) event.preventDefault();
     touchY = y;
-  }, { passive: touch.matches });
+  }, { passive: rising });
   // Odkaz na kotvu téže stránky (např. Kontaktovat) bránu hned otevře.
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a[href*="#"]');
@@ -471,40 +534,40 @@
   const start = performance.now();
   function updateClaim(p, direction, trigger) {
     const held = gateY !== null && window.scrollY >= gateY - 2;   // návrat k bráně není scroll nahoru
-    const { claimAt, hideAt } = touch.matches ? CONFIG.flow : { claimAt: CONFIG.claimAt, hideAt: CONFIG.claimAt - 0.2 };
-    if (claimOn && (p < hideAt || (direction < 0 && !held && !touch.matches))) { hideClaim(); releaseScroll(); return; }
+    const { claimAt, hideAt } = rising ? CONFIG.rise : { claimAt: CONFIG.claimAt, hideAt: CONFIG.claimAt - 0.2 };
+    if (claimOn && (p < hideAt || (direction < 0 && !held && !rising))) { hideClaim(); releaseScroll(); return; }
     if (claimOn || p < claimAt - 0.004 || direction < 0) return;
     const user = performance.now() - lastInput < 1200;   // včetně dojezdu plynulého scrollu
     // Příchod na stránku už za přechodem (obnovená pozice): text je rovnou hotový.
     showClaim(!user && performance.now() - start < 2500);
-    const gate = Math.ceil(trigger.start + claimAt * S * H);
-    if (user && !touch.matches && window.scrollY <= gate + 40) holdScroll(gate, CONFIG.release);
+    const gate = Math.ceil(trigger.start + claimAt * CONFIG.scroll.sweep * K * H);
+    if (user && !rising && window.scrollY <= gate + 40) holdScroll(gate, CONFIG.release);
   }
 
   // ── Vykreslení podle scrollu (ScrollTrigger; zapisuje se jen změna) ───────
   function render(self) {
-    let p = clamp01(touch.matches ? (self.scroll() - self.start) / H : self.progress * (CONFIG.scroll.sweep + CONFIG.scroll.hold) / CONFIG.scroll.sweep);
+    let p = clamp01(rising ? (self.scroll() - self.start) / H : self.progress * (CONFIG.scroll.sweep + CONFIG.scroll.hold) / CONFIG.scroll.sweep);
     // Přiblížení dvěma prsty: posouvání po zvětšené animaci mění i scroll – přechod přitom nezačne, dokud uživatel opravdu neodjede dolů.
     if (window.visualViewport?.scale > 1.02 && lastP <= 0.02 && p < 0.9) p = 0;
     if (p !== lastP) {
+      const first = lastP < 0;   // po načtení a změně velikosti rovnou na místo
       lastP = p;
-      shapeAt(p);
-      lift = touch.matches ? p * H : 0;
-      draw();
-      maskWords();
-      // Header se nad bílou invertuje (tmavé logo, zvuk a menu), každý prvek podle barvy pod ním.
-      ink.forEach(({ key, x, y }) => {
-        const lum = LUM[Math.round(clamp01(raw(x, y)) * 255)];
-        put(`ink-${key}`, smooth(clamp01((lum - 0.25) / 0.25)).toFixed(3), v => bar.style.setProperty(`--svc-ink-${key}`, v));
-      });
+      if (rising) {
+        if (first) { follow.p = p; placeRise(); riseTo(p, p); } else riseTo(p);
+      } else {
+        shapeAt(p);
+        draw();
+        maskWords();
+        inkBar(raw);
+      }
     }
     updateClaim(p, self.direction, self);
   }
   ScrollTrigger.addEventListener('refreshInit', measure);
   measure();
   const trigger = ScrollTrigger.create({ trigger: section, start: 'top top', end: 'bottom bottom', onUpdate: render, onRefresh: render });
+  if (performance.getEntriesByType('navigation')[0]?.type === 'navigate' && !location.hash) lockPage();
   window.visualViewport?.addEventListener('resize', () => { if (window.visualViewport.scale <= 1.02 && lastP === 0) render(trigger); });   // po oddálení převezme skutečnou polohu
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   mobile.addEventListener('change', () => ScrollTrigger.refresh());
-  touch.addEventListener('change', () => { unlockPage(); ScrollTrigger.refresh(); });
 })();

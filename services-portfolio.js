@@ -288,7 +288,7 @@
   // obsahu, příchod názvu a postupně štítků. Rychlé změny se nehromadí.
   // Konečný stav se po každé animaci zapíše přímo do stylu a animace se zruší.
   // Viditelnost tak nikdy nezávisí na „fill“ staré nebo přerušené animace.
-  let infoShown = null, infoTarget = null, infoVersion = 0, infoBusy = false, infoHeights = [];
+  let infoShown = null, infoTarget = null, infoVersion = 0, infoBusy = false;
   const infoNodes = () => [...title.children, ...tags.children];   // slova názvu + štítky
   const stopNodes = nodes => nodes.forEach(node => node.getAnimations().forEach(animation => animation.cancel()));
   function settle(nodes, visible) {
@@ -311,10 +311,6 @@
       item.style.opacity = '0';
       return item;
     }));
-  }
-  // Svislá kompozice: výška zobrazeného názvu se štítky, podle ní se blok vystředí (services-portfolio.css).
-  function centerInfo() {
-    if (infoHeights.length) root.style.setProperty('--seq-info-now', `${infoHeights[infoShown ?? 0]}px`);
   }
   function setInfo(target, delay = 0) {
     if (target === infoTarget) return;
@@ -345,7 +341,6 @@
     infoShown = infoTarget;
     if (infoTarget === null) { settle(infoNodes(), false); infoBusy = false; return; }
     fillInfo(infoTarget);
-    centerInfo();
     const nodes = infoNodes();
     settle(nodes, false);
     infoBusy = true;
@@ -505,9 +500,8 @@
     if (empty) fillInfo(0);
     const top = node => { let y = 0; for (let n = node; n && n !== stage; n = n.offsetParent) y += n.offsetTop; return y; };
     const parts = [infoBox, prismWrap, all];
-    let lead = Math.min(...parts.map(top));
-    let tail = H - Math.max(...parts.map(node => top(node) + node.offsetHeight));
-    if (stacked.matches) lead = tail = (lead + tail) / 2;   // blok je na středu (posun .seq-portfolio offsetTop nezná)
+    const lead = Math.min(...parts.map(top));
+    const tail = H - Math.max(...parts.map(node => top(node) + node.offsetHeight));
     if (empty) { title.replaceChildren(); tags.replaceChildren(); }
     // Na rodiči (.svc-flow, na homepage main), aby je měly i sousední sekce; .seq je zdědí.
     const flow = root.parentElement;
@@ -526,10 +520,10 @@
     probe.style.visibility = 'hidden';
     infoBox.after(probe);
     const probeTitle = probe.querySelector('[data-seq-title]'), probeTags = probe.querySelector('[data-seq-tags]');
-    infoHeights = PROJECTS.map((_, index) => { fillInfo(index, probeTitle, probeTags); return probe.offsetHeight; });
+    let height = 0;
+    PROJECTS.forEach((_, index) => { fillInfo(index, probeTitle, probeTags); height = Math.max(height, probe.offsetHeight); });
     probe.remove();
-    root.style.setProperty('--seq-info-h', `${Math.max(...infoHeights)}px`);
-    centerInfo();
+    root.style.setProperty('--seq-info-h', `${Math.ceil(height)}px`);
     root.style.setProperty('--seq-all-h', `${Math.ceil(all.offsetHeight)}px`);
   }
 

@@ -1,18 +1,18 @@
 /* Světlo projektů dál ovládá scroll. Patička homepage má společný obrys
-   bílé hrany a modré záře; odlesk pod myší je samostatná vrstva. */
+   bílé hrany a modré záře; odlesk pod myší nebo prstem je samostatná vrstva. */
 (() => {
   'use strict';
   const lights = Array.from(document.querySelectorAll('[data-ambient-light]'));
   if (!lights.length) return;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const fine = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
+  const coarse = window.matchMedia('(pointer: coarse)');
   const footer = lights.find(light => light.matches('.carousel-page .ambient-light--footer'));
   const inView = new Set();
   const awake = () => !suspended && !document.hidden && !reduced.matches;
-  const canFollow = () => awake() && fine.matches && inView.has(footer);
+  const canFollow = () => awake() && !unsupported && inView.has(footer);
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const ease = window.DanekMotionCurve?.value ?? (t => 1 - (1 - t) ** 4);
-  let suspended = false, observer = null, frame = 0, pointer = null;
+  let suspended = false, observer = null, frame = 0, pointer = null, checked = false, unsupported = false;
 
   // Všechny délky kresby používají stejnou jednotku pro obě osy.
   const height = 400, edgeY = 376, padding = 224;
@@ -107,7 +107,7 @@
     const nextWidth = 2 * rect.width * units;
     if (nextWidth !== width) {
       width = nextWidth;
-      radius = Math.min(width * .2, Math.max(72, width * .067));
+      radius = Math.min(width * .2, Math.max(coarse.matches ? 120 : 72, width * .067));   // telefon a tablet: ne tak úzká špička
       // Čtvrtinové rozlišení vůči CSS px (na HiDPI polovina CSS px). Měřením bylo
       // opakované rozmazání canvasu při svislém pohybu myši hlavní příčinou sekání;
       // pod rozmazáním (σ ≥ 30 px) je rozdíl proti polovičnímu rozlišení neviditelný.
@@ -186,6 +186,11 @@
       shownShift = shift;
     }
     draw();
+    // Prohlížeč, který stín obrázku mimo plátno nekreslí, by nechal patičku tmavou – zůstane původní přechod z CSS.
+    if (!checked && coarse.matches) {
+      checked = true;
+      if (!baseCtx.getImageData(base.width >> 1, base.height - 1, 1, 1).data[3]) { unsupported = true; update(); return; }
+    }
     if (rise !== targetRise || shift !== targetShift) requestPaint();
   }
 
@@ -200,7 +205,7 @@
 
   function update() {
     lights.forEach(light => light.classList.toggle('is-active', awake() && inView.has(light)));
-    if (!awake() || !fine.matches) pointer = null;
+    if (!awake()) pointer = null;
     if (canFollow()) { requestPaint(); return; }
     cancelAnimationFrame(frame);
     frame = 0;
@@ -235,17 +240,24 @@
     } catch (_) { observer?.disconnect(); observer = null; }
   }
   if (footer) {
-    window.addEventListener('pointermove', event => {
-      if ((event.pointerType && event.pointerType !== 'mouse') || !fine.matches || !awake()) {
-        clearPointer(); return;
-      }
-      pointer = { x: event.clientX, y: event.clientY };
+    const follow = ({ clientX, clientY }) => {
+      if (!awake()) { clearPointer(); return; }
+      pointer = { x: clientX, y: clientY };
       requestPaint();
-    }, { passive: true });
-    document.addEventListener('pointerleave', clearPointer, { passive: true });
-    window.addEventListener('pointercancel', clearPointer, { passive: true });
+    };
+    const byMouse = event => !event.pointerType || event.pointerType === 'mouse';
+    window.addEventListener('pointermove', event => { if (byMouse(event)) follow(event); }, { passive: true });
+    document.addEventListener('pointerleave', event => { if (byMouse(event)) clearPointer(); }, { passive: true });
     window.addEventListener('blur', clearPointer);
-    fine.addEventListener('change', update);
+    // Prst (telefon, tablet): záře se protáhne k němu a jede s ním i při scrollu (touch události na rozdíl od pointer
+    // běží dál, i když prohlížeč převezme posun stránky); po zvednutí chvíli zůstane, aby bylo vidět i krátké ťuknutí.
+    let release = 0;
+    const touch = event => { clearTimeout(release); follow(event.touches[0]); };
+    const lift = event => { clearTimeout(release); if (!event.touches.length) release = setTimeout(clearPointer, 1100); };
+    window.addEventListener('touchstart', touch, { passive: true });
+    window.addEventListener('touchmove', touch, { passive: true });
+    window.addEventListener('touchend', lift, { passive: true });
+    window.addEventListener('touchcancel', lift, { passive: true });
     if ('ResizeObserver' in window) new ResizeObserver(requestPaint).observe(footer);
   }
   window.addEventListener('scroll', refresh, { passive: true });

@@ -149,15 +149,36 @@
   .svc-locked .service-page main { height: var(--svc-lock); overflow: clip; }
   .svc-locked .service-page .site-footer { display: none; }
 }
-/* Telefon a tablet: hero a text o AI jsou běžné sekce pod sebou (posouvá je prohlížeč), připnutý je jen canvas s bílou a zvonem;
-   zvon stoupá rychleji než stránka a zmizí, než druhá sekce dosedne (CONFIG.flow v service-page.js). */
-@media (pointer: coarse) {
-  .svc-live .svc-intro { height: auto; }
-  .svc-live .svc-intro__stage { position: relative; height: 200vh; height: 200lvh; overflow: visible; }
-  .svc-live .svc-intro.is-ready .svc-intro__stage { background-size: 100% 50%; background-position: 0 100%; background-repeat: no-repeat; }
-  .svc-intro__canvas { position: sticky; inset: 0 auto auto; height: 100vh; height: 100lvh; }
-  .svc-live .svc-intro__hero { inset: 0 0 auto; height: 100vh; height: 100lvh; }
-  .svc-live .svc-claim { top: 100vh; top: 100lvh; }
+/* Telefon a tablet (html.svc-rise ze service-page.js): hero a text o AI jsou běžné sekce pod sebou na bílé, posouvá je prohlížeč.
+   Vrstvy: hero (1) → připnuté okno se zvonem a tmou pod ním (2) → tóny tmy a text o AI (3). Zvon stoupá rychleji než stránka
+   a zakryje hero i bílou pod textem; při scrollu se mění jen jeho transform – žádné masky ani prolínání (na telefonu sekaly). */
+.svc-rise .svc-intro { height: auto; }
+.svc-rise .svc-intro.is-ready .svc-intro__stage { position: relative; height: 200vh; height: 200lvh; overflow: visible; background: var(--color-white); }
+.svc-rise .svc-intro__rise { position: sticky; top: 0; z-index: 2; height: 100vh; height: 100lvh; overflow: hidden; pointer-events: none; }
+.svc-rise .svc-intro__canvas { inset: 0 auto auto 0; z-index: auto; transform: translateY(100vh); transform: translateY(100lvh); transform-origin: 50% 0; will-change: transform; }
+.svc-rise .svc-intro__hero { inset: 0 0 auto; z-index: 1; height: 100vh; height: 100lvh; }
+.svc-rise .svc-claim { top: 100vh; top: 100lvh; z-index: 3; }
+/* Tóny tmy za textem o AI: rozsvítí se s ním, do té doby je pod nimi místy ještě bílá. */
+.svc-rise .svc-intro__stage::after {
+  content: ''; position: absolute; inset: 50% 0 0; z-index: 2; pointer-events: none;
+  background:
+    radial-gradient(ellipse 45% 38% at 18% 38%, rgb(var(--tone-dark)), rgb(var(--tone-dark) / 0.45) 45%, rgb(var(--tone-dark) / 0)),
+    radial-gradient(ellipse 32% 30% at 88% 64%, rgb(var(--tone-dark) / 0.8), rgb(var(--tone-dark) / 0));
+  opacity: 0; transition: opacity 800ms ease-out;
+}
+.svc-rise .svc-intro.is-claim .svc-intro__stage::after { opacity: 1; }
+/* Tóny bílé leží nad videem (stejný výsledek jako násobení videa s nimi) a jeho okraje se ztrácí do bílé překrytím místo masky. */
+.svc-rise .svc-intro__hero::after {
+  content: ''; position: absolute; inset: 0 0 -25%; z-index: 3; pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 52% at 100% 0%, rgb(51 76 99 / 0.09), rgb(51 76 99 / 0.045) 50%, rgb(51 76 99 / 0)),
+    radial-gradient(ellipse 55% 36% at 0% 60%, rgb(51 76 99 / 0.054), rgb(51 76 99 / 0.027) 50%, rgb(51 76 99 / 0));
+}
+.svc-rise .svc-intro__media { mix-blend-mode: normal; }
+.svc-rise .svc-intro__video { -webkit-mask-image: none; mask-image: none; }
+.svc-rise .svc-intro__media::after {
+  content: ''; position: absolute; inset: -1px;
+  background: radial-gradient(closest-side, rgb(251 254 255 / 0) 35%, rgb(251 254 255 / 0.45) 65%, rgb(251 254 255 / 0.85) 85%, var(--color-white));
 }
 /* Slova a odstavec zůstávají na vlastní vrstvě: po dojezdu animace písmo necukne. */
 .svc-live .svc-claim .seq-word__inner { will-change: transform; }
@@ -197,8 +218,6 @@ html.site-nav-open .service-page .site-bar > * { filter: none; }
 /* Svislá kompozice (tablet, telefon na výšku): název se štítky o 8 px dál od karty než na homepage. */
 @media (max-width: 1023px) and (min-height: 501px), (max-width: 1400px) and (orientation: portrait) {
   .svc-flow > .seq { --seq-gap-info: calc(var(--seq-stack-gap) + 0.5rem); --seq-stack-extra: 0.5rem; }
-  /* Scéna tu nestojí, projíždí se stránkou: blok je na středu celé její výšky, ne viditelného okna. */
-  @supports (height: 1svh) { .svc-flow > .seq { --seq-stack-shift: calc((100lvh - 100svh) / 2); } }
 }
 /* Telefon: mezera spolupráce → technologie = technologie → portfolio = portfolio → CTA (pruh scény
    nad obsahem zaokrouhlený nahoru na 8 px, nejméně mezera sekce; dole nejméně spodní pruh scény). */
