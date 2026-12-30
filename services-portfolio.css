@@ -1,4 +1,4 @@
-/* Služby → maska loga → 3D portfolio (homepage).
+/* Služby → bílý panel → 3D portfolio (homepage).
    Vizuální parametry jsou v prvním bloku .seq; časování a délky scrollu
    jsou v CONFIG na začátku services-portfolio.js. */
 .seq {
@@ -45,7 +45,7 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
 
 /* Věta mezi hero a službami (homepage): připnutá scéna, scroll ji odhaluje po řádcích – řádkem projede
    modrá a za ní bílá, která ji dožene a překryje (services-portfolio.js). Po odhalení chvíli drží, pak se
-   rozostří a zmizí a stojící služby (už s vodou) se objeví z průhlednosti – sekce je o obrazovku delší (+ 1)
+   od středu obrazovky měkce rozpustí a pod ní se otevře stojící voda služeb – sekce je o obrazovku delší (+ 1)
    a služby začínají o obrazovku výš, takže věta i scéna služeb celou dobu stojí.
    Text vlevo na svislém středu okna, na PC přes 6 sloupců layout gridu; 64 / 48 / 32 px, řez Light. */
 .statement {
@@ -55,13 +55,16 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
   height: calc((2 + var(--statement-screens)) * 100lvh);
   background: var(--color-black);
 }
-/* Služby se objeví přes poslední obrazovku věty (vrstva nad ní = pořadí v dokumentu). Scéna služeb přitom
-   stojí: je připnutá o obrazovku dřív (záporný okraj, sticky ji drží nahoře, jakmile horní hrana sekce
-   vjede do okna) a jen se prolne z průhlednosti – --rise (0–1) nastavuje skript věty podle scrollu.
-   Platí jen během přechodu (is-rising, i obrazovku před ním, kdy je scéna pod větou ještě celá skrytá). */
+/* Služby se otevřou přes poslední obrazovku věty. Jejich scéna přitom stojí: je připnutá o obrazovku dřív (záporný okraj,
+   sticky ji drží nahoře, jakmile horní hrana sekce vjede do okna). Obrazovku před přechodem i během něj leží věta nad ní
+   (is-over); během přechodu (is-open) je místo jejího pozadí stejně tmavý canvas .statement__veil, ve kterém skript věty
+   otevírá od středu měkkou díru. */
 .statement + .seq { display: flow-root; margin-top: -100vh; margin-top: -100lvh; background: none; }   /* flow-root: okraje se neslijí */
-.statement + .seq > .seq__stage { margin-top: -100vh; margin-top: -100lvh; }
-.statement + .seq.is-rising > .seq__stage { opacity: var(--rise, 0); will-change: opacity; }
+.statement + .seq > .seq__stage { margin-top: -100vh; margin-top: -100lvh; background: var(--color-black); }
+.statement.is-over { z-index: 1; pointer-events: none; }
+.statement.is-open { background: none; }
+.statement__veil { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+.statement.is-open .statement__veil { visibility: visible; }
 .statement__stage {
   position: sticky; top: 0;
   display: flex; flex-direction: column; justify-content: center;
@@ -70,6 +73,7 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
   pointer-events: none;
 }
 .statement__text {
+  position: relative;   /* nad .statement__veil */
   width: calc(6 / var(--grid-columns) * (100% + var(--grid-gutter)) - var(--grid-gutter));
   margin: 0;
   color: rgb(251 254 255 / 0.05);
@@ -104,10 +108,16 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
 /* Daleko od viewportu se obsah sekce (3D karty, maska) vůbec nevykresluje. */
 .seq.is-far .seq__stage { content-visibility: hidden; }
 
-/* Služby: vlastní vrstva, do které lze později vložit led, ruku a částice
-   (.seq-services__scene). Přechod přes logo ji nijak nedeformuje. */
+/* Služby: vlastní vrstva s vodou (.seq-services__scene); do carouselu odjíždí celá nahoru (transform, services-portfolio.js). */
 .seq-services { position: absolute; inset: 0; z-index: 0; background: radial-gradient(ellipse 55% 50% at 50% 50%, rgb(var(--tone-dark)), rgb(var(--tone-dark) / 0.4) 45%, rgb(var(--tone-dark) / 0)) var(--color-black); }
 .seq-services__scene { position: absolute; inset: 0; isolation: isolate; }
+/* Spodek vody se při odjezdu ztratí do tmy, která pod službami pokračuje – 3D scéna nemá dole hranu (--seq-fade 0–1 z JS). */
+.seq-services__scene::before {
+  content: ""; position: absolute; inset: auto 0 0; z-index: 2; height: 45%; pointer-events: none;
+  opacity: var(--seq-fade, 0); will-change: opacity;
+  background: linear-gradient(to bottom, rgb(0 6 9 / 0) 0%, rgb(0 6 9 / 0.095) 20%, rgb(0 6 9 / 0.345) 40%,
+    rgb(0 6 9 / 0.655) 60%, rgb(0 6 9 / 0.905) 80%, var(--color-black) 98%);
+}
 /* Kamera vody za kurzorem jako v hero (cursor-follow.js): na dotyku tah prstem do strany mění perspektivu, svislý tah dál
    posouvá stránku; při tažení se nic neoznačí (jako v hero) */
 .seq-services { touch-action: pan-y pinch-zoom; }
@@ -196,7 +206,7 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
 .seq-service--ai { left: calc(50% + (var(--seq-ai-x) - 50%) * var(--seq-spread)); top: calc(50% + (var(--seq-ai-y) - 50%) * var(--seq-spread)); }
 .seq.is-revealed .seq-service { opacity: 1; pointer-events: auto; }
 /* Tlačítko = odkaz na stránku služby; klikací je celý tvar tlačítka. Než se služby odhalí,
-   nejdou odkazy ani zaměřit klávesnicí (skrytý seznam); za maskou je skryje JS. */
+   nejdou odkazy ani zaměřit klávesnicí (skrytý seznam); po odjezdu je skryje is-past-services. */
 .seq:not(.is-revealed) .seq-services__list { visibility: hidden; }
 /* Dotyk: jakmile běží voda, zářící podklad tlačítek se neviditelně nakreslí předem – jinak si ho telefon připravoval až při
    jejich nástupu a voda se na chvíli zastavila s bílým zábleskem. Odkazy v nich zůstávají skryté. */
@@ -210,8 +220,7 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
 .seq-service__link:focus-visible { outline: none; }
 .seq-service__link:focus-visible::after { outline: 2px solid var(--color-blue); outline-offset: 5px; }
 
-/* Nadpis a podnadpis služeb uprostřed scény. Odhalí se se službami; v maskové
-   fázi zmizí spolu s nimi (průhlednost obalu řídí services-portfolio.js). */
+/* Nadpis a podnadpis služeb uprostřed scény. Odhalí se se službami. */
 .seq-services__intro {
   position: absolute; left: 50%; top: 50%; z-index: 1;
   width: min(calc(100% - 2 * var(--page-gutter)), 75rem);
@@ -248,13 +257,21 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
 /* Zalomení nadpisu do dvou řádků jen na PC; tablet a telefon zalamují přirozeně (22. 12. 2026 – žádné vynucené řádky). */
 @media (max-width: 1024px), (max-width: 1400px) and (orientation: portrait) { .seq-services__title br { display: none; } }
 
-/* Maska: světlá plocha portfolia s otvorem ve tvaru loga. */
-/* Přesah 2 px za okraje scény (viewBox v services-portfolio.js): antialiasovaná hrana SVG zůstane mimo. */
-.seq-mask { position: absolute; inset: -2px; z-index: 3; width: calc(100% + 4px); height: calc(100% + 4px); visibility: hidden; pointer-events: none; }
-.seq-mask--cut { inset: 0; width: 100%; height: 100%; }   /* dotyk: tentýž výřez kreslí canvas (services-portfolio.js) */
-/* Z levého dolního rohu jemný světle šedý půlkruhový přechod do bílé (#seq-tone v index.html). */
-.seq-mask__fill { fill: url(#seq-tone) var(--color-white); }
-[data-seq-logo-fade] { transform-box: fill-box; transform-origin: center; }
+/* Bílý panel pod službami: zaoblená plocha portfolia, která vyroste zespodu uprostřed a vyplní celou scénu. Tvar = průnik dvou
+   stejných zaoblených ploch posouvaných proti sobě (vnější ořezává pravý bok, vnitřní má levý), takže se hýbe jen transform a rohy
+   se nedeformují. Přesah o poloměr do stran a 2 px nahoře a dole: na konci nejsou vidět rohy ani hrana na zlomku pixelu. */
+.seq-panel {
+  --seq-panel-radius: 3rem;
+  position: absolute; inset: -2px calc(-1 * var(--seq-panel-radius)); z-index: 3;
+  overflow: hidden; border-radius: var(--seq-panel-radius);
+  visibility: hidden; pointer-events: none; will-change: transform;
+}
+@media (max-width: 1400px) { .seq-panel { --seq-panel-radius: 1.5rem; } }
+/* Z levého dolního rohu jemný světle šedý půlkruhový přechod do bílé. */
+.seq-panel__fill {
+  height: 100%; border-radius: inherit; will-change: transform;
+  background: radial-gradient(farthest-corner circle at 0 100%, rgb(var(--tone-light)), var(--color-white) 60%);
+}
 
 /* Portfolio */
 .seq-portfolio { position: absolute; inset: 0; z-index: 4; visibility: hidden; color: var(--color-black); }
@@ -334,17 +351,25 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
   display: grid; place-items: center;
   width: var(--control-height); height: var(--control-height);
   overflow: hidden;
-  border-radius: 50%; background: var(--color-blue); color: var(--color-white);
+  background: var(--color-blue); color: var(--color-white);
+  /* Kolečko se při najetí soustředně zmenší a šipka proletí stejně jako u hlavních tlačítek (dock button, site-basics.css). */
+  --dock-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dock-in: cubic-bezier(0.55, 0, 1, 0.45);
+  clip-path: inset(0 round calc(var(--control-height) / 2));
+  transition: clip-path 550ms var(--dock-ease) 40ms, scale 550ms var(--dock-ease);
 }
-/* Stejná šipka jako u tlačítek webu (styly2.css), spouští ji najetí na celou kartu. */
-.seq-card__link svg { grid-area: 1 / 1; width: 55%; height: 55%; transition: transform 1200ms cubic-bezier(0.16, 1, 0.3, 1); }
+.seq-card__link svg { grid-area: 1 / 1; width: 55%; height: 55%; }
+.seq-card__link .button-arrow__icon--main { transition: transform 650ms var(--dock-ease) 150ms; }
+.seq-card__link .button-arrow__icon--copy { transform: translate(-200%, 200%); transition: transform 240ms var(--dock-in); }
+/* Spouští ji najetí na celou kartu, na dotyku ťuknutí (is-tapped přidá skript tlačítek). */
 @media (hover: hover) and (pointer: fine) {
-  .seq-card:hover .button-arrow__icon--main { transform: translate(160%, -160%); }
-  .seq-card:hover .button-arrow__icon--copy { transform: translate(0, 0); }
+  .seq-card:hover .seq-card__link { scale: 0.95; clip-path: inset(calc(var(--control-height) / 12) round calc(var(--control-height) / 2)); }
+  .seq-card:hover .button-arrow__icon--main { transform: translate(200%, -200%); transition: transform 240ms var(--dock-in) 60ms; }
+  .seq-card:hover .button-arrow__icon--copy { transform: translate(0, 0); transition: transform 650ms var(--dock-ease) 200ms; }
 }
-/* Dotyk: ťuknutí přehraje totéž (is-tapped přidá skript tlačítek homepage). */
-.seq-card.is-tapped .button-arrow__icon--main { transform: translate(160%, -160%); }
-.seq-card.is-tapped .button-arrow__icon--copy { transform: translate(0, 0); }
+.seq-card.is-tapped .seq-card__link { scale: 0.95; clip-path: inset(calc(var(--control-height) / 12) round calc(var(--control-height) / 2)); }
+.seq-card.is-tapped .button-arrow__icon--main { transform: translate(200%, -200%); transition: transform 240ms var(--dock-in) 60ms; }
+.seq-card.is-tapped .button-arrow__icon--copy { transform: translate(0, 0); transition: transform 650ms var(--dock-ease) 200ms; }
 .seq-card__link:focus-visible { outline: 2px solid var(--color-black); outline-offset: 3px; }
 
 /* Do 1650 px (tam 29,7vw dožene kartu podle výšky okna) – karta se při přechodu z tabletu na PC nezmenší. */
@@ -484,7 +509,7 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
   .seq-portfolio__tags { margin-top: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .seq-card__link svg { transition: none; }
+  .seq .seq-card .seq-card__link, .seq .seq-card .seq-card__link svg { transition: none; }
   .seq-card__link .button-arrow__icon--copy { display: none; }
   .seq-card:hover .button-arrow__icon--main { transform: none; }
   .seq { --seq-core-light-duration: 1ms; --seq-core-out-duration: 1ms; }

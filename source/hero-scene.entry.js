@@ -6,8 +6,7 @@
    – Hlavy jsou 3D sítě s vlastní UV mapou a vypečeným světlem.
    – Živě se počítá obloha s mraky, logo (neon, vznášení, digitální pohyb), jeho světlo na sněhu, sníh (hero-snow.js) a postprocess
      (záře, viněta, Filmic jako 3D LUT).
-   Data: Documents/Blender/hero-zima/skripty-duna/{bl-duna-web,duna-web}.py → images/homepage/hero/duna/. Předchozí scéna (hory, led,
-   oranžové nebe, černý plast): .backup-hero-oranzova-hory-led/.
+   Data: Documents/Blender/hero-zima/skripty-duna/{bl-duna-web,duna-web}.py → images/homepage/hero/duna/.
    Souřadnice „ipx“ = pixely celého renderu i s přesahem (meta.image 2400 × 2130); původní záběr 1920 × 1740 (náhradní obrázek,
    zarámování v CSS) začíná na meta.pad.
    Sestavení: source/ → npm run build → ../hero-scene.bundle.js (načítá hero-scene.js). */

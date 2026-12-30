@@ -1,6 +1,6 @@
-/* Služby → maska loga → 3D portfolio (homepage). Stránky služeb mají jen 3D portfolio
-   (sekce bez služeb a masky, data-seq-projects = výběr projektů).
-   Scroll-driven: maska loga, odhalení světlého pozadí, rotace hranolu (jen myš), připnutí.
+/* Služby → bílý panel, který vyroste zespodu → 3D portfolio (homepage). Stránky služeb mají jen 3D portfolio
+   (sekce bez služeb a panelu, data-seq-projects = výběr projektů).
+   Scroll-driven: odjezd služeb, růst panelu, rotace hranolu (jen myš), připnutí.
    Dotyk (telefon, tablet): hranol se otáčí tažením prstu do strany, scroll jede rovnou na další sekci.
    Scroll-triggered: příjezd karty, nadpis, název, štítky, tlačítka a změna
    projektu. Po překročení bodu se přehrají celé (WAAPI) a při návratu obrátí.
@@ -13,10 +13,8 @@
   // Délky scrollu jsou v „obrazovkách“ (1 = výška viewportu).
   const CONFIG = {
     scroll: {
-      servicesDwell: 0.1,  // krátké zastavení na službách před maskou
-      mask: 2.0,           // zmenšování masky loga až po celé logo
-      logoFade: 0.4,       // zmenšení loga z celé šířky na konečnou velikost (konec masky)
-      cardTrigger: 1,      // kdy během „logoFade“ se spustí dokončení přechodu (1 = na jeho konci)
+      servicesDwell: 0.1,  // krátké zastavení na službách, než začnou odjíždět
+      panel: 2.3,          // odjezd služeb a růst bílého panelu až přes celou obrazovku
       // Carousel: rotace je lineární (rovnoměrná) vůči scrollu. Každý ze čtyř
       // projektů má stejně krátké zastavení v čelní pozici, všechny tři rotace
       // stejnou délku. Celkem ~3,95 obrazovky (dříve ~6,5).
@@ -26,29 +24,22 @@
       touchHold: 2.2,    // dotyk: jak dlouho scéna po příjezdu karty stojí, než scroll pokračuje (homepage) – karta, název i tlačítko se stihnou objevit
       mobileScale: 0.75    // mobil (≤ 600 px): všechny výše uvedené délky scrollu × 0,75
     },
-    mask: {
-      endWidth: 0.56,        // šířka celého loga / šířka viewportu (desktop)
-      endWidthMobile: 0.82,  // totéž na mobilu
-      fadeEndScale: 0.53,    // konečná velikost loga vůči celému logu (≈ 30 % šířky okna)
-      endAlpha: 0.18,        // síla loga v konečném bodě; pak se samo dozmizí
-      coverMargin: 1.15,     // rezerva počáteční velikosti (logo kryje celý viewport)
-      logoFadeFrom: 0.4,     // od jaké části maskové fáze logo slábne (0–1)
-      glowOut: [0.08, 0.38], // záře služeb zmizí v této části maskové fáze
-      servicesOut: [0.18, 0.55] // samotná tlačítka služeb zmizí zde
-    },
+    // Přechod služby → carousel (podle videa „Expanding panel“): služby odjíždějí nahoru přesně se scrollem, pod nimi
+    // pokračuje tma a z ní uprostřed roste zaoblený panel v barvě další sekce, až vyplní celou obrazovku.
+    // lead = po kolika obrazovkách se panel objeví (o tolik je sekce služeb protažená dolů), rise = kolikrát rychleji než scroll
+    // stoupá jeho horní hrana, width = počáteční šířka (podíl okna; telefon), grow = křivka rozšiřování (1 = rovnoměrně).
+    panel: { lead: 0.35, rise: 2, width: 0.13, widthMobile: 0.22, grow: 1.25 },
     // Společné hodnoty motion systému webu (page-motion v index.html)
     // wordStagger: název projektu vyjíždí po slovech (pohyby se překrývají), štítky po něm.
     motion: { duration: 1500, shift: '3rem', stagger: 180, wordStagger: 110, outDuration: 500, reverseRate: 2 },
     // Tažení na dotyku: step = kolik šířek karty prst ujede na jednu otočku (karta drží u prstu), flick = o kolik ms
     // dopředu se počítá švih, settle = časová konstanta dojezdu (rychlý nájezd, pomalý dojezd).
     drag: { step: 0.8, min: 0.12, flick: 180, settle: 170 },
-    // logoOut: automatické dozmizení loga (ms); karta vyjede ve chvíli, kdy je logo
-    // díky křivce už prakticky neviditelné (delay), takže mezi nimi není prázdno.
-    card: { startScale: 0.06, duration: 1600, delay: 250, logoOut: 450, logoOutScale: 0.9 },
+    card: { startScale: 0.06, duration: 1600, delay: 250 },   // delay jen na stránkách služeb (homepage hned, jak panel vyplní obrazovku)
     // Zpoždění (ms) od spuštění příjezdu karty: nadpis → název → štítky → tlačítko
     // touchInfo: na dotyku dřív, ať je hned vidět název i „Všechny projekty“.
     sequence: { headline: 680, headlineStagger: 110, info: 980, touchInfo: 620, all: 180 },
-    cutFollow: 70,   // dotyk: vyhlazení výřezu loga za scrollem (časová konstanta, ms)
+    follow: 70,      // dotyk: vyhlazení odjezdu služeb a panelu za scrollem (časová konstanta, ms)
     core: {
       reach: 420,       // od jaké vzdálenosti (px od středu) tlačítko uhýbá
       calm: 60,         // pod touto vzdáleností už neuhýbá a jde spolehlivě kliknout
@@ -64,7 +55,7 @@
     // Homepage bez kolečka: nejdřív se objeví scéna služeb (voda už běží, přechod z věty – skript věty dole),
     // a až je celá vidět (horní hrana sekce výš než revealAt × výška okna), po revealDelay se postupně
     // odhalí text (nadpis → podnadpis → tlačítka). Pád postavy začne, jakmile se scéna začne objevovat
-    // (fallAt × výška okna = FADE.scene[0] ve skriptu věty).
+    // (fallAt × výška okna; voda se otevírá ze středu, OPEN ve skriptu věty).
     // Text čeká na vodu, dokud není celá rozsvícená (skutečný konec přechodu .seq-fall – první snímek vody ho umí
     // o vteřiny zdržet), nejdéle fallWait (ms od příjezdu).
     // Po návratu nad služby (scéna zase úplně zmizí) se text schová a při dalším příchodu nastoupí znovu.
@@ -118,10 +109,6 @@
   // Stránka se všemi projekty (prace.html).
   const ALL_PROJECTS_URL = 'prace.html';
 
-  // Geometrie loga (viewBox 0 0 197.78 48.24): střed loga a bod uvnitř
-  // šikmého tahu „N“, kolem kterého maska začíná (kryje celý viewport).
-  const LOGO_W = 197.78, CENTER = { x: 98.89, y: 24.12 }, FOCUS = { x: 93.74, y: 29.05 }, FOCUS_HALF = 2.62;
-
   const root = document.querySelector('[data-seq]');
   if (!root) return;
   const pageMedia = PAGE_MEDIA[document.body.dataset.navKey] || {};
@@ -139,11 +126,9 @@
   fall?.addEventListener('transitionend', () => fallShown());
   const list = root.querySelector('.seq-services__list');
   const intro = root.querySelector('[data-seq-intro]');
-  const svg = root.querySelector('[data-seq-mask]');       // maska loga (jen homepage)
-  const logo = svg?.querySelector('[data-seq-logo]');
-  const logoFade = svg?.querySelector('[data-seq-logo-fade]');
-  const fill = svg?.querySelector('.seq-mask__fill');
-  const tone = svg?.querySelector('#seq-tone');
+  const services = root.querySelector('[data-seq-services]');
+  const waterScene = root.querySelector('[data-seq-scene]');
+  const panel = root.querySelector('[data-seq-panel]');    // bílý panel pod službami (jen homepage)
   const portfolioOnly = !core;                             // stránka služby: jen 3D portfolio
   const prismWrap = root.querySelector('[data-seq-prism-wrap]');
   const prism = root.querySelector('[data-seq-prism]');
@@ -163,8 +148,6 @@
   const EASE = window.DanekMotionCurve?.css || 'cubic-bezier(0.16, 1, 0.3, 1)';
   const clamp01 = v => Math.max(0, Math.min(1, v));
   const smooth = t => t * t * (3 - 2 * t);
-  const easeOut = t => 1 - (1 - t) ** 3;
-  const range = (v, [a, b]) => clamp01((v - a) / (b - a));
   const ms = value => (reduced.matches ? 1 : value);
 
   // ── Karty ────────────────────────────────────────────────────────────────
@@ -272,9 +255,7 @@
     { transform: `scale(${CONFIG.card.startScale})`, opacity: 0 },
     { opacity: 1, offset: 0.12 },
     { transform: 'scale(1)', opacity: 1 }
-  ], { duration: CONFIG.card.duration, delay: CONFIG.card.delay });
-  // Po konečném bodě masky se logo samo mírně zmenší a zmizí (střed loga, CSS transform-box).
-  const logoOut = logoFade && reversible(logoFade, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: `scale(${CONFIG.card.logoOutScale})` }], { duration: CONFIG.card.logoOut });
+  ], { duration: CONFIG.card.duration, delay: panel ? 0 : CONFIG.card.delay });
   const triggered = [
     cardIn,
     // Slovo se schová celé i s diakritikou (háčky, čárky) pod spodní hranu masky.
@@ -361,56 +342,17 @@
     if (infoNodes().some(node => node.style.opacity !== '1')) settle(infoNodes(), true);
   }
 
-  // Výřez loga na dotyku kreslí canvas: maska SVG přes celou obrazovku se na telefonu při každém kroku počítá znovu celá a seká.
-  // Stejný vzhled jako SVG: bílá plocha s tónem z levého dolního rohu a otvor ve tvaru loga.
-  const cut = svg && (() => {
-    const canvas = Object.assign(document.createElement('canvas'), { className: 'seq-mask seq-mask--cut' });
-    canvas.setAttribute('aria-hidden', 'true');
-    svg.after(canvas);
-    const context = canvas.getContext('2d');
-    const shapes = [...logo.children].map(node => {
-      if (node.tagName === 'path') return new Path2D(node.getAttribute('d'));
-      if (node.tagName === 'polygon') return new Path2D(`M${node.getAttribute('points')}Z`);
-      const path = new Path2D(), n = name => parseFloat(node.getAttribute(name)) || 0;
-      path.rect(n('x'), n('y'), n('width'), n('height'));
-      return path;
-    });
-    let k = 1, plane = '#FBFEFF';
-    return {
-      canvas,
-      size() {
-        k = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.2e6 / (W * H)));
-        canvas.width = Math.round(W * k); canvas.height = Math.round(H * k);
-        plane = context.createRadialGradient(0, canvas.height, 0, 0, canvas.height, 0.85 * Math.hypot(canvas.width, canvas.height) / Math.SQRT2);
-        [[0, '#E9EEF1'], [0.4, '#F1F5F7'], [1, '#FBFEFF']].forEach(([at, color]) => plane.addColorStop(at, color));
-      },
-      // s, x, y = měřítko a posun loga (px scény), alpha = síla otvoru
-      draw(s, x, y, alpha) {
-        const fillPlane = (mode, a) => { context.globalCompositeOperation = mode; context.globalAlpha = a; context.fillStyle = plane; context.fillRect(0, 0, canvas.width, canvas.height); };
-        context.setTransform(1, 0, 0, 1, 0, 0);
-        fillPlane('copy', 1);
-        if (alpha <= 0) return;
-        context.globalCompositeOperation = 'destination-out';
-        context.setTransform(k * s, 0, 0, k * s, k * x, k * y);
-        shapes.forEach(shape => context.fill(shape));
-        context.setTransform(1, 0, 0, 1, 0, 0);
-        if (alpha < 1) fillPlane('destination-over', 1 - alpha);
-      }
-    };
-  })();
-  const cutOn = () => Boolean(cut) && touch.matches && !reduced.matches;
-  // Poloha výřezu na dotyku: plynule dojíždí za scrollem (větší skok – kotva, návrat – převezme hned).
-  let cutAt = null, cutBusy = false;   // busy: výřez se právě hýbe (voda zatím stojí)
-  function stepCut(dt) {
-    if (!cutOn() || !near) { cutAt = null; cutBusy = false; return false; }
-    const u = -root.getBoundingClientRect().top / (H * K), gap = u - (cutAt ?? u);
-    const to = cutAt === null || Math.abs(gap) > 1 ? u : cutAt + gap * (1 - Math.exp(-dt / CONFIG.cutFollow));
+  // Poloha odjezdu služeb a panelu na dotyku: plynule dojíždí za scrollem (větší skok – kotva, návrat – převezme hned).
+  const glideOn = () => Boolean(panel) && touch.matches && !reduced.matches;
+  let glideAt = null;
+  function stepGlide(dt) {
+    if (!glideOn() || !near) { glideAt = null; return false; }
+    const u = -root.getBoundingClientRect().top / (H * K), gap = u - (glideAt ?? u);
+    const to = glideAt === null || Math.abs(gap) > 1 ? u : glideAt + gap * (1 - Math.exp(-dt / CONFIG.follow));
     const moving = Math.abs(u - to) > 0.0004;
-    if (to !== cutAt) scrollDirty = true;
-    cutAt = moving ? to : u;
-    const busy = moving && cutAt > T.maskStart;
-    if (busy !== cutBusy) { cutBusy = busy; updateFall(); }
-    return moving || logoOut.animation.playState === 'running' && (scrollDirty = true);
+    if (to !== glideAt) scrollDirty = true;
+    glideAt = moving ? to : u;
+    return moving;
   }
 
   // ── Stav ─────────────────────────────────────────────────────────────────
@@ -418,7 +360,7 @@
   const put = (key, value, apply) => { if (written.get(key) !== value) { written.set(key, value); apply(value); } };
   let near = true; // sekce v blízkosti viewportu; jinde se nic nepočítá
   let activated = false, activating = false, arriving = false, lit = false, introOn = false;
-  let H = 1, W = 1, s0 = 1, s1 = 1, P = { x: 0, y: 0 }, T = {}, total = 0;
+  let H = 1, W = 1, R = 0, T = {}, total = 0;   // R = zaoblení panelu (px)
   let K = 1; // obrazovky scrollu na jednotku časové osy (mobil zkracuje všechny úseky)
   let frame = 0, scrollDirty = true, last = 0;
   const dodge = { x: 0, y: 0, tx: 0, ty: 0, home: null, pointer: null };
@@ -431,14 +373,8 @@
 
   function timeline() {
     const s = CONFIG.scroll;
-    if (portfolioOnly) T.maskStart = T.maskEnd = T.fadeEnd = T.trigger = T.logoFadeStart = 0;
-    else {
-      T.maskStart = s.servicesDwell;
-      T.maskEnd = T.maskStart + s.mask;
-      T.fadeEnd = T.maskEnd + s.logoFade;
-      T.trigger = T.maskEnd + s.logoFade * s.cardTrigger;
-      T.logoFadeStart = T.maskStart + s.mask * CONFIG.mask.logoFadeFrom;
-    }
+    T.exit = portfolioOnly ? 0 : s.servicesDwell;            // služby začínají odjíždět
+    T.trigger = portfolioOnly ? 0 : T.exit + s.panel;        // panel je přes celou obrazovku, přijíždí karta
     T.rotStart = T.trigger + s.hold;
     total = touch.matches ? (portfolioOnly ? 0 : T.trigger + s.touchHold) : T.rotStart + 3 * s.rotate + 2 * s.hold + s.endHold;
     K = mobile.matches ? s.mobileScale : 1;
@@ -531,17 +467,9 @@
     if (intro) root.style.setProperty('--seq-intro-h', `${intro.offsetHeight}px`);
     W = stage.clientWidth || window.innerWidth;
     H = stage.clientHeight || window.innerHeight;
-    if (svg) {
-      // Maska přesahuje scénu o 2 px na každé straně (services-portfolio.css, scéna ji ořízne): hrana SVG
-      // na zlomku pixelu by jinak u okraje odkryla tmu pod ní (tenká čára). Souřadnice zůstávají 0…W × 0…H.
-      svg.setAttribute('viewBox', `-2 -2 ${W + 4} ${H + 4}`);
-      tone.setAttribute('cy', H); // střed tónu v levém dolním rohu scény (100 % by bylo o 4 px níž)
-      s1 = (mobile.matches ? CONFIG.mask.endWidthMobile : CONFIG.mask.endWidth) * W / LOGO_W;
-      // Bod FOCUS zůstává na místě, takže na konci je logo přesně uprostřed.
-      P = { x: W / 2 - s1 * (CENTER.x - FOCUS.x), y: H / 2 - s1 * (CENTER.y - FOCUS.y) };
-      s0 = (Math.hypot(W, H) / 2 + Math.hypot(P.x - W / 2, P.y - H / 2)) / FOCUS_HALF * CONFIG.mask.coverMargin;
-      if (cutOn()) cut.size();
-      ['svg', 'cut', 'logo', 'alpha', 'mask', 'fill'].forEach(key => written.delete(key));   // po změně velikosti i přepnutí dotyk / myš znovu
+    if (panel) {
+      R = parseFloat(getComputedStyle(panel).borderTopLeftRadius) || 0;
+      ['services', 'panel'].forEach(key => written.delete(key));   // po změně velikosti znovu
     }
     timeline();
     fitHeadline();
@@ -628,53 +556,44 @@
 
   function render() {
     const top = root.getBoundingClientRect().top;
-    const u = cutOn() && cutAt !== null ? cutAt : -top / (H * K);
+    const u = glideOn() && glideAt !== null ? glideAt : -top / (H * K);
 
     // Příjezd na služby: nejdřív celá scéna i s vodou, pak postupně text a pak se odemkne scroll.
     if (core && top <= H * CONFIG.revealAt) { passed = true; arrive(); }
     else if (core && !jumping && layoutTop(root) - window.scrollY >= H * CONFIG.fallAt) conceal();
+    else if (arriving && top > H * 0.1) { arriving = false; if (!activated) activating = false; }   // uživatel se vrátil dřív, než text začal – nastoupí až při dalším příjezdu
     if (fallScene && top <= H * CONFIG.fallAt) fallScene.start();
 
-    // Maska loga a slábnutí služeb (scroll-driven, jen homepage). Zapisuje se jen změna.
-    if (svg) {
-      const m = clamp01((u - T.maskStart) / CONFIG.scroll.mask);
-      const f = clamp01((u - T.maskEnd) / CONFIG.scroll.logoFade);
-      put('svg', m > 0 ? 'visible' : 'hidden', v => { svg.style.visibility = cutOn() ? 'hidden' : v; cut.canvas.style.visibility = cutOn() ? v : 'hidden'; });
-      // Společný header (site-header.css) se nad světlou plochou masky a portfolia invertuje.
-      put('bar', near && m > 0, v => html.classList.toggle('site-bar-blend', v));
-      put('past', f >= 1, v => { root.classList.toggle('is-past-services', v); updateFall(); });
-      put('list', (1 - smooth(range(m, CONFIG.mask.servicesOut))).toFixed(3), v => { list.style.opacity = v; list.style.visibility = +v ? '' : 'hidden'; if (intro) intro.style.opacity = v; });
-      put('glow', (1 - smooth(range(m, CONFIG.mask.glowOut))).toFixed(3), v => list.style.setProperty('--seq-service-glow', v));
-      // Vznášení běží jen u viditelných služeb (mimo sekci a za maskou se pozastaví).
-      if (floats) put('float', near && f < 1, v => floats.forEach(animation => (v ? animation.play() : animation.pause())));
-      if (m > 0) {
-        const alpha = 1 - (1 - CONFIG.mask.endAlpha) * smooth(clamp01((u - T.logoFadeStart) / (T.trigger - T.logoFadeStart)));
-        if (reduced.matches) {
-          put('mask', false, () => fill.removeAttribute('mask'));
-          put('fill', m.toFixed(3), v => { fill.style.opacity = v; });
-        } else {
-          // Neviditelné logo se už nepřepočítává (maska se nepřekresluje).
-          const out = cutOn() ? logoOut.animation.effect.getComputedTiming().progress ?? 0 : 0;   // dozmizení loga (na SVG ho animuje CSS)
-          if (alpha > 0) {
-            let s, x, y;
-            if (f <= 0) {
-              s = Math.exp(Math.log(s0) + (Math.log(s1) - Math.log(s0)) * smooth(m));
-              x = P.x - s * FOCUS.x; y = P.y - s * FOCUS.y;
-            } else {
-              s = s1 * (1 + (CONFIG.mask.fadeEndScale - 1) * easeOut(f));
-              x = W / 2 - s * CENTER.x; y = H / 2 - s * CENTER.y;
-            }
-            if (cutOn()) {
-              const shrink = s * (1 - CONFIG.card.logoOutScale) * out;
-              s -= shrink; x += shrink * CENTER.x; y += shrink * CENTER.y;
-              put('cut', [s.toFixed(4), x.toFixed(2), y.toFixed(2), (alpha * (1 - out)).toFixed(3)].join(' '), () => cut.draw(s, x, y, alpha * (1 - out)));
-            } else put('logo', `matrix(${s.toFixed(4)} 0 0 ${s.toFixed(4)} ${x.toFixed(2)} ${y.toFixed(2)})`, v => logo.setAttribute('transform', v));
-            if (!cutOn()) put('alpha', alpha.toFixed(3), v => logo.setAttribute('opacity', v));
-          }
-          if (!cutOn()) put('mask', alpha > 0, v => (v ? fill.setAttribute('mask', 'url(#seq-logo-mask)') : fill.removeAttribute('mask')));
-          put('fill', '', v => { fill.style.opacity = v; });
-        }
-      }
+    // Odjezd služeb a růst panelu (scroll-driven, jen homepage; hýbe se jen transform hotových vrstev). Zapisuje se jen změna.
+    // Omezený pohyb: nic nejede, bílá plocha se přes služby jen objeví z průhlednosti.
+    if (panel) {
+      const { lead, rise, width, widthMobile, grow } = CONFIG.panel;
+      const still = reduced.matches, v = Math.max(0, u - T.exit) * K, end = CONFIG.scroll.panel * K;   // obrazovky scrollu od začátku odjezdu
+      const k = clamp01((v - lead) / (end - lead));                           // růst panelu: 0 = objevuje se, 1 = přes celou obrazovku
+      const y = still ? 0 : Math.max(0, 1 - rise * (v - lead));                        // jeho horní hrana (podíl výšky)
+      const w0 = (mobile.matches ? widthMobile : width) * W;
+      const d = still ? 0 : (1 - k ** grow) * ((W - w0) / 2 + R);                         // o kolik jsou boky blíž středu; na konci jsou i rohy za okrajem
+      const gone = still ? 0 : Math.min(1, v);
+      put('services', gone.toFixed(4), n => {
+        services.style.transform = +n ? `translate3d(0, ${(-n * H).toFixed(1)}px, 0)` : '';
+      });
+      // Spodek vody přejde do tmy, jen když se sekce hýbe. Proměnná je na scéně, ne na .seq-services – tam by každý snímek přepočítal i styly tlačítek.
+      put('dusk', smooth(clamp01(gone / 0.2)).toFixed(3), n => waterScene.style.setProperty('--seq-fade', n));
+      put('past', still ? k >= 1 : v >= 1, on => { root.classList.toggle('is-past-services', on); updateFall(); });
+      // Panel = průnik dvou zaoblených ploch: vnější ořízne pravý bok, vnitřní (posunutá zpět) má levý.
+      put('sheer', still ? k.toFixed(3) : '', n => { panel.style.opacity = n; });
+      put('shown', v > lead, on => { panel.style.visibility = on ? 'visible' : 'hidden'; });
+      const dx = Math.round(d), dy = Math.round(y * H);   // celé pixely: na zlomku měl bok panelu schod
+      put('panel', `${dx} ${dy}`, () => {
+        panel.style.transform = `translate3d(${-dx}px, ${dy}px, 0)`;
+        panel.firstElementChild.style.transform = `translate3d(${2 * dx}px, 0, 0)`;
+      });
+      // Při rychlém návratu portfolio zmizí dřív, než by přečnívalo přes zužující se panel.
+      put('fade', clamp01((k - 0.85) / 0.15).toFixed(3), n => { portfolio.style.opacity = n === '1.000' ? '' : n; });
+      // Společný header (site-header.css) se nad světlou plochou panelu a portfolia invertuje.
+      put('bar', near && k > (still ? 0.5 : 0) && y < 0.15, on => html.classList.toggle('site-bar-blend', on));
+      // Vznášení běží jen u viditelných služeb (mimo sekci a po odjezdu se pozastaví).
+      if (floats) put('float', near && v < 1, on => floats.forEach(animation => (on ? animation.play() : animation.pause())));
     }
 
     // Spouštěný příjezd karty a celé portfolio. Na stránce služby už při vjezdu sekce do okna
@@ -706,16 +625,14 @@
     checkInfo();
   }
 
-  // Dopředu: logo dozmizí a hned roste karta, texty až po zmizení loga.
-  // Zpět: nejdřív se celé portfolio schová, teprve potom se vrátí logo.
+  // Dopředu: jakmile panel vyplní obrazovku, roste karta a po ní texty. Zpět se vše schová.
   let phase = 0;
   function setPortfolio(on, top) {
     const version = ++phase;
     if (on) {
       root.classList.add('is-portfolio');
-      logoOut?.(true);
       triggered.forEach(play => play(true));
-      // Dokud logo nezmizí a karta se neobjeví, nejde pokračovat dolů (scroll se
+      // Dokud se karta neobjeví, nejde pokračovat dolů (scroll se
       // nehromadí, carousel začne přesně na prvním projektu). Carousel je pak hned
       // ovladatelný – nečeká na nadpis, název, štítky ani tlačítko, ty doběhnou samy.
       // Na dotyku se scroll nedrží: carousel na něm nezávisí a setrvačnost prstu by se s bránou přetahovala.
@@ -725,8 +642,7 @@
         // zbytek je jen dosednutí, na které se nečeká.
         const { delay = 0, duration = 0 } = cardIn.animation.effect?.getTiming?.() || {};
         const appeared = new Promise(resolve => setTimeout(resolve, (+delay || 0) + (+duration || 0) * 0.35));
-        Promise.all([logoOut?.animation.finished, appeared])
-          .then(() => { if (version === phase) releaseScroll(); });
+        appeared.then(() => { if (version === phase) releaseScroll(); });
         // Pojistka proti trvalému zablokování (např. pozastavené animace na pozadí).
         setTimeout(() => { if (version === phase) releaseScroll(); }, CONFIG.introLockMax);
       }
@@ -735,9 +651,7 @@
     releaseScroll();
     triggered.forEach(play => play(false));
     cardIn.animation.finished.then(() => {
-      if (version !== phase) return;
-      root.classList.remove('is-portfolio');
-      logoOut?.(false);
+      if (version === phase) root.classList.remove('is-portfolio');
     });
   }
 
@@ -821,8 +735,8 @@
   function updateFall() {
     if (!fall || !fallScene || !root.classList.contains('is-ice-gone')) return;
     root.classList.add('is-fall');
-    // Při skoku přes služby a dokud se na dotyku hýbe výřez loga, voda stojí – grafika telefonu patří pohybu.
-    fallScene.setActive(near && !jumping && !cutBusy && !root.classList.contains('is-past-services'));
+    // Při skoku přes služby voda stojí – grafika patří pohybu. Při odjezdu služeb scrollem běží dál (uživatel 30. 12. 2026).
+    fallScene.setActive(near && !jumping && !root.classList.contains('is-past-services'));
     if (near && root.getBoundingClientRect().top <= H * CONFIG.fallAt) fallScene.start();   // scéna načtená až po příjezdu
   }
 
@@ -831,11 +745,11 @@
     frame = 0;
     const dt = Math.min(64, last ? now - last : 16);
     last = now;
-    const turning = stepTurn(dt), cutting = stepCut(dt);
+    const turning = stepTurn(dt), glides = stepGlide(dt);
     if (scrollDirty) { scrollDirty = false; render(); }
     // Po kliknutí kolečko přestane uhýbat a zůstane přesně tam, kde je (dotkne se ho ruka).
     const moving = !activated && !activating && stepDodge(dt);
-    if (moving || turning || cutting) request(); else last = 0;
+    if (moving || turning || glides) request(); else last = 0;
   }
   function request() { if (!frame) frame = requestAnimationFrame(tick); }
 
@@ -1054,7 +968,7 @@
     jumping = false;
     if (!introOn) return;
     releaseScroll();
-    [logoOut, ...triggered].filter(Boolean).forEach(play => play.animation.finish());
+    triggered.forEach(play => play.animation.finish());
     infoNodes().forEach(node => node.getAnimations().forEach(animation => animation.finish()));
   });
   // Lišta mobilního prohlížeče při scrollu mění jen výšku okna, ne scénu (100lvh) – pak není co přeměřovat.
@@ -1102,7 +1016,7 @@
 // po řádcích z 5 % – vepředu jede modrá přesně se scrollem, bílá těsně za ní a vždy ji do 0,8 s
 // dožene a překryje (i když scroll stojí). Další řádek začne, až modrá dojede předchozí. Při scrollu
 // zpět k hero se vše vrací stejnou cestou: bílá ustupuje se scrollem a modrá ji do 0,8 s dožene.
-// Po odhalení chvíli drží, pak se rozostří a zmizí a stojící služby se objeví z průhlednosti.
+// Po odhalení chvíli drží, pak se od středu obrazovky měkce rozpustí a otevře se pod ní stojící voda služeb.
 (() => {
   'use strict';
   const section = document.querySelector('[data-statement]');
@@ -1114,20 +1028,21 @@
   // dřív, než začne další řádek); catchUp = za kolik ms druhá barva vždy dožene tu vepředu (expo.out,
   // stejně jako gsap.quickTo – při pohybu jede těsně za ní, po zastavení dojede přesně za catchUp).
   const CONFIG = { start: -0.25, reveal: 0.832, sweep: 0.75, catchUp: 800 };
-  // Přechod na služby (.seq hned za větou; services-portfolio.css .statement + .seq) přes poslední obrazovku
-  // věty, jen se scrollem (p = 0 začátek, 1 = celé služby): věta se rozostří a zmizí během text [od, do],
-  // stojící scéna služeb se objeví z průhlednosti během scene [od, do]; blur = rozostření věty na konci (em –
-  // písmo 64 px = 10 px).
-  const FADE = { text: [0, 0.6], scene: [0.2, 1], blur: 0.15625 };
+  // Přechod na služby (.seq hned za větou; services-portfolio.css .statement + .seq) přes poslední obrazovku věty, jen se
+  // scrollem (podle videa „voda“): věta i se svou tmou leží nad stojící vodou a uprostřed se v ní otevře měkká díra
+  // nepravidelná jako mrak, která roste do krajů; věta se rozpouští stejnou cestou. Tmu s dírou kreslí malý canvas (cells = počet
+  // bodů delší strany, prohlížeč ho zvětší – okraje jsou měkké), soft = šířka měkkého okraje, noise = síla nepravidelnosti (podíly
+  // cesty střed → roh), ahead = o kolik mizí text dřív než tma pod ním.
+  const OPEN = { cells: 160, soft: 0.42, noise: 0.34, ahead: 0.12 };
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp01 = v => Math.min(1, Math.max(0, v));
   const expoOut = v => (v >= 1 ? 1 : 1 - 2 ** (-10 * v));
   const words = text.textContent.trim().split(/\s+/);
   const stage = section.firstElementChild;
   const seq = section.nextElementSibling?.matches('[data-seq]') ? section.nextElementSibling : null;
-  const seqStage = seq?.querySelector('[data-seq-stage]');
-  const cover = seqStage ? 1 : 0;   // obrazovka, během které služby najedou přes stojící větu
-  let fadeOn = false, fadeV = '';
+  const cover = seq ? 1 : 0;   // obrazovka, během které se otevírá voda služeb
+  let openOn = null, openV = -1, textV = '';
+  const texts = seq ? [...seq.querySelectorAll('.seq-services__intro, .seq-services__list')] : [];
   // Dotahování k cíli (jako gsap.quickTo): každá změna cíle začne nový tween z aktuální hodnoty.
   const chase = () => ({ value: 0, from: 0, to: 0, t0: 0 });
   // trail = druhá barva (poloha v řádcích, cíl = poloha scrollu).
@@ -1162,19 +1077,60 @@
     text.replaceChildren(...lines.flatMap((line, i) => (i ? [' ', line.el] : [line.el])));
   }
 
-  // Přechod na služby: věta se rozostří a zmizí, stojící scéna služeb se objeví z průhlednosti. Platí i obrazovku
-  // před přechodem (scéna už stojí pod větou, ale nesmí být vidět); jinak se uklidí (i po skoku kotvou).
-  function fadeRender(H) {
-    const p = 1 - seq.getBoundingClientRect().top / H;
-    const on = p > -1 && p < 0.999;
-    if (on !== fadeOn) { fadeOn = on; seq.classList.toggle('is-rising', on); }
-    const range = ([from, to]) => (on ? clamp01((p - from) / (to - from)) : 0);
-    const out = range(FADE.text), v = `${out.toFixed(3)} ${range(FADE.scene).toFixed(3)}`;
-    if (v === fadeV) return;
-    fadeV = v;
-    seqStage.style.setProperty('--rise', v.split(' ')[1]);
-    text.style.opacity = out ? (1 - out).toFixed(3) : '';
-    text.style.filter = out ? `blur(${(out * FADE.blur).toFixed(4)}em)` : '';
+  // Tma věty nad vodou. arrive = kdy se v daném bodě otevře (0 střed … 1 poslední roh): vzdálenost od středu + plynulý šum.
+  const veil = seq && Object.assign(document.createElement('canvas'), { className: 'statement__veil' });
+  const veilContext = veil?.getContext('2d');
+  let arrive = [], pixels = null, reach = [1, 1], low = 0, span = 1;
+  if (veil) { veil.setAttribute('aria-hidden', 'true'); stage.prepend(veil); }
+  const noiseAt = (x, y) => {
+    const hash = (i, j) => { const n = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return n - Math.floor(n); };
+    const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g);
+    return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v;
+  };
+  function sizeVeil(W, H) {
+    const cell = Math.max(W, H) / OPEN.cells, w = Math.ceil(W / cell), h = Math.ceil(H / cell);
+    if (veil.width === w && veil.height === h && pixels) return;
+    veil.width = w; veil.height = h;
+    pixels = veilContext.createImageData(w, h);
+    // Díra je mezi kruhem a tvarem okna, takže dojde ke všem krajům podobně.
+    reach = [Math.sqrt(w * Math.hypot(w, h)) / 2, Math.sqrt(h * Math.hypot(w, h)) / 2];
+    const lump = Math.min(w, h) / 2.6;   // velikost „mraků“
+    arrive = Float32Array.from({ length: w * h }, (_, n) => {
+      const x = n % w, y = Math.floor(n / w);
+      const cloud = noiseAt(x / lump + 7, y / lump + 3) * 0.62 + noiseAt(x / lump * 2.3, y / lump * 2.3 + 11) * 0.28 + noiseAt(x / lump * 5, y / lump * 5) * 0.1;
+      return Math.hypot((x + 0.5 - w / 2) / reach[0], (y + 0.5 - h / 2) / reach[1]) + (cloud - 0.5) * OPEN.noise;
+    });
+    low = arrive.reduce((a, b) => Math.min(a, b));
+    span = arrive.reduce((a, b) => Math.max(a, b)) - low;
+    arrive = arrive.map(a => (a - low) / span);
+    for (let n = 0; n < arrive.length; n++) pixels.data.set([0, 6, 9], n * 4);   // --color-black
+    openV = -1;
+  }
+  // p: 0 = celá věta, 1 = celé služby. Věta je obrazovku před přechodem i během něj nad scénou služeb (is-over); jinak se uklidí.
+  function openRender(H) {
+    const p = 1 - seq.getBoundingClientRect().top / H, over = p > -1 && p < 0.999, open = over && p > 0;
+    if (over !== openOn) { openOn = over; section.classList.toggle('is-over', over); }
+    section.classList.toggle('is-open', open);
+    // Zpět k větě: texty služeb zmizí hned na začátku, aby se s vracející se větou nepřekrývaly.
+    const shown = over && seq.classList.contains('is-revealed') ? clamp01((p - 0.75) / 0.25).toFixed(3) : '';
+    if (shown !== textV) { textV = shown; texts.forEach(node => { node.style.opacity = shown; node.style.visibility = shown === '0.000' ? 'hidden' : ''; }); }   // neviditelná tlačítka nejdou ani kliknout
+    const v = open ? +p.toFixed(4) : 0;
+    if (open) sizeVeil(stage.clientWidth, H);
+    if (v === openV) return;
+    openV = v;
+    if (!v) { text.style.maskImage = text.style.webkitMaskImage = ''; return; }
+    const front = v * (1 + OPEN.soft), { data } = pixels;
+    for (let n = 0; n < arrive.length; n++) {
+      const k = clamp01((front - arrive[n]) / OPEN.soft);
+      data[n * 4 + 3] = 255 * (1 - k * k * (3 - 2 * k));
+    }
+    veilContext.putImageData(pixels, 0, 0);
+    const cell = stage.clientWidth / veil.width, edge = front + OPEN.ahead - (OPEN.ahead + low / span) * Math.max(0, 1 - v / 0.15);   // náskok textu roste od nuly, ať nezačne skokem
+    const at = a => `${(Math.max(0, a * span + low) * 100).toFixed(1)}%`;
+    const mask = `radial-gradient(${(reach[0] * cell).toFixed(0)}px ${(reach[1] * cell).toFixed(0)}px at `
+      + `${(stage.clientWidth / 2 - text.offsetLeft).toFixed(0)}px ${(H / 2 - text.offsetTop).toFixed(0)}px, `
+      + `transparent ${at(edge - OPEN.soft)}, #000 ${at(edge)})`;
+    text.style.maskImage = text.style.webkitMaskImage = mask;
   }
 
   // blue / white = poloha hrany barvy v řádku: 0 = začátek (5 %), 1 = konec řádku.
@@ -1189,7 +1145,7 @@
     const snap = text.clientWidth !== width;   // nové řádky (i první vykreslení): bez dotahování
     if (snap) split();
     const H = stage.offsetHeight || window.innerHeight;
-    if (seq) fadeRender(H);
+    if (seq) openRender(H);
     const S = Math.max(1, section.offsetHeight / H - 1 - cover);
     const u = -section.getBoundingClientRect().top / H;
     const x = clamp01((u - CONFIG.start) / (S * CONFIG.reveal - CONFIG.start)) * lines.length;
