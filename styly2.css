@@ -433,6 +433,7 @@ html.portfolio-document ::selection {
   max-width: 100%;
   min-width: 0;
 }
+.carousel-page .footer-column:not(:last-child) { flex-shrink: 0; }   /* když je místa málo, zalomí se jen dlouhé fakturační údaje */
 .carousel-page .footer-column__title {
   margin: 0 0 0.5rem;
   color: var(--color-white);
@@ -462,6 +463,8 @@ html.portfolio-document ::selection {
   text-decoration: none;
   overflow-wrap: anywhere;
 }
+/* Označení podnikatele pod fakturačními údaji: všude 15 px. */
+.carousel-page .footer-column__links .footer-column__note { min-height: 0; padding-top: 0.25rem; font-size: 0.9375rem; line-height: 1.1875rem; }
 /* Nadpis „Služby“ je odkaz na sekci služeb – vypadá stejně jako ostatní nadpisy. */
 .carousel-page .footer-column__title a { color: inherit; text-decoration: none; }
 .carousel-page :is(.footer-column__links, .footer-column__title, .footer-social) a:focus-visible,
@@ -534,23 +537,23 @@ html.portfolio-document ::selection {
   .carousel-page .footer-top.swap-button { font-size: var(--text-small); }
 }
 
-/* Patička se 4 sloupci (Navigace, Služby, Fakturace, Právní informace; celý web), na PC copyright uprostřed spodní
+/* Patička se 4 sloupci (Navigace, Služby, Právní informace, Fakturace; celý web), na PC copyright uprostřed spodní
    řady. Tablet (601–1024 px a na výšku do 1400 px) i telefon: dva sloupce jako skupiny – vlevo Navigace a pod ní
-   Fakturace, vpravo Služby a pod nimi Právní informace; pod tím ikony sítí, Zpátky nahoru a copyright (16 px pod
+   Právní informace, vpravo Služby a pod nimi Fakturace; pod tím ikony sítí, Zpátky nahoru a copyright (16 px pod
    tlačítkem). Tablet má velikosti písma PC a mezery mezi skupinami 48 px (jako mezi sloupci na PC), telefon 15 px a 32 px. */
 @media (max-width: 1024px), (max-width: 1400px) and (orientation: portrait) {
   .carousel-page .site-footer--glow .footerContainer {
     display: grid;
-    grid-template-columns: minmax(max-content, 1fr) minmax(0, 1fr);
-    grid-template-areas: "nav services" "contact legal" "social social" "top top" "copy copy";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "nav services" "legal contact" "social social" "top top" "copy copy";
     gap: 0 var(--footer-group-gap);
     align-items: start;
   }
   .carousel-page :is(.footer-columns, .site-footer--glow .footerbottom) { display: contents; }
   .carousel-page .footer-column:nth-child(1) { grid-area: nav; }
   .carousel-page .footer-column:nth-child(2) { grid-area: services; }
-  .carousel-page .footer-column:nth-child(3) { grid-area: contact; }
-  .carousel-page .footer-column:nth-child(4) { grid-area: legal; }
+  .carousel-page .footer-column:nth-child(3) { grid-area: legal; }
+  .carousel-page .footer-column:nth-child(4) { grid-area: contact; }
   .carousel-page .footer-social { grid-area: social; }
   .carousel-page .footer-top { grid-area: top; justify-self: start; }
   .carousel-page :is(.footer-column:nth-child(n+3), .footer-social, .footer-top) { margin-top: var(--footer-group-gap); }
@@ -558,7 +561,7 @@ html.portfolio-document ::selection {
   .carousel-page .footer-copy { grid-area: copy; justify-self: stretch; margin-top: 1rem; text-align: left; contain: inline-size; }
 }
 @media (min-width: 601px) and (max-width: 1024px), (min-width: 601px) and (max-width: 1400px) and (orientation: portrait) {
-  .carousel-page .site-footer--glow .footerContainer { --footer-group-gap: 3rem; grid-template-areas: "nav services" "contact legal" "bottom bottom"; }
+  .carousel-page .site-footer--glow .footerContainer { --footer-group-gap: 3rem; grid-template-areas: "nav services" "legal contact" "bottom bottom"; }
   /* Spodní řada je na tabletu místa dost – v jednom řádku jako na PC: ikony | copyright | Zpátky nahoru. */
   /* contain: řada přes oba sloupce nesmí rozšiřovat levý sloupec (jinak patička přeteče a s ní pevný header) */
   .carousel-page .site-footer--glow .footerbottom { display: grid; grid-area: bottom; margin-top: var(--footer-group-gap); contain: inline-size; }
