@@ -4,12 +4,17 @@
 // Tlačítka bez magnetického uhýbání (celý web; kopie v site-sections.js).
 (() => {
   'use strict';
-  // Dotyk (mobil, tablet – bez hoveru): ťuknutí přehraje animaci najetí myší tam a zpět – třída na dobu
-  // nájezdu (CSS): tlačítko se swapem 700 ms, dock tlačítka (hero, Další/Odeslat, Prolomit ledy) 900 ms, šipka karty.
-  const touchHover = window.matchMedia('(hover: none) and (prefers-reduced-motion: no-preference)');
-  const TAP = [['.swap-button', 'is-swapped', 700], ['.hero-button, .showcase-button, .seq-card', 'is-tapped', 900]];
-  document.addEventListener('click', event => {
-    if (!touchHover.matches) return;
+  // Dotyk (mobil, tablet): ťuknutí přehraje animaci najetí myší tam a zpět – třída na dobu nájezdu (CSS):
+  // tlačítko se swapem 700 ms, dock tlačítka (hero, Další/Odeslat, Prolomit ledy, Potvrdit) 900 ms, šipka karty a šipky carouselu prací.
+  // I podle pointer: coarse – některé telefony (Samsung) hlásí hover, přestože ho nemají, a animace by se nepřehrála vůbec.
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const touchHover = window.matchMedia('(hover: none), (pointer: coarse)');
+  const TAP = [['.swap-button', 'is-swapped', 700], ['.hero-button, .showcase-button, .seq-card, .project-carousel__arrow:not([aria-disabled="true"])', 'is-tapped', 900]];
+  // Tlačítko, které stránku hned posune nebo opustí, s tím počká WAIT ms – animace je vidět dřív, než zmizí z obrazovky.
+  const LEAVE = 'a.hero-button, a.showcase-button, a.swap-button, .swap-button[data-scroll-top], [data-cookie-confirm]', WAIT = 420;
+  let replay = null;
+  window.addEventListener('click', event => {
+    if (!touchHover.matches || calm.matches || replay) return;
     for (const [selector, name, ms] of TAP) {
       const button = event.target.closest?.(selector);
       if (!button) continue;
@@ -17,7 +22,17 @@
       clearTimeout(button.tapTimer);
       button.tapTimer = setTimeout(() => button.classList.remove(name), ms);
     }
-  });
+    const leaving = event.target.closest?.(LEAVE);
+    if (!leaving || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    clearTimeout(leaving.leaveTimer);
+    leaving.leaveTimer = setTimeout(() => {
+      replay = leaving;
+      leaving.click();
+      replay = null;
+    }, WAIT);
+  }, true);
 })();
   
 

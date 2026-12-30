@@ -35,7 +35,7 @@
   color: var(--color-white);
   font-size: 4.5rem; /* 72 px na PC, tablet 64 px, telefon 32 px podle šířky */
   font-weight: 400;
-  line-height: 5rem;
+  line-height: 4.75rem;
 }
 .carousel-page [data-hero-exit] .hero-intro__light { font-weight: 200; }
 /* Spodní věta bílá: leží přímo na sněhu bez ztmavení pod textem (28. 12. 2026). */
@@ -44,7 +44,7 @@
 /* Tablet a telefon: text využije celou šířku mezi bočními okraji. Tablet = do 1024 px a na výšku do 1400 px
    (iPad Pro 13" na výšku má 1032 px – vypadá stejně jako menší tablety). */
 /* Velikost tabletu (601–1400 px) je na výšku i na šířku stejná – stejná podmínka ve všech stylech. */
-@media (max-width: 1400px) { .carousel-page [data-hero-exit] .hero-intro { font-size: 4rem; line-height: 4.5rem; } }
+@media (max-width: 1400px) { .carousel-page [data-hero-exit] .hero-intro { font-size: 4rem; line-height: 4.275rem; } }
 @media (max-width: 1024px), (max-width: 1400px) and (orientation: portrait) {
   .carousel-page [data-hero-exit] .hero-intro br { display: none; }   /* zalomení po „vidět,“ jen na PC */
 }
@@ -61,7 +61,7 @@
    tablet a telefon nad hlavním textem. */
 .carousel-page [data-hero-exit] .hero-status {
   position: absolute; z-index: 2; right: 0;
-  top: calc(var(--site-header-height) + 1.75rem + 0.625rem);
+  top: calc(var(--site-header-height) + 1.75rem + 0.5rem);
   display: flex; align-items: center; gap: 0.625rem;
   height: 2.625rem; margin: 0; padding: 0 1.25rem 0 1rem;
   border-radius: 999px; background: var(--color-white); color: var(--color-black);
@@ -103,14 +103,14 @@
   .carousel-page [data-hero-exit] :is(.hero-bottom, .hero-actions) { display: contents; }
   .carousel-page [data-hero-exit] .hero-intro { grid-area: 1 / 1 / auto / -1; margin: 0; padding: 0; }
   .carousel-page [data-hero-exit] .hero-overview { position: relative; z-index: 2; grid-area: 3 / 1; margin: 3rem 0 2rem; }
-  .carousel-page [data-hero-exit] .hero-status { top: calc(var(--site-header-height) + 1.75rem + 1.09375rem); }   /* horní hrana = vršek písmen hlavního textu */
+  .carousel-page [data-hero-exit] .hero-status { top: calc(var(--site-header-height) + 1.75rem + 0.96875rem); }   /* horní hrana = vršek písmen hlavního textu */
   .carousel-page [data-hero-exit] .hero-button { position: relative; z-index: 2; }
   .carousel-page [data-hero-exit] .hero-button--filled { grid-area: 4 / 1; justify-self: start; }
   .carousel-page [data-hero-exit] .hero-button--outline { grid-area: 4 / 2; }
 }
 /* Tablet na šířku: rozmístění PC, menší hlavní text – pilulka zase na vršku jeho písmen. */
 @media (min-width: 1025px) and (max-width: 1400px) and (orientation: landscape) {
-  .carousel-page [data-hero-exit] .hero-status { top: calc(var(--site-header-height) + 1.75rem + 1rem); }
+  .carousel-page [data-hero-exit] .hero-status { top: calc(var(--site-header-height) + 1.75rem + 0.8875rem); }
 }
 .carousel-page [data-hero-exit] > .glass-hero__stage[data-hero-landscape] {
   position: absolute;
@@ -249,9 +249,9 @@
 /* Mobilní typografie hero (telefon ≤ 600 px): hlavní text 32 px podle šířky okna
    přes celou šířku (bez zalomení po „vidět,“), spodní věta drobným písmem (15 px). */
 @media (max-width: 600px) {
-  .carousel-page [data-hero-exit] .hero-intro { font-size: 8.2vw; line-height: 1.15; }   /* 32 px na telefonu širokém 390 px, se šířkou roste a klesá – vždy dva řádky */
+  .carousel-page [data-hero-exit] .hero-intro { font-size: 8.2vw; line-height: 1.0925; }   /* 32 px na telefonu širokém 390 px, se šířkou roste a klesá – vždy dva řádky */
   .carousel-page [data-hero-exit] .hero-intro br { display: none; }
-  .carousel-page [data-hero-exit] .hero-copy { font-size: var(--text-small); line-height: 1.5rem; }
+  .carousel-page [data-hero-exit] .hero-copy { font-size: var(--text-small); line-height: 1.425rem; }
 }
 @media (min-width: 769px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .is-landscape-active > [data-landscape-scene] > .hero-landscape__layer { will-change: transform; }

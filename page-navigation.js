@@ -47,7 +47,7 @@
       </div>`;
 
     const dialog = document.createElement('dialog');
-    const arrowPath = '<path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    const arrowPath = '<path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
     dialog.id = 'cookie-settings';
     dialog.className = 'cookie-panel cookie-settings';
     dialog.setAttribute('aria-labelledby', 'cookie-settings-title');
@@ -60,11 +60,12 @@
           <p id="cookie-${name}-description">${description}</p>
           <button type="button" class="cookie-switch" role="switch" data-category="${name}" aria-labelledby="cookie-${name}-title" aria-checked="${name === 'necessary'}"${name === 'necessary' ? ' disabled' : ''}><span class="cookie-switch__knob" aria-hidden="true"></span></button>
         </div>`).join('')}
-      <button type="button" class="cookie-confirm" data-cookie-confirm>
-        <span class="cookie-confirm__face">Potvrdit
-          <span class="cookie-confirm__arrow" aria-hidden="true">
-            <svg class="arrow-main" viewBox="0 0 24 24" fill="none" focusable="false">${arrowPath}</svg>
-            <svg class="arrow-copy" viewBox="0 0 24 24" fill="none" focusable="false">${arrowPath}</svg>
+      <button type="button" class="showcase-button cookie-confirm" data-cookie-confirm>
+        <span class="button-face">
+          <span>Potvrdit</span>
+          <span class="showcase-button__arrow" aria-hidden="true">
+            <svg class="button-arrow__icon--main" viewBox="0 0 24 24" fill="none" focusable="false">${arrowPath}</svg>
+            <svg class="button-arrow__icon--copy" viewBox="0 0 24 24" fill="none" focusable="false">${arrowPath}</svg>
           </span>
         </span>
       </button>`;

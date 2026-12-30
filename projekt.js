@@ -504,6 +504,7 @@
     let frame = 0, start = 0, end = 0, distance = 1, lastY = window.scrollY, scrollPending = false;
     let armed = false, navigating = false, warmed = false, previousValue = -1;
     let entranceSettled = false, paintedValue = -1, paintedReduced = null;
+    let shown = null, paintedAt = 0;   // dotyk: kruh i výplň loga plynule dojíždí za scrollem (vyhladí nepravidelné snímky telefonu)
     // Největší výška okna (lišta prohlížeče schovaná): na ni se závěr vycentruje a konec dráhy je dosažitelný v obou stavech lišty.
     const tall = document.createElement('div');
     tall.style.cssText = 'position: fixed; top: 0; width: 0; height: 100vh; height: 100lvh; visibility: hidden; pointer-events: none;';
@@ -515,11 +516,16 @@
       const url = new URL(configured, window.location.href);
       if (url.origin === window.location.origin && url.href !== window.location.href) nextURL = url;
     }
-    function paint() {
+    function paint(now) {
       frame = 0;
       const y = window.scrollY;
       const physicalProgress = clamp((y - start) / distance);
-      const value = reduced.matches ? 1 : physicalProgress;
+      const dt = Math.min(64, now - paintedAt || 16);
+      paintedAt = now;
+      const gap = physicalProgress - (shown ?? physicalProgress);
+      const easing = coarse.matches && !reduced.matches && Math.abs(gap) > 0.0004;
+      shown = easing ? shown + gap * (1 - Math.exp(-dt / 90)) : physicalProgress;
+      const value = reduced.matches ? 1 : shown;
       if (!entranceSettled && y >= start) {
         reveals.finishWithin(endingPin); entranceSettled = true;
       }
@@ -529,13 +535,16 @@
         if (logoFill) logoFill.style.clipPath = `inset(0 ${(100 - value * 100).toFixed(3)}% 0 0)`;
         if (glow) {
           light.classList.toggle('is-active', !reduced.matches && physicalProgress > 0 && physicalProgress < 1);
-          glow.style.setProperty('--glow-progress', reduced.matches ? '0' : physicalProgress.toFixed(5));
+          glow.style.setProperty('--glow-progress', reduced.matches ? '0' : shown.toFixed(5));
         }
         paintedValue = value; paintedReduced = reduced.matches;
       }
       const rounded = Math.round(value * 100);
       if (rounded !== previousValue) { progress.setAttribute('aria-valuenow', String(rounded)); previousValue = rounded; }
-      if (nextURL && !warmed && physicalProgress > 0) {
+      // Vrstva kruhu i další stránka se připraví dvě obrazovky předem, ne až za jeho pohybu (stahování a čtení stránky ho zaseklo).
+      const near = y > start - 2 * window.innerHeight;
+      light?.classList.toggle('is-near', near);
+      if (nextURL && !warmed && near) {
         window.DanekNavigation?.warm(nextURL.href); warmed = true;
       }
       const movingDown = scrollPending && y > lastY;
@@ -547,6 +556,7 @@
         if (!window.DanekNavigation?.go(nextURL.href)) window.location.assign(nextURL.href);
       }
       scrollPending = false; lastY = y;
+      if (easing) request();
     }
     const request = () => { if (!frame && visible()) frame = requestAnimationFrame(paint); };
     const measure = () => {

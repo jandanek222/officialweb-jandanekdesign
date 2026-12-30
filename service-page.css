@@ -4,8 +4,9 @@
 .service-page {
   --svc-title: 4rem;          /* hero a nadpis spolupráce: 64 / 48 / 32 px (PC / tablet 601–1400 px / telefon) */
   --svc-claim: 3rem;          /* „Technologie“: 48 / 32 / 32 px */
-  /* Nadpis o AI je vždy větší nebo stejný jako hero: 96 px na PC (1920), níž po 8 px; tablet 56, mobil 40 px. */
-  --svc-claim-title: max(3.5rem, round(down, min(6rem, 5vw), 0.5rem));
+  /* Nadpis o AI je vždy větší nebo stejný jako hero: 96 px na PC (1920), níž po 8 px; tablet 64, telefon 48 px (30. 12. 2026; na nízkém telefonu
+     o stupeň méně, aby se s odstavcem vešel na obrazovku). */
+  --svc-claim-title: max(4rem, round(down, min(6rem, 5vw), 0.5rem));
   --svc-text: 1rem;           /* odstavce: 16 / 16 / 15 px */
   --svc-step-title: 1.5rem;   /* nadpisy karet: 24 px */
   --svc-icon: 5rem;           /* ikony technologií: 80 / 58 / 42 px */
@@ -15,15 +16,25 @@
   --svc-step-pad: 1.5rem;
 }
 /* Tablet: velikosti i mezery na výšku a na šířku stejné, otočení mění jen rozmístění. */
-@media (max-width: 1400px) { .service-page { --svc-title: 3rem; --svc-claim: 2rem; --svc-claim-title: 3.5rem; --svc-icon: 3.625rem; --svc-claim-gap: 7rem; } }
+@media (max-width: 1400px) { .service-page { --svc-title: 3rem; --svc-claim: 2rem; --svc-claim-title: 4rem; --svc-icon: 3.625rem; --svc-claim-gap: 7rem; } }
 /* Telefon (≤ 600 px): menší texty, nadpisy i karty. */
 @media (max-width: 600px) {
-  .service-page { --svc-title: 2rem; --svc-claim-title: 2.5rem; --svc-text: var(--text-small); --svc-icon: 2.625rem; --svc-icon-gap: 0.5rem; --svc-claim-gap: 1.5rem; }
+  .service-page { --svc-title: 2rem; --svc-claim-title: 3rem; --svc-text: var(--text-small); --svc-icon: 2.625rem; --svc-icon-gap: 0.5rem; --svc-claim-gap: 1.5rem; }
+}
+/* Nízká obrazovka: svh se nemění s lištou prohlížeče, takže velikost při scrollu neposkočí. */
+@supports (height: round(down, 1svh, 1px)) {
+  @media (max-width: 1400px) { .service-page { --svc-claim-gap: round(down, min(7rem, 12.5svh), 0.5rem); } }
+  @media (min-width: 1025px) and (max-width: 1400px) and (orientation: landscape) { .service-page { --svc-claim-gap: round(down, clamp(1rem, 100svh - 43.5rem, 7rem), 0.5rem); } }   /* nadpis jen v půlce šířky = víc řádků */
+  @media (max-width: 600px) { .service-page { --svc-claim-title: round(down, min(3rem, 7.3svh), 0.5rem); --svc-claim-gap: round(down, min(1.5rem, 4.5svh), 0.5rem); } }
 }
 
 /* ── Hero a text o AI ────────────────────────────────────────────────────── */
 /* Bez JS a s omezeným pohybem: bílé hero, pod ním pás barev z návrhu a text na tmě. */
 .svc-intro { position: relative; }
+/* Slovo v masce (stejná pravidla má services-portfolio.css, který stránka Vibe coding nenačítá – bez masek by slova nadpisů
+   jen přijela zdola už viditelná). */
+.seq-word { display: inline-block; overflow: hidden; vertical-align: top; padding-block: 0.2em 0.06em; margin-block: -0.2em -0.06em; }
+.seq-word__inner { display: inline-block; }
 /* Text s videem přesně na středu obrazovky (vodorovně i svisle; nahoře i dole stejné místo jako header). */
 .svc-intro__hero {
   position: relative; z-index: 1;
@@ -36,7 +47,7 @@
 }
 .svc-intro__title {
   margin: 0 auto;
-  font-size: var(--svc-title); font-weight: 300; line-height: 1.05; letter-spacing: -0.01em;
+  font-size: var(--svc-title); font-weight: 300; line-height: 0.9975; letter-spacing: -0.01em;
   text-transform: uppercase;
   text-wrap: balance;   /* užší okna: vyvážené řádky místo osamoceného „tvář,“ */
 }
@@ -48,7 +59,7 @@
 .svc-intro__lead {
   margin: 1.5rem auto 0; max-width: 40rem;
   color: var(--color-secondary-on-light);
-  font-size: var(--svc-text); line-height: 1.4;
+  font-size: var(--svc-text); line-height: 1.33;
 }
 /* Animace (smyčka bez ovládání): na výšku pod textem, naležato vpravo vedle textu jako v návrhu.
    Bílé pozadí videa se násobí s plochou pod ním (zmizí i v tónech), okraje se ztrácí do ztracena. */
@@ -89,13 +100,13 @@
 /* Desktop na layout gridu: nadpis přes 6 sloupců (polovina rámu, jako v návrhu), odstavec ve sloupcích 8–12. */
 .svc-claim__title {
   max-width: calc(6 / var(--grid-columns) * (100% + var(--grid-gutter)) - var(--grid-gutter));
-  margin: 0; font-size: var(--svc-claim-title); font-weight: 300; line-height: 1.05; letter-spacing: -0.01em;
+  margin: 0; font-size: var(--svc-claim-title); font-weight: 300; line-height: 0.9975; letter-spacing: -0.01em;
 }
 .svc-claim__text {
   width: calc(5 / var(--grid-columns) * (100% + var(--grid-gutter)) - var(--grid-gutter));
   margin: var(--svc-claim-gap) 0 0 auto;
   color: var(--color-secondary);
-  font-size: var(--svc-text); line-height: 1.4;
+  font-size: var(--svc-text); line-height: 1.33;
 }
 @media (max-width: 1024px), (max-width: 1400px) and (orientation: portrait) { .svc-claim__title { max-width: none; } .svc-claim__text { width: auto; margin-left: 20%; } }
 @media (max-width: 600px) { .svc-claim__text { margin-left: 0; } }
@@ -131,7 +142,13 @@
   display: flex; flex-direction: column; justify-content: center;
   padding-top: calc(var(--site-bar-h) + env(safe-area-inset-top, 0px));
 }
+@media (max-width: 600px) { .svc-live .svc-claim { padding-top: calc(var(--site-bar-row, 70px) + env(safe-area-inset-top, 0px)); } }   /* lišta je na telefonu nižší */
 .svc-live .svc-intro:not(.is-ready) .svc-claim { visibility: hidden; }
+/* Dotyk: než se text o AI celý objeví, stránka za ním končí (service-page.js, lockPage). clip, ne hidden – sticky dál funguje. */
+@supports (overflow: clip) {
+  .svc-locked .service-page main { height: var(--svc-lock); overflow: clip; }
+  .svc-locked .service-page .site-footer { display: none; }
+}
 /* Slova a odstavec zůstávají na vlastní vrstvě: po dojezdu animace písmo necukne. */
 .svc-live .svc-claim .seq-word__inner { will-change: transform; }
 .svc-live .svc-claim__text { will-change: transform, opacity; }
@@ -168,8 +185,8 @@ html.site-nav-open .service-page .site-bar > * { filter: none; }
 }
 .svc-flow > .svc-section { position: relative; z-index: 1; }
 /* Svislá kompozice (tablet, telefon na výšku): název se štítky o 8 px dál od karty než na homepage. */
-@media (max-width: 1024px) and (orientation: portrait), (max-width: 1023px) and (min-height: 501px), (max-width: 1400px) and (orientation: portrait) {
-  .svc-flow > .seq .seq-portfolio__info { bottom: calc(100% - var(--seq-card-top) + var(--seq-stack-gap) + 0.5rem); }
+@media (max-width: 1023px) and (min-height: 501px), (max-width: 1400px) and (orientation: portrait) {
+  .svc-flow > .seq { --seq-gap-info: calc(var(--seq-stack-gap) + 0.5rem); --seq-stack-extra: 0.5rem; }
 }
 /* Telefon: mezera spolupráce → technologie = technologie → portfolio = portfolio → CTA (pruh scény
    nad obsahem zaokrouhlený nahoru na 8 px, nejméně mezera sekce; dole nejméně spodní pruh scény). */
@@ -184,11 +201,13 @@ html.site-nav-open .service-page .site-bar > * { filter: none; }
     margin-bottom: calc(var(--svc-portfolio-tail-gap) - var(--section-gap) - var(--seq-tail, 0px));
   }
 }
-/* Telefon na výšku (svislá kompozice): karta → „Všechny práce“ stejně daleko jako štítky → karta, po 8 px. */
+/* Telefon na výšku (svislá kompozice): karta → název stejně daleko jako štítky → „Všechny projekty“, po 8 px. */
 @media (max-width: 600px) and (orientation: portrait), (max-width: 600px) and (min-height: 501px) {
-  .svc-flow > .seq { --svc-card-gap: round(var(--seq-stack-gap) + 0.5rem, 8px); --seq-stack-extra: 1.5rem; /* 2 × až 12 px navíc proti --seq-stack-gap */ }
-  .svc-flow > .seq .seq-portfolio__info { bottom: calc(100% - var(--seq-card-top) + var(--svc-card-gap)); }
-  .svc-flow > .seq .seq-portfolio__all { top: calc(var(--seq-card-top) + var(--seq-card-h) + var(--svc-card-gap)); }
+  .svc-flow > .seq {
+    --svc-card-gap: round(var(--seq-stack-gap) + 0.5rem, 8px);
+    --seq-gap-info: var(--svc-card-gap); --seq-gap-all: var(--svc-card-gap);
+    --seq-stack-extra: 1.5rem;   /* o kolik jsou obě mezery dohromady větší než na homepage */
+  }
 }
 /* Jemné světlejší tóny tmy (radiální přechody odezní uvnitř sekce, nic se neusekne). */
 .svc-steps-section { background: radial-gradient(ellipse 50% 50% at 50% 55%, rgb(var(--tone-dark) / 0.9), rgb(var(--tone-dark) / 0.35) 55%, rgb(var(--tone-dark) / 0)); }
@@ -198,7 +217,7 @@ html.site-nav-open .service-page .site-bar > * { filter: none; }
 /* Jak probíhá spolupráce */
 .svc-heading {
   margin: 0 0 4rem;
-  font-size: var(--svc-title); font-weight: 300; line-height: 1.05; letter-spacing: -0.01em;
+  font-size: var(--svc-title); font-weight: 300; line-height: 0.9975; letter-spacing: -0.01em;
   text-align: center; text-transform: uppercase;
   /* Dole bílé písmo, nahoru do ztracena. */
   background: linear-gradient(to top, var(--color-white) 25%, rgb(251 254 255 / 0) 100%);
@@ -216,8 +235,8 @@ html.site-nav-open .service-page .site-bar > * { filter: none; }
   display: flex; flex-direction: column;
   min-height: 21rem; padding: var(--svc-step-pad);
 }
-.svc-step__title { margin: 1.5rem 0 0; font-size: var(--svc-step-title); font-weight: 300; line-height: 1.2; }
-.svc-step__text { margin: 1rem 0 0; color: var(--color-secondary); font-size: var(--svc-text); line-height: 1.4; }
+.svc-step__title { margin: 1.5rem 0 0; font-size: var(--svc-step-title); font-weight: 300; line-height: 1.14; }
+.svc-step__text { margin: 1rem 0 0; color: var(--color-secondary); font-size: var(--svc-text); line-height: 1.33; }
 /* Číslo nahoře v malém kroužku (16 px, telefon 15 px), nadpis s textem vždy dole u spodní hrany karty
    (22. 12. 2026 podle návrhu; dřív velké obrysové číslo dole). V HTML je číslo poslední – nahoru ho dá order. */
 .svc-step__number {
@@ -273,7 +292,7 @@ html.site-nav-open .service-page .site-bar > * { filter: none; }
 @media (max-width: 600px) and (orientation: portrait) { .svc-step[data-glow-edge] { min-height: 24rem; } }
 
 /* Technologie */
-.svc-tools__title { margin: 0; font-size: var(--svc-claim); font-weight: 300; line-height: 1.05; letter-spacing: -0.01em; }
+.svc-tools__title { margin: 0; font-size: var(--svc-claim); font-weight: 300; line-height: 0.9975; letter-spacing: -0.01em; }
 .svc-tools { display: flex; flex-wrap: wrap; gap: var(--svc-icon-gap); margin: 2.5rem 0 0; padding: 0; list-style: none; }
 .svc-tools img { display: block; width: auto; height: var(--svc-icon); }
 @media (max-width: 1400px) { .svc-tools { margin-top: 2rem; } }

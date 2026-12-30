@@ -150,7 +150,7 @@ html[data-nav-style="diagonal"] .site-nav__veil {
 .site-nav__menu { position: relative; --nav-ind-h: 4.625rem; --nav-ind-gap: 0.8125rem; }
 .site-nav__group + .site-nav__group { margin-top: 1.5rem; }
 .site-nav__title {
-  color: #FBFEFF; font-size: 1.5rem; font-weight: 300; line-height: 1.5;
+  color: #FBFEFF; font-size: 1.5rem; font-weight: 300; line-height: 1.425;
   text-transform: uppercase;
 }
 .site-nav__link {
@@ -227,16 +227,16 @@ html[data-nav-style="diagonal"] .site-nav__veil {
 }
 .site-nav__status {
   grid-area: status; display: flex; align-items: center; gap: 0.625rem;
-  color: var(--site-nav-green); font-size: 1rem; line-height: 1.5;
+  color: var(--site-nav-green); font-size: 1rem; line-height: 1.425;
 }
 .site-nav__dot { flex: none; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--site-nav-green); }
 .site-nav__mail {
   grid-area: mail; justify-self: end;
-  color: var(--color-secondary); font-size: 1rem; line-height: 1.5;   /* bez hover změny, vždy šedý */
+  color: var(--color-secondary); font-size: 1rem; line-height: 1.425;   /* bez hover změny, vždy šedý */
 }
 .site-nav__pitch {
   grid-area: pitch; margin-top: 1.25rem;
-  color: #FBFEFF; font-size: 2rem; line-height: 1.15625;
+  color: #FBFEFF; font-size: 2rem; line-height: 1.0984;
 }
 .site-nav__muted { color: var(--color-secondary); }
 .site-nav__cta { grid-area: cta; justify-self: start; margin-top: 2.25rem; }
@@ -250,7 +250,7 @@ html[data-nav-style="diagonal"] .site-nav__veil {
 .site-nav__legal { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
 .site-nav__legal li,
 .site-nav__legal a {
-  color: var(--color-secondary); font-size: 1rem; line-height: 1.5rem; white-space: nowrap;
+  color: var(--color-secondary); font-size: 1rem; line-height: 1.425rem; white-space: nowrap;
 }
 
 /* Tlačítko „Prolomit ledy“: rozměry a šipka (vzhled je společný v site-basics.css). */
@@ -310,14 +310,14 @@ html[data-nav-style="diagonal"] .site-nav__veil {
     --nav-ind-h: 1.5rem; --nav-ind-gap: 0.5rem;
   }
   .site-nav__group + .site-nav__group { margin-top: 0; }
-  .site-nav__title { font-size: 1rem; line-height: 1.5; margin-bottom: 0.125rem; }
+  .site-nav__title { font-size: 1rem; line-height: 1.425; margin-bottom: 0.125rem; }
   .site-nav__link { font-size: 1.5rem; }
 }
 /* Telefon: text pod navigací je stejně velký jako odkazy (24 px), drobné texty 15 px. */
 @media (max-width: 600px) {
   .site-nav__status { font-size: var(--text-small); }
   .site-nav__mail { font-size: var(--text-small); }
-  .site-nav__pitch { margin-top: 1.125rem; font-size: 1.5rem; line-height: 1.25; }
+  .site-nav__pitch { margin-top: 1.125rem; font-size: 1.5rem; line-height: 1.1875; }
   .site-nav__social a, .site-nav__social img { width: 2.1875rem; height: 2.1875rem; }
   .site-nav__legal li, .site-nav__legal a { font-size: var(--text-small); }
   .site-nav__cta.showcase-button { margin-top: 1.75rem; font-size: var(--text-small); }

@@ -353,7 +353,7 @@ html.portfolio-document ::selection {
   max-width: 37.5rem;
   font-size: 1.5rem;
   font-weight: 300;
-  line-height: 2rem;
+  line-height: 1.9rem;
   color: var(--color-secondary);
 }
 .hero-copy p { margin: 0; }
@@ -380,7 +380,7 @@ html.portfolio-document ::selection {
   font-family: inherit;
   font-size: 1rem;
   font-weight: 300;
-  line-height: 1.5;
+  line-height: 1.425;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -438,7 +438,7 @@ html.portfolio-document ::selection {
   color: var(--color-white);
   font-size: 1rem;
   font-weight: 300;
-  line-height: 1.5rem;
+  line-height: 1.425rem;
   text-transform: uppercase;
 }
 .carousel-page .footer-column__links {
@@ -458,7 +458,7 @@ html.portfolio-document ::selection {
   color: var(--color-secondary);
   font-size: 1.5rem;
   font-weight: 300;
-  line-height: 2rem;
+  line-height: 1.9rem;
   text-decoration: none;
   overflow-wrap: anywhere;
 }
@@ -524,13 +524,13 @@ html.portfolio-document ::selection {
 /* Telefon: písmo --text-small (i nadpisy), řádky 20 px, mezery mezi skupinami 32 px, pod texty 64 px k logu
    (jeho záře do textů nezasahuje – ambient-light.css). Kompozice ve dvou sloupcích je v bloku níže (i pro tablet). */
 @media (max-width: 600px) {
-  .carousel-page .footer-column__title { margin-bottom: 0.25rem; font-size: var(--text-small); line-height: 1.25rem; }
+  .carousel-page .footer-column__title { margin-bottom: 0.25rem; font-size: var(--text-small); line-height: 1.1875rem; }
   .carousel-page .footer-column__links { gap: 0.25rem; }
   .carousel-page .footer-column__links :is(a, .footer-column__text) {
-    min-height: 1.25rem; font-size: var(--text-small); line-height: 1.25rem;
+    min-height: 1.1875rem; font-size: var(--text-small); line-height: 1.1875rem;
   }
   .carousel-page .site-footer--glow .footerContainer { --footer-group-gap: 2rem; padding-bottom: var(--section-gap-mobile); }
-  .carousel-page :is(.footer-copy, .footer-top) { line-height: 1.25rem; }
+  .carousel-page :is(.footer-copy, .footer-top) { line-height: 1.1875rem; }
   .carousel-page .footer-top.swap-button { font-size: var(--text-small); }
 }
 
@@ -576,7 +576,7 @@ html.portfolio-document ::selection {
   color: var(--color-white);
   font-size: 1rem;
   font-weight: 300;
-  line-height: 1.5;
+  line-height: 1.425;
 }
 .contact-layout {
   display: grid;
@@ -592,10 +592,10 @@ html.portfolio-document ::selection {
   font-family: inherit;
   font-size: 3rem;
   font-weight: 300;
-  line-height: 3.5rem;
+  line-height: 3.325rem;
   text-wrap: balance;
 }
-@media (max-width: 1400px) { .contact-title { font-size: 2rem; line-height: 2.5rem; } }
+@media (max-width: 1400px) { .contact-title { font-size: 2rem; line-height: 2.375rem; } }
 .contact-form { display: grid; gap: 1.5rem; }
 .contact-form__row {
   display: grid;
@@ -651,7 +651,7 @@ html.portfolio-document ::selection {
   overflow: hidden;
   color: var(--color-white);
   font-size: 1rem;   /* text chlívku 16 px i na telefonu (výjimka z 15 px) */
-  line-height: 1.5rem;
+  line-height: 1.425rem;
   text-align: center;
 }
 /* Bez hoveru a přechodů: výplň se změní pouze zaškrtnutím. */
@@ -679,7 +679,7 @@ html.portfolio-document ::selection {
 .contact-submit .showcase-button__arrow svg { width: 1.5rem; height: 1.5rem; }
 .contact-submit:focus-visible { outline: 0.125rem solid var(--color-white); outline-offset: 0.5rem; }
 .contact-submit:disabled { cursor: default; }
-.contact-form__status { margin: 1rem 0 0; font-size: 1rem; line-height: 1.5;  color: var(--color-secondary); }
+.contact-form__status { margin: 1rem 0 0; font-size: 1rem; line-height: 1.425;  color: var(--color-secondary); }
 .contact-visual { position: relative; min-width: 0; margin: 0; transform-origin: top left; }
 .contact-visual video {
   position: absolute;
@@ -734,7 +734,7 @@ html.portfolio-document ::selection {
   padding: 0;
   list-style: none;
   font-size: 1rem;
-  line-height: 1.5rem;
+  line-height: 1.425rem;
   color: var(--color-secondary);
 }
 .contact-info li { white-space: nowrap; }
@@ -767,7 +767,7 @@ html.portfolio-document ::selection {
    Chrome animovaným částem kroku občas nepřepočítal a krok po návratu zůstal prázdný. */
 .contact-step { grid-area: 1 / 1; min-width: 0; opacity: 0; }
 .contact-step.is-active { opacity: 1; }
-.contact-question { display: block; margin: 0; font-size: 1.5rem; line-height: 2rem; outline: none; }
+.contact-question { display: block; margin: 0; font-size: 1.5rem; line-height: 1.9rem; outline: none; }
 .contact-options {
   display: grid;
   /* Chlívky aspoň 148 px, kolik se vejde (PC 4, úzký sloupec 3, tablet v řadě s volným místem), telefon vždy 2 × 2. */
@@ -787,7 +787,7 @@ html.portfolio-document ::selection {
   border-radius: 0.5rem;
   background: rgb(251 254 255 / 0.08);
   font-size: 1rem;   /* text chlívku 16 px i na telefonu (výjimka z 15 px) */
-  line-height: 1.5rem;
+  line-height: 1.425rem;
   text-align: center;
 }
 /* Bez hoveru: vybraná možnost se po kliknutí vyplní modře z horního středu, zrušená se stáhne zpět. */
@@ -871,17 +871,15 @@ html.portfolio-document ::selection {
   .contact-layout--steps { grid-template-columns: minmax(0, 1fr); }
   .contact-layout--steps .contact-visual video { aspect-ratio: 3 / 2; }
 }
-/* Telefon: graf pod nadpisem a pod ním Zpět 36 px (místo drží i na 1. kroku), chlívky 2 × 2 nižší, e-mail přes celou šířku,
-   Další 42 px vlevo jako tlačítka na mobilu, kontakt pod sebou, fotka 4 : 3. */
+/* Telefon: graf pod nadpisem, chlívky 2 × 2 nižší, e-mail přes celou šířku, Zpět vlevo a Další vpravo v jednom řádku (42 px,
+   30. 12. 2026), kontakt pod sebou, fotka 4 : 3. Pod ~360 px okna se okraje textu tlačítek plynule zužují, aby se vešla vedle sebe. */
 @container contact-frame (max-width: 552px) {
   .contact-layout--steps .contact-head { flex-direction: column; align-items: flex-start; }
-  .contact-layout--steps .contact-form { position: relative; padding-top: calc(2.25rem + 1.5rem); }
-  .contact-layout--steps .contact-form__actions { position: static; }
-  .contact-layout--steps .contact-back { --swap-h: 2.25rem; position: absolute; top: 0; left: 0; }
-  .contact-layout--steps .contact-submit { margin-left: 0; font-size: var(--text-small); }
-  .contact-layout--steps .contact-submit .button-face { --btn-h: 2.625rem; --btn-d: 2rem; --dock-pad: 1.5rem; }
+  .contact-layout--steps .contact-back .swap-button__label { padding-inline: 1rem; }
+  .contact-layout--steps .contact-submit { font-size: var(--text-small); }
+  .contact-layout--steps .contact-submit .button-face { --btn-h: 2.625rem; --btn-d: 2rem; --dock-pad: clamp(0.625rem, 0.625rem + (100cqw - 288px) * 0.35, 1.5rem); }
   .contact-layout--steps .contact-submit .showcase-button__arrow svg { width: 1.25rem; height: 1.25rem; }
-  .contact-layout--steps .contact-option__face { height: 3.75rem; padding-block: 0; line-height: 1.25rem; }
+  .contact-layout--steps .contact-option__face { height: 3.75rem; padding-block: 0; line-height: 1.1875rem; }
   .contact-email { width: 100%; }
   .contact-info { flex-direction: column; gap: 0.5rem; font-size: var(--text-small); }
   .contact-layout--steps .contact-visual video { aspect-ratio: 4 / 3; }
@@ -1045,7 +1043,7 @@ html.is-page-loading .page-loader {
   font: inherit;
   font-size: var(--text-small);
   font-weight: 300;
-  line-height: 1.5rem;
+  line-height: 1.425rem;
   white-space: nowrap;
   cursor: default;
 }

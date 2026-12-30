@@ -6,7 +6,9 @@
       úzký vysoký zvon rozšiřuje a zplošťuje. Kreslí se do canvasu přes celou scénu: bílá
       s jemnými tóny + okraj; tma je průhledná (pozadí stránky, plynule navazují další sekce).
       Text hero mizí po slovech maskou ze stejného tvaru, text o AI leží pod canvasem.
-   3) Text o AI: slova z masek, pak odstavec; při scrollu nahoru hned zmizí.
+      Telefon a tablet: hero přitom odjíždí nahoru se scrollem jako běžná sekce a jen se pod ním mění pozadí.
+   3) Text o AI: slova z masek, pak odstavec; při scrollu nahoru hned zmizí. Na telefonu a tabletu stránka
+      do dokončení textu končí (lockPage), takže dál jde scrollovat až potom.
    4) Spolupráce: nadpis, pak karty po jedné; technologie: nadpis, pak ikony.
       Karty mají ≤ 1024 px vodorovný carousel s tečkami.
    Statický vzhled (bez JS, omezený pohyb) a rozměry jsou v service-page.css. */
@@ -35,7 +37,8 @@
     // scény, síla. Do okraje přechodu plynule odezní.
     tones: [{ x: 1, y: 0, rx: 0.75, ry: 0.65, a: 1 }, { x: 0, y: 0.75, rx: 0.55, ry: 0.45, a: 0.6 }],
     claimAt: 1,     // text o AI se odhalí, až celý přechod (i modrý okraj) odjede nad horní hranu
-    release: 1200,  // ms: během odhalení scroll dolů počká
+    release: 1200,  // ms: během odhalení scroll dolů počká (myš)
+    settled: 0.5,   // dotyk: stránka se odemkne tolik s před koncem animace textu (expo.out je tou dobou už na místě)
     ease: 'expo.out',
     claim: { duration: 1.3, stagger: 0.05, text: 0.45, hide: 0.35 },
     enter: { duration: 1.4, bar: 1.0, title: 0.12, stagger: 0.05, lead: 0.24, shift: '3rem' },
@@ -54,6 +57,7 @@
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const mobile = window.matchMedia('(max-width: 600px)');
+  const touch = window.matchMedia('(pointer: coarse)');   // telefon a tablet
   const clamp01 = v => Math.max(0, Math.min(1, v));
   const smooth = t => t * t * (3 - 2 * t);
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -195,6 +199,8 @@
   let W = 1, H = 1, K = 1, scale = 1, image = null, data32 = null, toneT = null, white32 = null;
   let from = null, to = null, flank = 0, apex0 = 0, apex1 = 0;
   let sigma = 1, drop = 0, band = 1, apex = 0, lastP = -1;
+  let lift = 0;   // dotyk: o kolik px hero odjelo nahoru se scrollem
+  const copy = hero.querySelector('.svc-intro__copy');
   let ink = [], words = [], mediaBox = null;
 
   function shapeAt(p) {
@@ -246,7 +252,7 @@
   function maskWords() {
     let visible = false;
     words.forEach(word => {
-      const cx = word.x + word.w / 2, cy = word.y + word.h / 2;
+      const cx = word.x + word.w / 2, cy = word.y - lift + word.h / 2;
       const u = raw(cx, cy);
       const gx = (raw(cx + 6, cy) - raw(cx - 6, cy)) / 12, gy = (raw(cx, cy + 6) - raw(cx, cy - 6)) / 12;
       const reach = Math.abs(gx) * word.w / 2 + Math.abs(gy) * word.h / 2;   // rozptyl u přes slovo
@@ -274,7 +280,7 @@
   // v každém svislý přechod přesně podle okraje v jeho středu (u je ve svislém směru lineární).
   function maskMedia() {
     if (!mediaBox) return false;
-    const { x, y, w, h } = mediaBox, n = Math.max(8, Math.min(64, Math.round(w / 16)));
+    const { x, w, h } = mediaBox, y = mediaBox.y - lift, n = Math.max(8, Math.min(64, Math.round(w / 16)));
     let above = 0, below = 0;
     const layers = [];
     for (let i = 0; i < n; i++) {
@@ -301,7 +307,7 @@
   function measure() {
     W = stage.clientWidth || window.innerWidth;
     H = stage.clientHeight || window.innerHeight;
-    K = mobile.matches ? CONFIG.scroll.mobileScale : 1;
+    K = mobile.matches || touch.matches ? CONFIG.scroll.mobileScale : 1;
     const shape = H > W ? CONFIG.shape.portrait : CONFIG.shape.landscape;
     ({ from, to, flank } = shape);
     // Start: špička okraje vykukuje nad spodní hranou. Konec: celý okraj nad horní hranou
@@ -379,8 +385,27 @@
   gsap.set(claimBox, { autoAlpha: 0 });
   section.classList.add('is-ready');
   let claimOn = false, claimTimeline = null, claimHide = null;
+  // Dotyk: dokud se text o AI celý neobjeví, stránka za ním končí (main uříznuté na konci této sekce, patička skrytá) – prst i jeho
+  // setrvačnost se zastaví samy, bez cukání. Polohy sekcí pod ním se nemění. Zamyká se až dotykem nad textem, takže obnovená
+  // pozice po návratu zůstane.
+  const main = section.parentElement;
+  let locked = false, unlockTimer = 0;
+  function lockPage() {
+    if (locked || claimOn || !touch.matches || window.scrollY > section.offsetTop + section.offsetHeight - window.innerHeight) return;
+    locked = true;
+    main.style.setProperty('--svc-lock', `${section.offsetTop + section.offsetHeight - main.offsetTop}px`);
+    html.classList.add('svc-locked');
+  }
+  function unlockPage() {
+    clearTimeout(unlockTimer);
+    if (!locked) return;
+    locked = false;
+    html.classList.remove('svc-locked');
+  }
   function showClaim(instant) {
     claimOn = true;
+    clearTimeout(unlockTimer);
+    unlockTimer = setTimeout(unlockPage, 4000);   // pojistka, kdyby animace neproběhla
     claimHide?.kill();
     claimTimeline?.kill();
     const { duration, stagger, text } = CONFIG.claim;
@@ -388,10 +413,13 @@
     claimTimeline = gsap.timeline()
       .fromTo(claimWords, { yPercent: 135 }, { yPercent: 0, duration, stagger }, 0)
       .fromTo(claimText, { y: CONFIG.enter.shift, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration }, text);
-    if (instant) claimTimeline.progress(1);
+    claimTimeline.call(unlockPage, null, Math.max(0, claimTimeline.duration() - CONFIG.settled));
+    if (instant) { claimTimeline.progress(1); unlockPage(); }
   }
   function hideClaim() {
     claimOn = false;
+    clearTimeout(unlockTimer);
+    lockPage();
     claimTimeline?.kill();
     claimTimeline = null;
     claimHide = gsap.to(claimBox, { autoAlpha: 0, duration: CONFIG.claim.hide, ease: 'power3.out' });
@@ -409,6 +437,7 @@
   const releaseScroll = () => { gateY = null; clearTimeout(gateTimer); };
   const atGate = () => gateY !== null && window.scrollY >= gateY - 2;
   const input = () => { lastInput = performance.now(); };
+  document.addEventListener('touchstart', lockPage, { passive: true });
   const DOWN_KEYS = new Set(['ArrowDown', 'PageDown', 'End', ' ', 'Spacebar']);
   document.addEventListener('wheel', event => { input(); if (event.deltaY > 0 && atGate()) event.preventDefault(); }, { passive: false, capture: true });
   document.addEventListener('keydown', event => {
@@ -418,16 +447,18 @@
   }, true);
   let touchY = 0;
   document.addEventListener('touchstart', event => { input(); touchY = event.touches[0]?.clientY ?? 0; }, { passive: true });
+  // Na dotyku drží lockPage: posluchač, který smí scroll zastavit, by na telefonu brzdil každý tah prstem.
   document.addEventListener('touchmove', event => {
     input();
+    if (touch.matches) return;
     const y = event.touches[0]?.clientY ?? touchY;
     if (y < touchY && atGate()) event.preventDefault();
     touchY = y;
-  }, { passive: false });
+  }, { passive: touch.matches });
   // Odkaz na kotvu téže stránky (např. Kontaktovat) bránu hned otevře.
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a[href*="#"]');
-    if (link && link.pathname === location.pathname) { releaseScroll(); lastInput = -1e9; }
+    if (link && link.pathname === location.pathname) { unlockPage(); releaseScroll(); lastInput = -1e9; }
   }, true);
   window.addEventListener('scroll', () => {
     if (gateY !== null && window.scrollY > gateY + 1) window.scrollTo({ top: gateY, behavior: 'instant' });
@@ -437,20 +468,24 @@
   function updateClaim(p, direction, trigger) {
     const held = gateY !== null && window.scrollY >= gateY - 2;   // návrat k bráně není scroll nahoru
     if (claimOn && (p < CONFIG.claimAt - 0.2 || (direction < 0 && !held))) { hideClaim(); releaseScroll(); return; }
-    if (claimOn || p < CONFIG.claimAt || direction < 0) return;
+    if (claimOn || p < CONFIG.claimAt - 0.004 || direction < 0) return;   // rezerva: zamčená stránka končí přesně tady, zlomek px nesmí chybět
     const user = performance.now() - lastInput < 1200;   // včetně dojezdu plynulého scrollu
     // Příchod na stránku už za přechodem (obnovená pozice): text je rovnou hotový.
     showClaim(!user && performance.now() - start < 2500);
     const gate = Math.ceil(trigger.start + CONFIG.claimAt * CONFIG.scroll.sweep * H * K);
-    if (user && window.scrollY <= gate + 40) holdScroll(gate, CONFIG.release);
+    if (user && !touch.matches && window.scrollY <= gate + 40) holdScroll(gate, CONFIG.release);
   }
 
   // ── Vykreslení podle scrollu (ScrollTrigger; zapisuje se jen změna) ───────
   function render(self) {
-    const p = clamp01(self.progress * (CONFIG.scroll.sweep + CONFIG.scroll.hold) / CONFIG.scroll.sweep);
+    let p = clamp01(self.progress * (CONFIG.scroll.sweep + CONFIG.scroll.hold) / CONFIG.scroll.sweep);
+    // Přiblížení dvěma prsty: posouvání po zvětšené animaci mění i scroll – přechod přitom nezačne, dokud uživatel opravdu neodjede dolů.
+    if (window.visualViewport?.scale > 1.02 && lastP <= 0.02 && p < 0.9) p = 0;
     if (p !== lastP) {
       lastP = p;
       shapeAt(p);
+      lift = touch.matches ? p * CONFIG.scroll.sweep * K * H : 0;
+      [copy, media].forEach(node => { if (node) node.style.translate = lift ? `0 ${-lift.toFixed(1)}px` : ''; });
       draw();
       maskWords();
       // Header se nad bílou invertuje (tmavé logo, zvuk a menu), každý prvek podle barvy pod ním.
@@ -463,7 +498,9 @@
   }
   ScrollTrigger.addEventListener('refreshInit', measure);
   measure();
-  ScrollTrigger.create({ trigger: section, start: 'top top', end: 'bottom bottom', onUpdate: render, onRefresh: render });
+  const trigger = ScrollTrigger.create({ trigger: section, start: 'top top', end: 'bottom bottom', onUpdate: render, onRefresh: render });
+  window.visualViewport?.addEventListener('resize', () => { if (window.visualViewport.scale <= 1.02 && lastP === 0) render(trigger); });   // po oddálení převezme skutečnou polohu
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   mobile.addEventListener('change', () => ScrollTrigger.refresh());
+  touch.addEventListener('change', () => { unlockPage(); ScrollTrigger.refresh(); });
 })();

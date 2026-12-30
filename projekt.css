@@ -24,7 +24,7 @@ body {
   font-family: var(--font-sans);
   font-size: 1.5rem;
   font-weight: 300;
-  line-height: 1.3;
+  line-height: 1.235;
   letter-spacing: normal;
   -webkit-font-smoothing: antialiased;
 }
@@ -43,7 +43,7 @@ button, a, [tabindex] { outline-offset: 0.25rem; }
 .project-section { margin-top: var(--section-gap); }
 /* Nadpisy u pásů a carouselů, název projektu a velké šedé texty: PC 48 / 80 / 48 px,
    tablet (≤ 1024 px) a mobil mají menší velikosti níže. */
-.project-heading { font-size: 2.5rem; font-weight: 300; line-height: 1.2; }
+.project-heading { font-size: 2.5rem; font-weight: 300; line-height: 1.14; }
 .project-sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
@@ -52,7 +52,7 @@ button, a, [tabindex] { outline-offset: 0.25rem; }
 /* Úvod: zůstává širokoúhlý; vlastní mobilní střih videa doplníme s médii. */
 .project-hero { padding-top: 4rem; }
 .project-hero__title {
-  font-size: 5rem; font-weight: 400; line-height: 1.1;
+  font-size: 5rem; font-weight: 400; line-height: 1.045;
   text-align: left; text-transform: uppercase; text-wrap: balance;
 }
 .project-tags {
@@ -98,7 +98,7 @@ button, a, [tabindex] { outline-offset: 0.25rem; }
 
 .project-description__label { font-size: 1.5rem; font-weight: 300; line-height: 1.2; }
 .project-description__copy {
-  margin-top: var(--content-gap); font-size: 2.5rem; line-height: 1.25;
+  margin-top: var(--content-gap); font-size: 2.5rem; line-height: 1.1875;
   color: var(--color-secondary);
 }
 .project-facts {
@@ -149,6 +149,14 @@ button, a, [tabindex] { outline-offset: 0.25rem; }
 @media (hover: hover) and (pointer: fine) {
   .project-carousel__arrow:not([aria-disabled="true"]):hover .arrow-main { transform: translate(160%, -160%); }
   .project-carousel__arrow:not([aria-disabled="true"]):hover .arrow-copy { transform: translate(0, 0); }
+}
+/* Dotyk: ťuknutí přehraje totéž (is-tapped přidá site-sections.js) – šipka odletí ven a z druhé strany se vrátí. Po skončení
+   se bez animace přepne zpět do výchozí polohy (obě šipky jsou stejné), takže další ťuknutí začne znovu. */
+.project-carousel__arrow.is-tapped .arrow-main { transform: translate(160%, -160%); }
+.project-carousel__arrow.is-tapped .arrow-copy { transform: translate(0, 0); }
+@media (pointer: coarse) {
+  .project-carousel__arrow svg { transition: none; }
+  .project-carousel__arrow.is-tapped svg { transition: transform 900ms var(--motion-ease); }
 }
 .project-carousel__viewport {
   margin-top: calc(var(--content-gap) - 3rem); padding-block: 3rem;
@@ -206,13 +214,13 @@ button, a, [tabindex] { outline-offset: 0.25rem; }
   display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
   align-items: start; gap: 2rem;
 }
-.project-implementation__title { font-size: 1.5rem; line-height: 1.2; font-weight: 300; }
-.project-implementation__copy { color: var(--color-secondary); font-size: 2.5rem; line-height: 1.25; }
+.project-implementation__title { font-size: 1.5rem; line-height: 1.14; font-weight: 300; }
+.project-implementation__copy { color: var(--color-secondary); font-size: 2.5rem; line-height: 1.1875; }
 .project-implementation__action { margin-top: var(--content-gap); }
 .project-button {
   display: inline-flex; align-items: stretch; padding: 0;
   border: 0; border-radius: 999px; background: transparent;
-  color: var(--color-white); font-size: 1rem; font-weight: 300; line-height: 1.2;
+  color: var(--color-white); font-size: 1rem; font-weight: 300; line-height: 1.14;
   vertical-align: top;
 }
 /* Tlačítko je .showcase-button: barvy a animace najetí („dock button“, jako homepage) jsou v site-basics.css. */
@@ -298,7 +306,7 @@ button, a, [tabindex] { outline-offset: 0.25rem; }
 }
 .ambient-light--project .ambient-light__orb::before,
 .ambient-light--project .ambient-light__orb::after { border-radius: 0; }
-.project-next__title { font-size: 2rem; font-weight: 400; line-height: 1.2; text-transform: uppercase; }
+.project-next__title { font-size: 2rem; font-weight: 400; line-height: 1.14; text-transform: uppercase; }
 .project-next__logo { position: relative; isolation: isolate; width: min(25rem, 72vw); }
 .project-next__logo svg { display: block; width: 100%; height: auto; fill: currentColor; }
 /* Stejný tlumený tón jako 25% bílá na #000609, ale plně krycí tahy.
@@ -390,7 +398,7 @@ button, a, [tabindex] { outline-offset: 0.25rem; }
   body { font-size: 16px; }
   .project-hero { padding-top: 2.5rem; }
   .project-hero__title { font-size: 2rem; }
-  .project-heading, .project-implementation__title, .project-next__title { font-size: 1.5rem; line-height: 1.2; }
+  .project-heading, .project-implementation__title, .project-next__title { font-size: 1.5rem; line-height: 1.14; }
   .project-description__copy, .project-implementation__copy { font-size: var(--text-small); }
   .project-button, .project-next__hint { font-size: var(--text-small); }
   .project-implementation { grid-template-columns: minmax(0, 1fr); gap: var(--content-gap); }

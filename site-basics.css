@@ -42,11 +42,10 @@ html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #01BAFE;outline-offset:5px}
 
-.contact-privacy{margin:0 0 24px;font-size:16px;line-height:1.5;color:var(--color-secondary);max-width:40rem;overflow-wrap:anywhere}.contact-privacy a{color:#FBFEFF;text-decoration:underline;text-underline-offset:3px}.contact-privacy a:hover{color:#01BAFE}@media(max-width:600px){.contact-privacy{font-size:var(--text-small)}}
+.contact-privacy{margin:0 0 24px;font-size:16px;line-height:1.425;color:var(--color-secondary);max-width:40rem;overflow-wrap:anywhere}.contact-privacy a{color:#FBFEFF;text-decoration:underline;text-underline-offset:3px}.contact-privacy a:hover{color:#01BAFE}@media(max-width:600px){.contact-privacy{font-size:var(--text-small)}}
 
 /* Cookies – společné pro homepage, projekty i stavové stránky.
-   Světlý modrobílý panel; tlačítka a přepínače ve stejném plastickém stylu jako
-   tlačítka webu (proměnné --btn-* níže). */
+   Světlý modrobílý panel; tlačítka a přepínače v čistých barvách jako ostatní tlačítka webu (30. 12. 2026 – dřív plastická). */
 .cookie-panel {
   --cookie-blue: #01BAFE;
   --cookie-ink: #000609;
@@ -71,7 +70,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
     linear-gradient(135deg, #FBFEFF 10%, #9ce8ff 53%, #01BAFE 85%) border-box;
   color-scheme: light;
   color: var(--cookie-ink);
-  font: 300 1rem/1.4 var(--font-sans);
+  font: 300 1rem/1.33 var(--font-sans);
   letter-spacing: normal;
   text-align: left;
   -webkit-font-smoothing: antialiased;
@@ -80,7 +79,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 }
 .cookie-panel *, .cookie-panel *::before, .cookie-panel *::after { box-sizing: border-box; }
 .cookie-panel :is(h2, h3, p) { margin: 0; max-width: none; color: inherit; font: inherit; letter-spacing: normal; }
-.cookie-panel h2 { font-size: 1.25rem; line-height: 1.2; text-transform: uppercase; }
+.cookie-panel h2 { font-size: 1.25rem; line-height: 1.14; text-transform: uppercase; }
 .cookie-panel h3 { text-transform: uppercase; }
 .cookie-panel button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cookie-panel button:focus-visible { outline: 2px solid var(--cookie-ink); outline-offset: 2px; }
@@ -108,9 +107,8 @@ html.is-page-loading .cookie-banner:not([hidden]) { animation: none; opacity: .0
   gap: .5rem;
 }
 .cookie-banner__actions [data-cookie-settings] { grid-column: 1 / -1; }
-/* Bílá plastická varianta (Nastavení), plná je modrá – stejně jako tlačítka webu. */
+/* Plné modré tlačítko; Nastavení jen s modrým obrysem jako text tlačítek se swapem. */
 .cookie-button {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -119,21 +117,14 @@ html.is-page-loading .cookie-banner:not([hidden]) { animation: none; opacity: .0
   padding: .5rem 1.5rem;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--btn-white-bg);
-  box-shadow: var(--btn-white-shadow);
-  color: var(--cookie-blue);
-  text-shadow: var(--btn-engrave-dark);
+  background: transparent;
+  box-shadow: inset 0 0 0 .0625rem var(--color-blue);
+  color: var(--cookie-ink);
   line-height: 1.2;
   text-align: center;
   white-space: nowrap;   /* i na úzkém telefonu jeden řádek = 42 px */
 }
-.cookie-button > span { position: relative; z-index: 1; }
-.cookie-button--solid {
-  background: var(--btn-blue-bg);
-  box-shadow: var(--btn-blue-shadow);
-  color: #FBFEFF;
-  text-shadow: var(--btn-engrave-light);
-}
+.cookie-button--solid { background: var(--color-blue); box-shadow: none; color: var(--color-white); }
 
 html.cookie-dialog-open, html.cookie-dialog-open body { overflow: hidden; overscroll-behavior: none; }
 html.cookie-dialog-open { scroll-behavior: auto; }
@@ -169,7 +160,7 @@ html.cookie-dialog-open { scroll-behavior: auto; }
 }
 .cookie-settings__category { margin-top: 1.5rem; }
 .cookie-settings__category p { margin-top: .5rem; }
-/* Přepínač: zapuštěný žlábek, vystouplý bílý jezdec; zapnutý stav je modrý. */
+/* Přepínač: vypnutý má modrý obrys, zapnutý je celý modrý s bílým jezdcem. */
 .cookie-switch {
   position: relative;
   isolation: isolate;
@@ -181,10 +172,8 @@ html.cookie-dialog-open { scroll-behavior: auto; }
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
-  background: linear-gradient(180deg, var(--btn-white-shade), #FBFEFF);
-  box-shadow:
-    inset 0 .1em .12em rgb(0 6 9 / .3),
-    inset 0 -.05em .03em rgb(251 254 255 / .9);
+  background: transparent;
+  box-shadow: inset 0 0 0 .0625rem var(--color-blue);
 }
 .cookie-switch::before {
   content: "";
@@ -192,8 +181,7 @@ html.cookie-dialog-open { scroll-behavior: auto; }
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--btn-blue-bg);
-  box-shadow: inset 0 .1em .12em rgb(0 6 9 / .35), inset 0 -.05em .03em rgb(251 254 255 / .4);
+  background: var(--color-blue);
   opacity: 0;
   transition: opacity 240ms ease-out;
 }
@@ -205,64 +193,37 @@ html.cookie-dialog-open { scroll-behavior: auto; }
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
-  background: linear-gradient(180deg, #FBFEFF 40%, var(--btn-white-shade));
-  box-shadow:
-    inset 0 .06em .03em #FBFEFF,
-    inset 0 -.06em .06em rgb(0 6 9 / .14),
-    0 .08em .14em rgb(0 6 9 / .35);
-  transition: transform 320ms var(--cookie-ease);
+  background: var(--color-blue);
+  transition: transform 320ms var(--cookie-ease), background-color 240ms ease-out;
 }
-.cookie-switch[aria-checked="true"] .cookie-switch__knob { transform: translateX(1.5rem); }
+.cookie-switch[aria-checked="true"] .cookie-switch__knob { transform: translateX(1.5rem); background: var(--color-white); }
 .cookie-switch:disabled { cursor: default; opacity: .72; }
 
+/* Potvrdit = hlavní tlačítko webu se šipkou (.showcase-button, „dock button“ níže); tady jen základní rozměry,
+   protože okno cookies je i na stránkách bez vlastních pravidel tohoto tlačítka. */
 .cookie-settings .cookie-confirm {
   display: inline-flex;
   vertical-align: top;
-  height: var(--control-height);
   margin-top: 1.5rem;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
-  color: #FBFEFF;
+  color: var(--color-white);
   font-size: 1rem;
   line-height: 1.2;
 }
-.cookie-confirm__face {
+.cookie-confirm .button-face {
   --btn-h: var(--control-height); --btn-d: 2rem;
   display: inline-flex;
   align-items: center;
-  gap: 1rem;
-  height: 100%;
-  padding: 0 var(--btn-inset) 0 1.5rem;
+  height: var(--btn-h);
+  min-height: 0;
   border-radius: inherit;
-  background: var(--btn-blue-bg);
-  box-shadow: var(--btn-blue-shadow);
-  text-shadow: var(--btn-engrave-light);
   pointer-events: none;
-  transform: translate(var(--button-x, 0px), var(--button-y, 0px));
-  transition: transform 400ms var(--cookie-ease);
 }
-.cookie-confirm:focus-visible .cookie-confirm__face { transform: none; }
-.cookie-confirm__arrow {
-  display: grid;
-  place-items: center;
-  width: var(--btn-d);
-  height: var(--btn-d);
-  overflow: hidden;
-  border-radius: 50%;
-}
-.cookie-confirm__arrow svg {
-  grid-area: 1 / 1;
-  width: 1.25rem;
-  height: 1.25rem;
-  transition: transform 1200ms var(--cookie-ease);
-}
-.cookie-confirm .arrow-copy { transform: translate(-160%, 160%); }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .cookie-confirm:hover .arrow-main { transform: translate(160%, -160%); }
-  .cookie-confirm:hover .arrow-copy { transform: translate(0, 0); }
-}
+.cookie-confirm .showcase-button__arrow { display: grid; place-items: center; flex: none; overflow: hidden; }
+.cookie-confirm .showcase-button__arrow svg { grid-area: 1 / 1; display: block; width: 1.25rem; height: 1.25rem; }
 .cookie-banner:not([hidden]), .cookie-settings[open] { animation: cookie-enter 780ms var(--cookie-ease) both; }
 .cookie-panel.cookie-panel--leaving { animation: cookie-leave 180ms ease-in both; }
 .cookie-settings[open]::backdrop { animation: cookie-frost 420ms ease-out both; }
@@ -278,8 +239,7 @@ html.cookie-dialog-open { scroll-behavior: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cookie-panel, .cookie-panel::backdrop { animation: none !important; }
-  .cookie-switch::before, .cookie-switch__knob, .cookie-confirm__arrow svg { transition: none; }
-  .cookie-confirm__face { transition: none; transform: none; }
+  .cookie-switch::before, .cookie-switch__knob { transition: none; }
 }
 
 /* Nadpisy jsou na celém webu Coolvetica Light (22. 12. 2026 i na homepage – řez Book má jen hlavní text hero). */
@@ -288,74 +248,16 @@ html.cookie-dialog-open { scroll-behavior: auto; }
   font-weight: 300;
 }
 
-/* ── Tlačítka se šipkou (celý web) ─────────────────────────────────────────
-   Fyzická, lehce matná plastová tlačítka nasvícená shora: světlejší horní hrana
-   s odleskem, sytý střed, tmavší spodek, měkké vnitřní stínování konců,
-   zapuštěný text i šipky. Jen statické gradienty a stíny (žádné animace).
-   - modrá varianta (hlavní tlačítka): bílé zapuštěné kolečko, modrá šipka
-   - bílá varianta (druhé tlačítko v hero): modré zapuštěné kolečko, bílá šipka
-   - samostatná kolečka (karty, šipky carouselu podstránek): vystouplá modrá koule
-   Mění se jen pozadí, stíny, barvy a stín textu/šipek; rozměry, odsazení,
-   typografie a animace zůstávají v CSS stránek. Barvy: #01BAFE, #FBFEFF, #000609
-   a jejich světlejší/tmavší odstíny. */
-:root {
-  --btn-blue-light: color-mix(in srgb, #01BAFE 62%, #FBFEFF);
-  /* Tlumená ocelová modrá horní části (modrá + bílá + tmavá) */
-  --btn-blue-steel: color-mix(in srgb, color-mix(in srgb, #01BAFE 56%, #FBFEFF) 80%, #000609);
-  --btn-blue-deep: color-mix(in srgb, #01BAFE 80%, #000609);
-  --btn-white-shade: color-mix(in srgb, #FBFEFF 86%, color-mix(in srgb, #01BAFE 40%, #000609));
-  /* Zapuštění: tmavá hrana nahoře, světlá dole */
-  --btn-engrave-light: 0 -0.06em 0 rgb(0 6 9 / 0.28), 0 0.06em 0 rgb(251 254 255 / 0.3);
-  --btn-engrave-dark: 0 -0.06em 0 rgb(0 6 9 / 0.3), 0 0.06em 0 rgb(251 254 255 / 0.9);
-  /* Ostrý, koncentrovaný stín položení na podklad */
-  --btn-lift: 0 0.12em 0.2em rgb(0 6 9 / 0.32);
-  /* Modrá varianta – povrch těla */
-  --btn-blue-bg:
-    radial-gradient(40% 120% at 92% 0%, rgb(251 254 255 / 0.55), rgb(251 254 255 / 0)),
-    linear-gradient(180deg, var(--btn-blue-steel) 0%, color-mix(in srgb, #01BAFE 80%, #FBFEFF) 42%, #01BAFE 72%, color-mix(in srgb, #01BAFE 90%, #000609) 100%);
-  --btn-blue-shadow:
-    inset 0 0.1em 0.04em rgb(251 254 255 / 0.65),
-    inset 0 0.22em 0.18em -0.08em rgb(251 254 255 / 0.25),
-    inset 0 -0.14em 0.16em rgb(0 6 9 / 0.3),
-    inset 0.35em 0 0.35em -0.25em rgb(0 6 9 / 0.2),
-    inset -0.45em 0 0.4em -0.25em rgb(0 6 9 / 0.26),
-    var(--btn-lift);
-  /* Bílá varianta – povrch těla s jemným modrým přechodem */
-  --btn-white-bg:
-    radial-gradient(55% 120% at 90% 0%, color-mix(in srgb, var(--btn-blue-steel) 70%, transparent), rgb(1 186 254 / 0)),
-    linear-gradient(180deg, #FBFEFF 0%, color-mix(in srgb, #FBFEFF 95%, #01BAFE) 55%, var(--btn-white-shade) 100%);
-  --btn-white-shadow:
-    inset 0 0.1em 0.04em rgb(251 254 255 / 0.95),
-    inset 0 -0.14em 0.18em rgb(0 6 9 / 0.2),
-    inset 0.35em 0 0.35em -0.25em rgb(0 6 9 / 0.12),
-    inset -0.45em 0 0.4em -0.25em rgb(0 6 9 / 0.16),
-    var(--btn-lift);
-}
 /* Geometrie tlačítek se šipkou (celý web). CSS stránky nastaví jen výšku těla --btn-h,
    průměr kolečka --btn-d a u tlačítek s rámečkem jeho šířku --btn-frame. Kolečko má
    k hornímu, spodnímu i pravému okraji stejný odstup --btn-inset = (výška − průměr) / 2
    (pravý padding = odstup − rámeček). Tělo je pill (vnější radius = výška / 2), kolečko
    má radius průměr / 2 = vnější radius − odstup: oba oblouky mají společný střed. */
-:is(.button-face, .cookie-confirm__face) {
+.button-face {
   --btn-inset: calc((var(--btn-h) - var(--btn-d)) / 2);
 }
-/* Tlačítka se šipkou mají na celém webu čisté barvy z CSS stránek (bez přechodů a stínů; 22. 12. 2026 sjednoceno
-   podle homepage). Plastický vzhled zůstal jen tlačítku Potvrdit v cookie liště (proměnné --btn-* výše). */
+/* Tlačítka se šipkou mají na celém webu čisté barvy z CSS stránek (bez přechodů a stínů). */
 .showcase-button__arrow { background: var(--color-white); color: var(--color-blue); }
-/* Potvrdit (cookies): bílé kolečko zapuštěné do modrého těla */
-.cookie-confirm__arrow {
-  background: radial-gradient(circle at 50% 72%, #FBFEFF 0%, #FBFEFF 42%, var(--btn-white-shade) 100%);
-  /* Prohlubeň: stín horní vnitřní stěny, osvětlená spodní stěna, lem díry v těle */
-  box-shadow:
-    inset 0 0.05em 0.02em rgb(0 6 9 / 0.3),
-    inset 0 0.16em 0.14em rgb(0 6 9 / 0.38),
-    inset 0 -0.06em 0.04em rgb(251 254 255 / 0.95),
-    0 0.05em 0.02em rgb(251 254 255 / 0.45),
-    0 -0.05em 0.04em rgb(0 6 9 / 0.3);
-  color: #01BAFE;
-  text-shadow: var(--btn-engrave-dark);
-}
-.cookie-confirm__arrow svg { filter: drop-shadow(0 -0.06em 0 rgb(0 6 9 / 0.3)) drop-shadow(0 0.06em 0 rgb(251 254 255 / 0.9)); }
 
 /* ── Hlavní tlačítka se šipkou jako „dock button“ na celém webu (podle videa reference; 22. 12. 2026 z homepage na všechny stránky) ──
    V klidu je text v pilulce a vedle ní samostatné kolečko na celou výšku tlačítka. Při najetí

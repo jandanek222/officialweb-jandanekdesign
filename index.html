@@ -39,7 +39,7 @@ html.is-nav-revealing::after {
   html.has-page-navigation::after { transition: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
   </style>
-  <script src="page-navigation.js?v=138"></script>
+  <script src="page-navigation.js?v=139"></script>
   <style id="page-loader-critical">
     .page-loader { display: none; }
     html.is-page-loading, html.is-page-loading body { overflow: hidden !important; overscroll-behavior: none; }
@@ -89,18 +89,18 @@ html.is-nav-revealing::after {
   <link rel="manifest" href="site.webmanifest">
 	<meta name="theme-color" content="#000609">
 	<title>Jan Daněk | Brand designer Olomouc | Brand design, UX/UI, Motion</title>
-	<link rel="stylesheet" type="text/css" href="styly2.css?v=177">
-  <link rel="stylesheet" href="hero-landscape.css?v=159">
-  <link rel="stylesheet" href="ambient-light.css?v=81">
+	<link rel="stylesheet" type="text/css" href="styly2.css?v=178">
+  <link rel="stylesheet" href="hero-landscape.css?v=160">
+  <link rel="stylesheet" href="ambient-light.css?v=82">
   <script src="ambient-light.js?v=60" defer></script>
 	<link rel="stylesheet" href="https://use.typekit.net/ykr2zxb.css">
   <script src="smooth-scroll.js?v=118" defer></script>
   <script src="cta-slideshow.js?v=86" defer></script>
-  <link rel="stylesheet" href="glow-edge.css?v=16">
+  <link rel="stylesheet" href="glow-edge.css?v=17">
   <script src="glow-edge.js?v=2" defer></script>
-  <link rel="stylesheet" href="services-portfolio.css?v=82">
-  <script src="services-portfolio.js?v=122" defer></script>
-  <script src="hero-scene.js?v=86" defer></script>
+  <link rel="stylesheet" href="services-portfolio.css?v=83">
+  <script src="services-portfolio.js?v=123" defer></script>
+  <script src="hero-scene.js?v=88" defer></script>
   <script src="site-header.js?v=33" defer></script>
   <meta name="description" content="Pomáhám značkám představit jejich produkty. Navrhuji loga, etikety a obaly, weby i animace v jednotném vizuálním stylu. Jan Daněk — brand designer.">
   <link rel="canonical" href="https://jandanekdesign.com/">
@@ -119,8 +119,8 @@ html.is-nav-revealing::after {
   <meta name="twitter:description" content="Pomáhám značkám představit jejich produkty. Navrhuji loga, etikety a obaly, weby i animace v jednotném vizuálním stylu. Jan Daněk — brand designer.">
   <meta name="twitter:image" content="https://jandanekdesign.com/images/socials/og-homepage.png">
   <meta name="twitter:image:alt" content="Jan Daněk | Brand designer">
-  <link rel="stylesheet" href="site-header.css?v=31">
-  <link rel="stylesheet" href="site-basics.css?v=156">
+  <link rel="stylesheet" href="site-header.css?v=33">
+  <link rel="stylesheet" href="site-basics.css?v=157">
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://jandanekdesign.com/#website", "url": "https://jandanekdesign.com/", "name": "Jan Daněk", "inLanguage": "cs", "publisher": {"@id": "https://jandanekdesign.com/#person"}}, {"@type": "Person", "@id": "https://jandanekdesign.com/#person", "name": "Jan Daněk", "url": "https://jandanekdesign.com/", "jobTitle": "Brand designer", "knowsAbout": ["Brand design", "Obalový design", "UX/UI design", "Animace"], "sameAs": ["https://www.instagram.com/_danek.design/", "https://www.behance.net/jandank"]}]}</script>
 </head>
 <body class="carousel-page has-footer-logo">
@@ -174,7 +174,7 @@ html.is-nav-revealing::after {
           <div class="glass-hero__stage" data-glass-stage data-hero-landscape>
             <h1 class="carousel-sr-only">Jan Daněk — Brand designer</h1>
             <div class="hero-landscape__scene" data-landscape-scene>
-              <img class="hero-landscape__layer" data-hero-layer="01" data-depth="0.00000" style="z-index: 0" src="images/homepage/hero/homapage-hero-01-2x.webp?v=10" alt="" aria-hidden="true" decoding="async" loading="eager" draggable="false" fetchpriority="high">
+              <img class="hero-landscape__layer" data-hero-layer="01" data-depth="0.00000" style="z-index: 0" src="images/homepage/hero/homapage-hero-01-2x.webp?v=11" alt="" aria-hidden="true" decoding="async" loading="eager" draggable="false" fetchpriority="high">
             </div>
           </div>
           <div id="portfolio" class="portfolio-hero page-frame">
@@ -1043,12 +1043,17 @@ html.is-nav-revealing::after {
 // Tlačítka bez magnetického uhýbání (celý web; kopie v site-sections.js).
 (() => {
   'use strict';
-  // Dotyk (mobil, tablet – bez hoveru): ťuknutí přehraje animaci najetí myší tam a zpět – třída na dobu
-  // nájezdu (CSS): tlačítko se swapem 700 ms, dock tlačítka (hero, Další/Odeslat, Prolomit ledy) 900 ms, šipka karty.
-  const touchHover = window.matchMedia('(hover: none) and (prefers-reduced-motion: no-preference)');
-  const TAP = [['.swap-button', 'is-swapped', 700], ['.hero-button, .showcase-button, .seq-card', 'is-tapped', 900]];
-  document.addEventListener('click', event => {
-    if (!touchHover.matches) return;
+  // Dotyk (mobil, tablet): ťuknutí přehraje animaci najetí myší tam a zpět – třída na dobu nájezdu (CSS):
+  // tlačítko se swapem 700 ms, dock tlačítka (hero, Další/Odeslat, Prolomit ledy, Potvrdit) 900 ms, šipka karty a šipky carouselu prací.
+  // I podle pointer: coarse – některé telefony (Samsung) hlásí hover, přestože ho nemají, a animace by se nepřehrála vůbec.
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const touchHover = window.matchMedia('(hover: none), (pointer: coarse)');
+  const TAP = [['.swap-button', 'is-swapped', 700], ['.hero-button, .showcase-button, .seq-card, .project-carousel__arrow:not([aria-disabled="true"])', 'is-tapped', 900]];
+  // Tlačítko, které stránku hned posune nebo opustí, s tím počká WAIT ms – animace je vidět dřív, než zmizí z obrazovky.
+  const LEAVE = 'a.hero-button, a.showcase-button, a.swap-button, .swap-button[data-scroll-top], [data-cookie-confirm]', WAIT = 420;
+  let replay = null;
+  window.addEventListener('click', event => {
+    if (!touchHover.matches || calm.matches || replay) return;
     for (const [selector, name, ms] of TAP) {
       const button = event.target.closest?.(selector);
       if (!button) continue;
@@ -1056,7 +1061,17 @@ html.is-nav-revealing::after {
       clearTimeout(button.tapTimer);
       button.tapTimer = setTimeout(() => button.classList.remove(name), ms);
     }
-  });
+    const leaving = event.target.closest?.(LEAVE);
+    if (!leaving || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    clearTimeout(leaving.leaveTimer);
+    leaving.leaveTimer = setTimeout(() => {
+      replay = leaving;
+      leaving.click();
+      replay = null;
+    }, WAIT);
+  }, true);
 })();
   </script>
   <script id="portfolio-category-hover">

@@ -73,7 +73,7 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
   width: calc(6 / var(--grid-columns) * (100% + var(--grid-gutter)) - var(--grid-gutter));
   margin: 0;
   color: rgb(251 254 255 / 0.05);
-  font-size: 4rem; font-weight: 300; line-height: 4.5rem;
+  font-size: 4rem; font-weight: 300; line-height: 4.275rem;
   text-align: left;
 }
 /* Řádek (rozdělí JS): barvy jdou přes text gradientem – bílá do --w, modrá do --b, pak 5 % bílé.
@@ -86,11 +86,11 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
     rgb(251 254 255 / 0.05) var(--b, 0%)) no-repeat;
   -webkit-background-clip: text; background-clip: text;
 }
-@media (max-width: 1400px) { .statement__text { width: auto; font-size: 3rem; line-height: 3.5rem; } }
+@media (max-width: 1400px) { .statement__text { width: auto; font-size: 3rem; line-height: 3.325rem; } }
 @media (max-width: 600px) {
   .statement { --statement-screens: 1.875; }
   .statement__stage { padding-block: calc(var(--site-bar-row, 70px) + env(safe-area-inset-top, 0px)); }
-  .statement__text { font-size: 2rem; line-height: 2.5rem; }
+  .statement__text { font-size: 2rem; line-height: 2.375rem; }
 }
 
 .seq__stage {
@@ -198,6 +198,13 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
 /* Tlačítko = odkaz na stránku služby; klikací je celý tvar tlačítka. Než se služby odhalí,
    nejdou odkazy ani zaměřit klávesnicí (skrytý seznam); za maskou je skryje JS. */
 .seq:not(.is-revealed) .seq-services__list { visibility: hidden; }
+/* Dotyk: jakmile běží voda, zářící podklad tlačítek se neviditelně nakreslí předem – jinak si ho telefon připravoval až při
+   jejich nástupu a voda se na chvíli zastavila s bílým zábleskem. Odkazy v nich zůstávají skryté. */
+@media (pointer: coarse) {
+  .seq.is-fall:not(.is-revealed) .seq-services__list { visibility: visible; }
+  .seq.is-fall:not(.is-revealed) .seq-service { opacity: 0.002; }
+  .seq.is-fall:not(.is-revealed) .seq-service__link { visibility: hidden; }
+}
 .seq-service__link { color: inherit; text-decoration: none; border-radius: inherit; }
 .seq-service__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .seq-service__link:focus-visible { outline: none; }
@@ -217,7 +224,7 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
   color: var(--color-white);
   font-size: clamp(4rem, 5.05vw, 6rem);
   font-size: clamp(4rem, round(down, 5.05vw, 0.5rem), 6rem); /* 96 px při 1920 px, níž po 8 px, nejmíň jako tablet */
-  font-weight: 300; line-height: 1; text-wrap: balance;
+  font-weight: 300; line-height: 0.95; text-wrap: balance;
   text-transform: uppercase;
 }
 .seq .seq-services__intro > .seq-services__title strong { font-weight: 400; }
@@ -226,7 +233,7 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
   color: var(--color-secondary);
   font-size: clamp(1rem, 1.26vw, 1.5rem);
   font-size: clamp(1rem, round(nearest, 1.26vw, 0.5rem), 1.5rem); /* 24 px při 1920 px, níž 16 px */
-  font-weight: 300; line-height: 1.4;
+  font-weight: 300; line-height: 1.33;
 }
 @media (max-width: 1400px) {
   .seq .seq-services__intro > .seq-services__title { font-size: 4rem; } /* 64 px */
@@ -244,6 +251,7 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
 /* Maska: světlá plocha portfolia s otvorem ve tvaru loga. */
 /* Přesah 2 px za okraje scény (viewBox v services-portfolio.js): antialiasovaná hrana SVG zůstane mimo. */
 .seq-mask { position: absolute; inset: -2px; z-index: 3; width: calc(100% + 4px); height: calc(100% + 4px); visibility: hidden; pointer-events: none; }
+.seq-mask--cut { inset: 0; width: 100%; height: 100%; }   /* dotyk: tentýž výřez kreslí canvas (services-portfolio.js) */
 /* Z levého dolního rohu jemný světle šedý půlkruhový přechod do bílé (#seq-tone v index.html). */
 .seq-mask__fill { fill: url(#seq-tone) var(--color-white); }
 [data-seq-logo-fade] { transform-box: fill-box; transform-origin: center; }
@@ -286,7 +294,7 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
   max-width: min(36rem, var(--seq-side));
 }
 .seq-portfolio__title {
-  margin: calc(-1 * var(--seq-title-trim, 0px)) 0 0; font-size: clamp(2.5rem, 2.5vw, 4.5rem); font-size: clamp(2.5rem, round(down, 2.5vw, 0.5rem), 4.5rem); font-weight: 400; line-height: 1.1;
+  margin: calc(-1 * var(--seq-title-trim, 0px)) 0 0; font-size: clamp(2.5rem, 2.5vw, 4.5rem); font-size: clamp(2.5rem, round(down, 2.5vw, 0.5rem), 4.5rem); font-weight: 400; line-height: 1.045;
   text-transform: uppercase; text-wrap: balance;
 }
 .seq-portfolio__word { display: inline-block; }   /* každé slovo názvu vyjíždí zvlášť */
@@ -427,86 +435,52 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
   background: linear-gradient(var(--color-black) calc(100% - var(--contact-cover-fade)), rgb(0 6 9 / 0));
 }
 
-/* Svislá kompozice (tablet, mobil): vlastní hranice jen pro tuto sekci.
-   Pod 1024 px už vedle karty není místo pro sloupce bez zásahu do její rotace.
-   Název → štítky → karta → tlačítko, vše na středu. Karta využije šířku
-   do okrajů webu, ale vždy se vejde i s texty do výšky okna (14rem na texty
-   a tlačítko). Mezera ke kartě (6 % její výšky) pokryje perspektivní zvětšení
-   bližší hrany během rotace, takže karta nezasáhne do textů ani tlačítka.
-   Okna nižší než 501 px naležato (telefon naležato) používají desktopovou kompozici;
-   stejnou podmínku má stacked v services-portfolio.js. */
-@media (max-width: 1024px) and (orientation: portrait), (max-width: 1023px) and (min-height: 501px) {
+/* Svislá kompozice (tablet na výšku do 1400 px, telefon, okna do 1023 px vyšší než 500 px; stejná podmínka stacked v services-portfolio.js):
+   karta → název → štítky → „Všechny projekty“, vše na středu (30. 12. 2026 – dřív název nad kartou). Celý blok se vždy vejde pod header
+   do viditelné části okna (100svh – i s vysunutou lištou mobilního prohlížeče) a je v ní vystředěný. --seq-info-h = nejvyšší blok názvu
+   se štítky ze všech projektů sekce, --seq-all-h = tlačítko (měří JS). Mezera pod kartou je 6 % její výšky, nejméně 20 px –
+   pokryje perspektivní zvětšení bližší hrany během rotace. --seq-stack-extra = větší mezery stránek služeb. */
+@media (max-width: 1400px) and (orientation: portrait), (max-width: 1023px) and (min-height: 501px) {
   .seq {
-    --seq-stack-room: 14rem;     /* výška pro texty a tlačítko */
-    --seq-card-w: min(31.25rem, 100vw - 2 * var(--page-gutter), (100vh - var(--seq-stack-room)) / 1.12 * var(--seq-card-ratio));
+    --seq-stack-h: 100vh;
+    --seq-stack-top: var(--site-bar-h, 6rem);
+    --seq-stack-end: 1.5rem;                             /* nejmenší okraj pod tlačítkem */
     --seq-stack-gap: max(1.25rem, var(--seq-card-h) * 0.06);
+    --seq-gap-info: var(--seq-stack-gap);                /* karta → název */
+    --seq-gap-all: 2rem;                                 /* štítky → tlačítko */
+    --seq-stack-room: max(28rem, var(--seq-stack-top) + var(--seq-stack-end) + var(--seq-info-h, 10rem) + var(--seq-all-h, 2.625rem) + 2rem + var(--seq-stack-extra, 0px));
+    --seq-stack-w: min(31.25rem, 100vw - 2 * var(--page-gutter));   /* karta nejvýš 500 px – nic není větší než na PC */
+    --seq-card-w: min(var(--seq-stack-w), (var(--seq-stack-h) - var(--seq-stack-room)) / 1.06 * var(--seq-card-ratio), (var(--seq-stack-h) - var(--seq-stack-room) - 1.25rem) * var(--seq-card-ratio));
   }
-  @supports (height: 1lvh) {
-    .seq { --seq-card-w: min(31.25rem, 100vw - 2 * var(--page-gutter), (100lvh - var(--seq-stack-room)) / 1.12 * var(--seq-card-ratio)); }
+  @supports (height: 1svh) { .seq { --seq-stack-h: 100svh; } }
+  .seq-portfolio {
+    bottom: auto; height: var(--seq-stack-h);
+    --seq-card-y: calc(50% + (var(--seq-stack-top) - var(--seq-stack-end) - var(--seq-gap-info) - var(--seq-info-h, 10rem) - var(--seq-gap-all) - var(--seq-all-h, 2.625rem)) / 2);
   }
-  .seq-portfolio { --seq-card-y: calc(50% + var(--seq-stack-shift, 1.75rem)); }
   .seq-portfolio__headline { display: none; }
   .seq-portfolio__info {
-    top: auto; left: var(--page-gutter); right: var(--page-gutter); max-width: none;
-    bottom: calc(100% - var(--seq-card-top) + var(--seq-stack-gap));
+    left: var(--page-gutter); right: var(--page-gutter); max-width: none;
+    top: calc(var(--seq-card-top) + var(--seq-card-h) + var(--seq-gap-info));
     text-align: center;
   }
-  .seq-portfolio__title { margin: 0; font-size: 2rem; }
-  .seq-portfolio__tags { justify-content: center; margin-top: 1rem; }
+  .seq-portfolio__title { margin: 0; font-size: 2.5rem; }
+  .seq-portfolio__tags { justify-content: center; margin-top: 1.5rem; }
   .seq-portfolio__all {
-    top: calc(var(--seq-card-top) + var(--seq-card-h) + var(--seq-stack-gap));
+    top: calc(var(--seq-card-top) + var(--seq-card-h) + var(--seq-gap-info) + var(--seq-info-h, 10rem) + var(--seq-gap-all));
     right: 50%; translate: 50% 0;
   }
 }
-/* Telefon na výšku: hranol je během 3D rotace široký až ~1,26× šířky karty (měřeno), proto šířka karty
-   počítá s tímto rozpětím. Celá sekce (název se štítky, karta, „Všechny práce“) se vždy vejde pod header
-   s okrajem aspoň 16 px nahoře i dole a je v tomto prostoru vystředěná. Karta se podle výšky okna
-   zmenší / zvětší (šířku dál omezuje rotace hranolu). --seq-info-h = nejvyšší blok názvu se štítky
-   ze všech projektů sekce, --seq-all-h = tlačítko (services-portfolio.js); mezery ke kartě jsou
-   6 % její výšky, nejméně 20 px (--seq-stack-gap), --seq-stack-extra = větší mezery stránky. */
+/* Telefon: hranol je během 3D rotace široký až ~1,26× šířky karty (měřeno), proto šířka karty počítá s tímto rozpětím. */
 @media (max-width: 600px) and (orientation: portrait), (max-width: 600px) and (min-height: 501px) {
   .seq {
     --seq-stack-top: calc(var(--site-bar-row, 70px) + env(safe-area-inset-top, 0px));
-    --seq-stack-room: calc(var(--seq-stack-top) + 2rem + var(--seq-info-h, 8.25rem) + var(--seq-all-h, 3rem) + var(--seq-stack-extra, 0px));
-    --seq-card-w: min((100vw - 2 * var(--page-gutter)) / 1.26, (100vh - var(--seq-stack-room)) / 1.12 * var(--seq-card-ratio), (100vh - var(--seq-stack-room) - 2.5rem) * var(--seq-card-ratio));
+    --seq-stack-end: 1rem;
+    --seq-gap-all: 1.5rem;
+    --seq-stack-room: calc(var(--seq-stack-top) + var(--seq-stack-end) + var(--seq-info-h, 8.25rem) + var(--seq-all-h, 2.625rem) + 1.5rem + var(--seq-stack-extra, 0px));
+    --seq-stack-w: calc((100vw - 2 * var(--page-gutter)) / 1.26);
   }
-  @supports (height: 1lvh) {
-    .seq { --seq-card-w: min((100vw - 2 * var(--page-gutter)) / 1.26, (100lvh - var(--seq-stack-room)) / 1.12 * var(--seq-card-ratio), (100lvh - var(--seq-stack-room) - 2.5rem) * var(--seq-card-ratio)); }
-  }
-  /* Střed karty tak, aby nad názvem (pod headerem) a pod tlačítkem zůstalo stejně místa. */
-  .seq-portfolio { --seq-card-y: calc(50% + (var(--seq-stack-top) + var(--seq-info-h, 8.25rem) - var(--seq-all-h, 3rem)) / 2); }
-}
-/* Tablet na výšku do 1400 px (iPad Pro 13" = 1032 px) má stejnou svislou kompozici jako tablet do 1024 px (stejná
-   pravidla jako výše; stacked v services-portfolio.js má stejnou hranici, service-page.css také). Tablet naležato
-   od 1024 px má kompozici PC (22. 12. 2026). */
-@media (min-width: 1025px) and (max-width: 1400px) and (orientation: portrait) {
-  .seq {
-    --seq-card-w: min(31.25rem, 100vw - 2 * var(--page-gutter), (100vh - var(--seq-stack-room)) / 1.12 * var(--seq-card-ratio));
-    --seq-stack-gap: max(1.25rem, var(--seq-card-h) * 0.06);
-  }
-  @supports (height: 1lvh) {
-    .seq { --seq-card-w: min(31.25rem, 100vw - 2 * var(--page-gutter), (100lvh - var(--seq-stack-room)) / 1.12 * var(--seq-card-ratio)); }
-  }
-  .seq-portfolio__headline { display: none; }
-  .seq-portfolio__info {
-    top: auto; left: var(--page-gutter); right: var(--page-gutter); max-width: none;
-    bottom: calc(100% - var(--seq-card-top) + var(--seq-stack-gap));
-    text-align: center;
-  }
-  .seq-portfolio__title { margin: 0; }
-  .seq-portfolio__tags { justify-content: center; margin-top: 1rem; }
-  .seq-portfolio__all {
-    top: calc(var(--seq-card-top) + var(--seq-card-h) + var(--seq-stack-gap));
-    right: 50%; translate: 50% 0;
-  }
-}
-/* Celý tablet ve svislé kompozici (od 601 px): menší karta (místo na texty aspoň 28 rem) a blok název – karta – tlačítko
-   vystředěný pod headerem. Název 40 px, štítky a „Všechny projekty“ jako na PC, karta nejvýš 500 px – nic není větší než na PC (29. 12. 2026). */
-@media (min-width: 601px) and (max-width: 1024px) and (orientation: portrait), (min-width: 601px) and (max-width: 1023px) and (min-height: 501px), (min-width: 1025px) and (max-width: 1400px) and (orientation: portrait) {
-  .seq { --seq-stack-room: max(28rem, var(--site-bar-h, 6rem) + 4rem + var(--seq-info-h, 10rem) + var(--seq-all-h, 2.625rem)); }
-  .seq-portfolio { --seq-card-y: calc(50% + (var(--site-bar-h, 6rem) + var(--seq-info-h, 10rem) - var(--seq-all-h, 2.625rem)) / 2); }
-  .seq-portfolio__title { font-size: 2.5rem; }
-  .seq-portfolio__tags { margin-top: 1.5rem; }
+  .seq-portfolio__title { font-size: 2rem; }
+  .seq-portfolio__tags { margin-top: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .seq-card__link svg { transition: none; }

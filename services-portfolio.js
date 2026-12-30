@@ -23,7 +23,7 @@
       hold: 0.2,           // zastavení v čelní pozici (≈ jedno krátké potažení kolečkem)
       rotate: 1.05,        // jedna rotace o 90° na další projekt
       endHold: 0.2,        // zastavení posledního projektu před uvolněním sekce
-      touchHold: 1,      // dotyk: jak dlouho scéna po příjezdu karty stojí, než scroll pokračuje (homepage)
+      touchHold: 2.2,    // dotyk: jak dlouho scéna po příjezdu karty stojí, než scroll pokračuje (homepage) – karta, název i tlačítko se stihnou objevit
       mobileScale: 0.75    // mobil (≤ 600 px): všechny výše uvedené délky scrollu × 0,75
     },
     mask: {
@@ -46,7 +46,9 @@
     // díky křivce už prakticky neviditelné (delay), takže mezi nimi není prázdno.
     card: { startScale: 0.06, duration: 1600, delay: 250, logoOut: 450, logoOutScale: 0.9 },
     // Zpoždění (ms) od spuštění příjezdu karty: nadpis → název → štítky → tlačítko
-    sequence: { headline: 680, headlineStagger: 110, info: 980, all: 180 },
+    // touchInfo: na dotyku dřív, ať je pod kartou hned vidět název i „Všechny projekty“.
+    sequence: { headline: 680, headlineStagger: 110, info: 980, touchInfo: 620, all: 180 },
+    cutFollow: 70,   // dotyk: vyhlazení výřezu loga za scrollem (časová konstanta, ms)
     core: {
       reach: 420,       // od jaké vzdálenosti (px od středu) tlačítko uhýbá
       calm: 60,         // pod touto vzdáleností už neuhýbá a jde spolehlivě kliknout
@@ -264,6 +266,7 @@
     return play;
   }
   const { motion, sequence } = CONFIG;
+  if (touch.matches) sequence.info = sequence.touchInfo;
   const up = [{ transform: `translateY(${motion.shift})`, opacity: 0 }, { transform: 'none', opacity: 1 }];
   const cardIn = reversible(prismWrap, [
     { transform: `scale(${CONFIG.card.startScale})`, opacity: 0 },
@@ -356,6 +359,58 @@
   function checkInfo() {
     if (infoBusy || infoShown === null) return;
     if (infoNodes().some(node => node.style.opacity !== '1')) settle(infoNodes(), true);
+  }
+
+  // Výřez loga na dotyku kreslí canvas: maska SVG přes celou obrazovku se na telefonu při každém kroku počítá znovu celá a seká.
+  // Stejný vzhled jako SVG: bílá plocha s tónem z levého dolního rohu a otvor ve tvaru loga.
+  const cut = svg && (() => {
+    const canvas = Object.assign(document.createElement('canvas'), { className: 'seq-mask seq-mask--cut' });
+    canvas.setAttribute('aria-hidden', 'true');
+    svg.after(canvas);
+    const context = canvas.getContext('2d');
+    const shapes = [...logo.children].map(node => {
+      if (node.tagName === 'path') return new Path2D(node.getAttribute('d'));
+      if (node.tagName === 'polygon') return new Path2D(`M${node.getAttribute('points')}Z`);
+      const path = new Path2D(), n = name => parseFloat(node.getAttribute(name)) || 0;
+      path.rect(n('x'), n('y'), n('width'), n('height'));
+      return path;
+    });
+    let k = 1, plane = '#FBFEFF';
+    return {
+      canvas,
+      size() {
+        k = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.2e6 / (W * H)));
+        canvas.width = Math.round(W * k); canvas.height = Math.round(H * k);
+        plane = context.createRadialGradient(0, canvas.height, 0, 0, canvas.height, 0.85 * Math.hypot(canvas.width, canvas.height) / Math.SQRT2);
+        [[0, '#E9EEF1'], [0.4, '#F1F5F7'], [1, '#FBFEFF']].forEach(([at, color]) => plane.addColorStop(at, color));
+      },
+      // s, x, y = měřítko a posun loga (px scény), alpha = síla otvoru
+      draw(s, x, y, alpha) {
+        const fillPlane = (mode, a) => { context.globalCompositeOperation = mode; context.globalAlpha = a; context.fillStyle = plane; context.fillRect(0, 0, canvas.width, canvas.height); };
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        fillPlane('copy', 1);
+        if (alpha <= 0) return;
+        context.globalCompositeOperation = 'destination-out';
+        context.setTransform(k * s, 0, 0, k * s, k * x, k * y);
+        shapes.forEach(shape => context.fill(shape));
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        if (alpha < 1) fillPlane('destination-over', 1 - alpha);
+      }
+    };
+  })();
+  const cutOn = () => Boolean(cut) && touch.matches && !reduced.matches;
+  // Poloha výřezu na dotyku: plynule dojíždí za scrollem (větší skok – kotva, návrat – převezme hned).
+  let cutAt = null, cutBusy = false;   // busy: výřez se právě hýbe (voda zatím stojí)
+  function stepCut(dt) {
+    if (!cutOn() || !near) { cutAt = null; cutBusy = false; return false; }
+    const u = -root.getBoundingClientRect().top / (H * K), gap = u - (cutAt ?? u);
+    const to = cutAt === null || Math.abs(gap) > 1 ? u : cutAt + gap * (1 - Math.exp(-dt / CONFIG.cutFollow));
+    const moving = Math.abs(u - to) > 0.0004;
+    if (to !== cutAt) scrollDirty = true;
+    cutAt = moving ? to : u;
+    const busy = moving && cutAt > T.maskStart;
+    if (busy !== cutBusy) { cutBusy = busy; updateFall(); }
+    return moving || logoOut.animation.playState === 'running' && (scrollDirty = true);
   }
 
   // ── Stav ─────────────────────────────────────────────────────────────────
@@ -485,6 +540,8 @@
       // Bod FOCUS zůstává na místě, takže na konci je logo přesně uprostřed.
       P = { x: W / 2 - s1 * (CENTER.x - FOCUS.x), y: H / 2 - s1 * (CENTER.y - FOCUS.y) };
       s0 = (Math.hypot(W, H) / 2 + Math.hypot(P.x - W / 2, P.y - H / 2)) / FOCUS_HALF * CONFIG.mask.coverMargin;
+      if (cutOn()) cut.size();
+      ['svg', 'cut', 'logo', 'alpha', 'mask', 'fill'].forEach(key => written.delete(key));   // po změně velikosti i přepnutí dotyk / myš znovu
     }
     timeline();
     fitHeadline();
@@ -571,10 +628,10 @@
 
   function render() {
     const top = root.getBoundingClientRect().top;
-    const u = -top / (H * K);
+    const u = cutOn() && cutAt !== null ? cutAt : -top / (H * K);
 
     // Příjezd na služby: nejdřív celá scéna i s vodou, pak postupně text a pak se odemkne scroll.
-    if (core && top <= H * CONFIG.revealAt) arrive();
+    if (core && top <= H * CONFIG.revealAt) { passed = true; arrive(); }
     else if (core && !jumping && layoutTop(root) - window.scrollY >= H * CONFIG.fallAt) conceal();
     if (fallScene && top <= H * CONFIG.fallAt) fallScene.start();
 
@@ -582,7 +639,7 @@
     if (svg) {
       const m = clamp01((u - T.maskStart) / CONFIG.scroll.mask);
       const f = clamp01((u - T.maskEnd) / CONFIG.scroll.logoFade);
-      put('svg', m > 0 ? 'visible' : 'hidden', v => { svg.style.visibility = v; });
+      put('svg', m > 0 ? 'visible' : 'hidden', v => { svg.style.visibility = cutOn() ? 'hidden' : v; cut.canvas.style.visibility = cutOn() ? v : 'hidden'; });
       // Společný header (site-header.css) se nad světlou plochou masky a portfolia invertuje.
       put('bar', near && m > 0, v => html.classList.toggle('site-bar-blend', v));
       put('past', f >= 1, v => { root.classList.toggle('is-past-services', v); updateFall(); });
@@ -597,6 +654,7 @@
           put('fill', m.toFixed(3), v => { fill.style.opacity = v; });
         } else {
           // Neviditelné logo se už nepřepočítává (maska se nepřekresluje).
+          const out = cutOn() ? logoOut.animation.effect.getComputedTiming().progress ?? 0 : 0;   // dozmizení loga (na SVG ho animuje CSS)
           if (alpha > 0) {
             let s, x, y;
             if (f <= 0) {
@@ -606,10 +664,14 @@
               s = s1 * (1 + (CONFIG.mask.fadeEndScale - 1) * easeOut(f));
               x = W / 2 - s * CENTER.x; y = H / 2 - s * CENTER.y;
             }
-            put('logo', `matrix(${s.toFixed(4)} 0 0 ${s.toFixed(4)} ${x.toFixed(2)} ${y.toFixed(2)})`, v => logo.setAttribute('transform', v));
-            put('alpha', alpha.toFixed(3), v => logo.setAttribute('opacity', v));
+            if (cutOn()) {
+              const shrink = s * (1 - CONFIG.card.logoOutScale) * out;
+              s -= shrink; x += shrink * CENTER.x; y += shrink * CENTER.y;
+              put('cut', [s.toFixed(4), x.toFixed(2), y.toFixed(2), (alpha * (1 - out)).toFixed(3)].join(' '), () => cut.draw(s, x, y, alpha * (1 - out)));
+            } else put('logo', `matrix(${s.toFixed(4)} 0 0 ${s.toFixed(4)} ${x.toFixed(2)} ${y.toFixed(2)})`, v => logo.setAttribute('transform', v));
+            if (!cutOn()) put('alpha', alpha.toFixed(3), v => logo.setAttribute('opacity', v));
           }
-          put('mask', alpha > 0, v => (v ? fill.setAttribute('mask', 'url(#seq-logo-mask)') : fill.removeAttribute('mask')));
+          if (!cutOn()) put('mask', alpha > 0, v => (v ? fill.setAttribute('mask', 'url(#seq-logo-mask)') : fill.removeAttribute('mask')));
           put('fill', '', v => { fill.style.opacity = v; });
         }
       }
@@ -751,7 +813,7 @@
     if (!fall || fallLoading) return;
     if (!window.WebGL2RenderingContext) { fallShown(); return; }
     fallLoading = true;
-    import('./fall-scene.bundle.js?v=47')
+    import('./fall-scene.bundle.js?v=48')
       .then(module => module.mountFallScene({ host: fall, stage }))
       .then(scene => { fallScene = scene; updateFall(); })
       .catch(error => { fallShown(); console.warn('Pád pod vodou: zůstává tmavé pozadí služeb.', error); });
@@ -759,7 +821,8 @@
   function updateFall() {
     if (!fall || !fallScene || !root.classList.contains('is-ice-gone')) return;
     root.classList.add('is-fall');
-    fallScene.setActive(near && !root.classList.contains('is-past-services'));
+    // Při skoku přes služby a dokud se na dotyku hýbe výřez loga, voda stojí – grafika telefonu patří pohybu.
+    fallScene.setActive(near && !jumping && !cutBusy && !root.classList.contains('is-past-services'));
     if (near && root.getBoundingClientRect().top <= H * CONFIG.fallAt) fallScene.start();   // scéna načtená až po příjezdu
   }
 
@@ -768,11 +831,11 @@
     frame = 0;
     const dt = Math.min(64, last ? now - last : 16);
     last = now;
-    const turning = stepTurn(dt);
+    const turning = stepTurn(dt), cutting = stepCut(dt);
     if (scrollDirty) { scrollDirty = false; render(); }
     // Po kliknutí kolečko přestane uhýbat a zůstane přesně tam, kde je (dotkne se ho ruka).
     const moving = !activated && !activating && stepDodge(dt);
-    if (moving || turning) request(); else last = 0;
+    if (moving || turning || cutting) request(); else last = 0;
   }
   function request() { if (!frame) frame = requestAnimationFrame(tick); }
 
@@ -808,7 +871,7 @@
         reveal();
       }, ms(CONFIG.revealDelay)));
   }
-  let entrance = [];
+  let entrance = [], passed = false;   // passed: uživatel už ve službách byl (ne jen odemčení kotvou / historií na začátku stránky)
   function conceal() {
     if (arriving) { arriving = false; if (!activated) activating = false; }
     if (!root.classList.contains('is-revealed')) return;
@@ -816,6 +879,13 @@
     entrance.forEach(animation => animation.cancel());
     entrance = [];
     stopFloat();
+    // Dotyk: i při dalším příchodu stránka končí na službách, dokud se jejich text celý neobjeví (zámek jako poprvé, bez brzdění prstu).
+    if (!touch.matches || !activated || !passed) return;
+    activated = passed = false;
+    root.classList.remove('is-activated');
+    root.classList.add('is-locked');
+    html.classList.add('seq-locked');
+    timeline();
   }
   function reveal() {
     if (root.classList.contains('is-revealed')) return; // kotva (#projekty, #kontakt) už sekvenci odemkla
@@ -866,7 +936,6 @@
     const target = document.querySelector(link.hash);
     if (!target) return;
     event.preventDefault();
-    if (!activated) { root.classList.add('is-revealed'); unlock(); }
     jumpTo(target);
   });
   // Posun na kotvu řídí DanekScroll (smooth-scroll.js): konec skoku je přesně onComplete / onCancel.
@@ -880,6 +949,7 @@
     return y;
   }
   function jumpTo(target) {
+    if (!activated) { root.classList.add('is-revealed'); unlock(); }
     const y = layoutTop(target);
     const done = () => { jumpDriven = false; endJump(); };
     jumping = jumpDriven = true;
@@ -912,7 +982,7 @@
   // zastavila u vstupu portfolia). Skok končí, jakmile se scroll zastaví.
   // jumpDriven: skok řídí jumpTo – scrollend (Chrome ho posílá po každém kroku) ani pauza ve scrollu ho neukončí.
   let jumping = false, jumpTimer = 0, jumpDriven = false;
-  const endJump = () => { if (jumpDriven) return; jumping = false; clearTimeout(jumpTimer); };
+  const endJump = () => { if (jumpDriven) return; const was = jumping; jumping = false; clearTimeout(jumpTimer); if (was) updateFall(); };
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a[href*="#"]');
     if (!link || event.button || !link.hash || link.origin !== location.origin || link.pathname !== location.pathname) return;

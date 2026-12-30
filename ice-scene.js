@@ -10,7 +10,7 @@
   const core = root?.querySelector('[data-seq-core]');
   if (!root || !host || !stage || !core || !window.WebGL2RenderingContext) return;
 
-  const mount = () => import('./ice-scene.bundle.js?v=41')
+  const mount = () => import('./ice-scene.bundle.js?v=42')
     .then(module => module.mountIceScene({ root, host, stage, core }))
     .catch(error => {
       console.warn('Ledová scéna: zůstává původní vzhled sekce.', error);

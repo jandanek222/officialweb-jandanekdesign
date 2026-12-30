@@ -486,7 +486,10 @@ class RaysPass extends Pass {
             }
             c /= w;
           }
-          gl_FragColor = vec4(c + texture2D(tRays, vUv).rgb, 1.0);
+          c += texture2D(tRays, vUv).rgb;
+          // telefon: jediný neplatný nebo přetečený pixel by záře (bloom) roztáhla do bílého záblesku přes celý obraz
+          if (!(c.r + c.g + c.b >= 0.0 && c.r + c.g + c.b < 400.0)) c = vec3(0.0);
+          gl_FragColor = vec4(c, 1.0);
         }`
     }));
   }

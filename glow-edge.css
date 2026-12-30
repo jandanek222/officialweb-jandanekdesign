@@ -47,6 +47,8 @@
   box-shadow: inset 0 max(3px, calc(6 * var(--edge-u))) max(2px, calc(4 * var(--edge-u))) 0 rgb(251 254 255);
   mix-blend-mode: plus-lighter;
 }
+/* Telefon a tablet: bílá linka bez prolínání – na bílé skoro stejná, ale nad běžící 3D scénou neproblikne bílou září. */
+@media (pointer: coarse) { .glow-edge__fx::before { mix-blend-mode: normal; } }
 /* Světelný bod pod nitrem: vidět je jen jeho vnější polovina u obrysu. */
 .glow-edge__spot {
   left: 0; top: 0; z-index: -3;
