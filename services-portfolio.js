@@ -785,17 +785,23 @@
         reveal();
       }, ms(CONFIG.revealDelay)));
   }
-  let entrance = [], passed = false;   // passed: uživatel už ve službách byl (ne jen odemčení kotvou / historií na začátku stránky)
+  // passed: uživatel už ve službách byl nebo se dotkl stránky (do té doby odemčení kotvou / historií platí – poloha se teprve obnovuje);
+  // turnNo: číslo nástupu – konec a pojistka staršího nástupu nesmí odemknout scroll, když se uživatel mezitím vrátil nahoru.
+  let entrance = [], passed = false, turnNo = 0;
+  window.addEventListener('touchstart', () => { passed = true; }, { once: true, passive: true });
   function conceal() {
-    if (arriving) { arriving = false; if (!activated) activating = false; }
-    if (!root.classList.contains('is-revealed')) return;
-    root.classList.remove('is-revealed');
-    entrance.forEach(animation => animation.cancel());
-    entrance = [];
-    stopFloat();
+    arriving = false;
+    if (!activated) activating = false;
+    if (root.classList.contains('is-revealed')) {
+      turnNo++;
+      root.classList.remove('is-revealed');
+      entrance.forEach(animation => animation.cancel());
+      entrance = [];
+      stopFloat();
+    }
     // Dotyk: i při dalším příchodu stránka končí na službách, dokud se jejich text celý neobjeví (zámek jako poprvé, bez brzdění prstu).
-    if (!touch.matches || !activated || !passed) return;
-    activated = passed = false;
+    if (!touch.matches || !activated || !passed || window.DanekNavigation?.restoring) return;
+    activated = false;
     root.classList.remove('is-activated');
     root.classList.add('is-locked');
     html.classList.add('seq-locked');
@@ -820,8 +826,9 @@
     const end = services + (items.length - 1) * motion.stagger + duration;
     if (activated) return;
     // Scroll se odemkne až po doběhnutí celé sekvence.
-    Promise.all(entrance.map(animation => animation.finished.catch(() => {}))).then(unlock);
-    setTimeout(unlock, ms(end) + 2000); // pojistka, kdyby animace neproběhla
+    const turn = turnNo, open = () => { if (turn === turnNo) unlock(); };
+    Promise.all(entrance.map(animation => animation.finished.catch(() => {}))).then(open);
+    setTimeout(open, ms(end) + 2000); // pojistka, kdyby animace neproběhla
   }
   function unlock() {
     if (activated) return;
