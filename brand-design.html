@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="cs" class="portfolio-document" data-nav-style="diagonal">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net; font-src 'self' https://use.typekit.net; img-src 'self' data: blob: https://p.typekit.net; media-src 'self'; connect-src 'self' blob: https://formsubmit.co; frame-src https://www.youtube-nocookie.com; form-action https://formsubmit.co; object-src 'none'; base-uri 'self'">
+  <style id="page-navigation-critical">
+/* Vloženo přímo do head obou stránek; krytí je omezené na viewport. */
+html.has-page-navigation { background: #000609; }
+html.has-page-navigation::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483600;
+  background-color: rgba(0, 6, 9, 0);
+  visibility: hidden;
+  pointer-events: none;
+  transition: background-color 440ms cubic-bezier(.4, 0, .2, 1), backdrop-filter 440ms, -webkit-backdrop-filter 440ms, visibility 0s 440ms;
+}
+html.is-nav-leaving::after, html.is-nav-covered::after, html.is-nav-revealing::after {
+  visibility: visible;
+  pointer-events: auto;
+}
+html.is-nav-leaving::after, html.is-nav-covered::after {
+  background-color: #000609;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition-delay: 0s;
+}
+html.is-nav-covered::after { transition: none; }
+html.is-nav-revealing::after {
+  background-color: rgba(0, 6, 9, 0);
+  -webkit-backdrop-filter: blur(0px);
+  backdrop-filter: blur(0px);
+  transition: background-color 620ms cubic-bezier(.16, 1, .3, 1), backdrop-filter 620ms, -webkit-backdrop-filter 620ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.has-page-navigation::after { transition: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+  </style>
+  <script src="page-navigation.js?v=140"></script>
+  <style id="service-page-critical">
+    /* Header a texty hero čekají na svůj nástup (service-page.js); pojistka níže. */
+    html.svc-entering :is(.site-bar, [data-svc-enter]) { opacity: 0; }
+  </style>
+  <script>
+    // Přechod gradientem a nástup hero jen s JS a bez omezeného pohybu (service-page.js).
+    (() => {
+      const root = document.documentElement;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      root.classList.add('svc-live', 'svc-entering');
+      setTimeout(() => {
+        root.classList.remove('svc-entering');
+        if (!window.DanekServicePage) root.classList.remove('svc-live');
+      }, 4000);
+    })();
+  </script>
+  <link rel="icon" href="images/shared/favicons/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="96x96" href="images/shared/favicons/favicon-96.png">
+  <link rel="icon" type="image/svg+xml" href="images/shared/favicons/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/shared/favicons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#000609">
+  <title>Brand design | Jan Daněk</title>
+  <meta name="description" content="Přetvořím hodnoty a osobnost vaší značky ve vizuální jazyk. Logo, logomanuál i celá vizuální identita. Jan Daněk — brand designer.">
+  <link rel="canonical" href="https://jandanekdesign.com/brand-design">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:site_name" content="Jan Daněk">
+  <meta property="og:title" content="Brand design | Jan Daněk">
+  <meta property="og:description" content="Přetvořím hodnoty a osobnost vaší značky ve vizuální jazyk. Logo, logomanuál i celá vizuální identita. Jan Daněk — brand designer.">
+  <meta property="og:url" content="https://jandanekdesign.com/brand-design">
+  <meta property="og:image" content="https://jandanekdesign.com/images/socials/og-homepage.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jan Daněk | Brand designer">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Brand design | Jan Daněk">
+  <meta name="twitter:description" content="Přetvořím hodnoty a osobnost vaší značky ve vizuální jazyk. Logo, logomanuál i celá vizuální identita. Jan Daněk — brand designer.">
+  <meta name="twitter:image" content="https://jandanekdesign.com/images/socials/og-homepage.png">
+  <meta name="twitter:image:alt" content="Jan Daněk | Brand designer">
+  <link rel="stylesheet" type="text/css" href="styly2.css?v=179">
+  <link rel="stylesheet" href="ambient-light.css?v=83">
+  <link rel="stylesheet" href="https://use.typekit.net/ykr2zxb.css">
+  <link rel="stylesheet" href="glow-edge.css?v=17">
+  <link rel="stylesheet" href="services-portfolio.css?v=89">
+  <link rel="stylesheet" href="service-page.css?v=40">
+  <script src="ambient-light.js?v=61" defer></script>
+  <script src="smooth-scroll.js?v=119" defer></script>
+  <script src="motion-core.js?v=92" defer></script>
+  <script src="cta-slideshow.js?v=86" defer></script>
+  <script src="glow-edge.js?v=2" defer></script>
+  <script src="services-portfolio.js?v=131" defer></script>
+  <script src="site-header.js?v=34" defer></script>
+  <script src="vendor/gsap/gsap.min.js?v=3.15.1" defer></script>
+  <script src="vendor/gsap/ScrollTrigger.min.js?v=3.15.1" defer></script>
+  <script src="service-page.js?v=20" defer></script>
+  <script src="page-motion.js?v=16" defer></script>
+  <script src="site-sections.js?v=7" defer></script>
+  <link rel="stylesheet" href="site-header.css?v=33">
+  <link rel="stylesheet" href="site-basics.css?v=157">
+</head>
+<body class="carousel-page has-footer-logo service-page" data-nav-key="branding">
+  <header class="site-bar" data-site-bar>
+    <a class="site-bar__home" href="/" aria-label="Jan Daněk – úvodní stránka"><img class="site-bar__logo" src="images/homepage/header/logo-black.gif" alt="Jan Daněk" width="201" height="60"></a>
+  </header>
+  <main id="hlavni-obsah" tabindex="-1">
+    <!-- Hero → přechod gradientem → text o AI (service-page.js). Ilustrace hero zatím není. -->
+    <section class="svc-intro" aria-labelledby="svc-title" data-svc-intro>
+      <div class="svc-intro__stage" data-svc-stage>
+        <div class="svc-intro__hero" data-svc-hero>
+          <div class="svc-intro__copy">
+            <h1 class="svc-intro__title" id="svc-title" data-svc-enter>Vaší značce nestačí jen jméno. Musí mít i <span class="text-gradient">tvář</span>, kterou si lidé zapamatují.</h1>
+            <p class="svc-intro__lead" data-svc-enter>Přetvořím hodnoty a osobnost vaší značky ve vizuální jazyk, který vás bude reprezentovat.</p>
+          </div>
+          <div class="svc-intro__media" data-svc-media aria-hidden="true">
+            <video class="svc-intro__video" src="images/branding/brand-animation.mp4" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback preload="auto" tabindex="-1"></video>
+          </div>
+        </div>
+        <div class="svc-intro__band" aria-hidden="true"></div>
+        <div class="svc-claim">
+          <h2 class="svc-claim__title" data-svc-claim-title>Váš brand nepotřebuje další <span class="text-gradient">AI promo</span> do počtu, potřebuje kvalitu, která se jako jediná počítá.</h2>
+          <p class="svc-claim__text" data-svc-claim-text>V dnešní době si díky AI může logo, plakát, post na sociální sítě nebo reklamu vytvořit každý. Ale otázka je, zda přinese stejné výsledky jako práce od designéra. AI nezná vaši cílovou skupinu, neví, jak chcete brand komunikovat, a nedokáže chápat, proč věci jsou tak, jak jsou. A i kdybyste dali 50stránkový brief, kde bude vše popsané, tak AI nemá cit pro detail, historii grafického designu má nastudovanou jen z teorie a hlavně nedokáže cítit. Cítit, jaký pocit má výsledek vyvolat.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="svc-flow">
+      <section class="svc-section svc-steps-section" aria-labelledby="svc-steps-title">
+        <h2 class="svc-heading" id="svc-steps-title">Jak probíhá spolupráce?</h2>
+        <ol class="svc-steps" data-svc-steps>
+          <li class="svc-step" data-glow-edge="static">
+            <h3 class="svc-step__title">Analýza a zadání</h3>
+            <p class="svc-step__text">Nejdřív si ujasníme, koho chcete oslovit, jaké hodnoty za vaší značkou stojí a jak má na lidi působit. Projdeme si ukázky toho, co se vám líbí a proč. Domluvíme se také na rozsahu práce. Můžeme vytvořit logo s logomanuálem nebo navrhnout celou vizuální identitu.</p>
+            <span class="svc-step__number" aria-hidden="true">01</span>
+          </li>
+          <li class="svc-step" data-glow-edge="static">
+            <h3 class="svc-step__title">Moodboard a první návrhy</h3>
+            <p class="svc-step__text">Připravím moodboard s ukázkami barev, písma a obrazů, na kterých si společně ověříme vizuální směr. Pak se pustím do skic a představím vám první návrhy loga v kombinaci s písmem a barevnou paletou. Společně vybereme návrh, který nejlépe vystihuje vaši značku a osloví lidi, pro které ho tvoříme.</p>
+            <span class="svc-step__number" aria-hidden="true">02</span>
+          </li>
+          <li class="svc-step" data-glow-edge="static">
+            <h3 class="svc-step__title">Dopracování návrhu</h3>
+            <p class="svc-step__text">Vybraný návrh dotáhnu do detailu. Doladím tvary a proporce loga a ověřím, že zůstává čitelné i v malé velikosti. Podle domluveného rozsahu pak připravím logomanuál a zpracuji další výstupy, na kterých jsme se dohodli.</p>
+            <span class="svc-step__number" aria-hidden="true">03</span>
+          </li>
+          <li class="svc-step" data-glow-edge="static">
+            <h3 class="svc-step__title">Předání podkladů a licencí</h3>
+            <p class="svc-step__text">Na závěr vám předám všechny domluvené výstupy ve formátech pro tisk i web. Součástí předání budou také sjednané licence a přehled souborů, abyste věděli, po kterém sáhnout, když posíláte logo do tiskárny nebo ho chcete použít na webu.</p>
+            <span class="svc-step__number" aria-hidden="true">04</span>
+          </li>
+        </ol>
+        <div class="svc-dots" aria-label="Kroky spolupráce">
+          <button class="svc-dot" type="button" aria-label="Krok 1" aria-current="true" data-svc-dot></button>
+          <button class="svc-dot" type="button" aria-label="Krok 2" aria-current="false" data-svc-dot></button>
+          <button class="svc-dot" type="button" aria-label="Krok 3" aria-current="false" data-svc-dot></button>
+          <button class="svc-dot" type="button" aria-label="Krok 4" aria-current="false" data-svc-dot></button>
+        </div>
+      </section>
+
+      <section class="svc-section svc-tools-section" aria-labelledby="svc-tools-title">
+        <h2 class="svc-tools__title" id="svc-tools-title">Technologie</h2>
+        <ul class="svc-tools">
+          <li><img src="images/branding/figma.svg" alt="Figma" width="158" height="154" loading="lazy" decoding="async"></li>
+          <li><img src="images/branding/photoshop.svg" alt="Adobe Photoshop" width="158" height="154" loading="lazy" decoding="async"></li>
+          <li><img src="images/branding/llustrator.svg" alt="Adobe Illustrator" width="158" height="154" loading="lazy" decoding="async"></li>
+          <li><img src="images/branding/lightroom.svg" alt="Adobe Lightroom" width="157" height="153" loading="lazy" decoding="async"></li>
+          <li><img src="images/branding/higgsfield.svg" alt="Higgsfield" width="157" height="153" loading="lazy" decoding="async"></li>
+          <li><img src="images/branding/firefly.svg" alt="Adobe Firefly" width="159" height="153" loading="lazy" decoding="async"></li>
+        </ul>
+      </section>
+
+      <!-- 3D portfolio (services-portfolio.js, jen portfolio): projekty z oboru Brand design. -->
+      <section class="seq seq--dark" aria-label="Vybrané projekty" data-seq data-seq-projects="va zd medusa jw">
+        <div class="seq__stage" tabindex="-1" data-seq-stage>
+          <div class="seq-portfolio" data-seq-portfolio>
+          <p class="seq-portfolio__headline" aria-hidden="true" data-seq-headline>Design, který mění klima</p>
+          <div class="seq-prism-wrap" data-seq-prism-wrap>
+            <div class="seq-prism" data-seq-prism></div>
+          </div>
+          <div class="seq-portfolio__info" data-seq-info>
+            <div aria-live="polite" data-seq-swap>
+              <h2 class="seq-portfolio__title" data-seq-title></h2>
+              <ul class="seq-portfolio__tags" aria-label="Zaměření projektu" data-seq-tags></ul>
+            </div>
+          </div>
+          <div class="seq-portfolio__all" data-seq-all>
+            <a class="seq-all swap-button" href="/projekty">
+              <span class="swap-button__ball swap-button__ball--lead" aria-hidden="true">
+                <svg focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="swap-button__label">Všechny projekty</span>
+              <span class="swap-button__ball swap-button__ball--tail" aria-hidden="true">
+                <svg focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <span class="seq__anchor" id="projekty" data-seq-anchor></span>
+    </section>
+    </div>
+
+    <section class="contact-section page-frame" id="kontakt" aria-labelledby="contact-title">
+      <div class="contact-layout contact-layout--steps" data-glow-edge="static">
+        <div class="contact-content">
+          <div class="contact-head">
+            <h2 class="contact-title" id="contact-title">Váš projekt začíná tady.</h2>
+            <div class="contact-progress" role="progressbar" aria-label="Vyplnění poptávky" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-contact-progress>
+              <svg viewBox="0 0 48 48" focusable="false" aria-hidden="true">
+                <circle class="contact-progress__track" cx="24" cy="24" r="22.5"/>
+                <circle class="contact-progress__bar" cx="24" cy="24" r="22.5" pathLength="100" data-contact-bar/>
+              </svg>
+              <span class="contact-progress__value" aria-hidden="true" data-contact-percent>0&nbsp;%</span>
+            </div>
+          </div>
+          <!-- Po prvním odeslání potvrďte aktivační e-mail FormSubmit. -->
+          <form class="contact-form" id="contact-form" action="https://formsubmit.co/design.danek@gmail.com" method="POST" accept-charset="UTF-8" aria-labelledby="contact-title" aria-describedby="contact-privacy" novalidate>
+            <input type="hidden" name="_subject" value="Nová poptávka z portfolia | Jan Daněk">
+            <input type="hidden" name="_template" value="table">
+            <input type="hidden" name="_url" data-contact-url disabled>
+            <div class="contact-form__trap" aria-hidden="true">
+              <label for="contact-website">Toto pole nevyplňujte</label>
+              <input id="contact-website" type="text" name="_honey" tabindex="-1" autocomplete="off">
+            </div>
+            <!-- Kroky leží přes sebe: výška bloku je stejná ve všech krocích, tlačítka neskáčou. -->
+            <div class="contact-steps">
+              <div class="contact-step is-active" role="radiogroup" aria-labelledby="contact-q1" data-contact-step>
+                <p class="contact-question" id="contact-q1" tabindex="-1">S čím Vám mohu pomoci?</p>
+                <div class="contact-options">
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Služba" value="Brand design"><span class="contact-option__face">Brand design</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Služba" value="UX/UI design"><span class="contact-option__face">UX/UI design</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Služba" value="Motion design"><span class="contact-option__face">Motion design</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Služba" value="Něco jiného"><span class="contact-option__face">Něco jiného</span></label>
+                </div>
+              </div>
+              <div class="contact-step" role="radiogroup" aria-labelledby="contact-q2" data-contact-step>
+                <p class="contact-question" id="contact-q2" tabindex="-1">Jaká je vaše cenová představa?</p>
+                <div class="contact-options">
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Cenová představa" value="Do 10 000 Kč"><span class="contact-option__face">Do 10&nbsp;000&nbsp;Kč</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Cenová představa" value="Do 25 000 Kč"><span class="contact-option__face">Do 25&nbsp;000&nbsp;Kč</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Cenová představa" value="Do 50 000 Kč"><span class="contact-option__face">Do 50&nbsp;000&nbsp;Kč</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Cenová představa" value="Více než 50 000 Kč"><span class="contact-option__face">Více než 50&nbsp;000&nbsp;Kč</span></label>
+                </div>
+              </div>
+              <div class="contact-step" role="radiogroup" aria-labelledby="contact-q3" data-contact-step>
+                <p class="contact-question" id="contact-q3" tabindex="-1">Očekávaný deadline?</p>
+                <div class="contact-options">
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Deadline" value="Do dvou týdnů"><span class="contact-option__face">Do dvou týdnů</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Deadline" value="Do měsíce"><span class="contact-option__face">Do měsíce</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Deadline" value="Do dvou měsíců"><span class="contact-option__face">Do dvou měsíců</span></label>
+                  <label class="contact-option"><input class="contact-option__input carousel-sr-only" type="radio" name="Deadline" value="Dokud práce nebude perfektní"><span class="contact-option__face">Dokud práce nebude perfektní</span></label>
+                </div>
+              </div>
+              <div class="contact-step" data-contact-step>
+                <label class="contact-question" for="contact-email">Zadejte svůj e-mail</label>
+                <div class="contact-email">
+                  <input id="contact-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="jmeno@email.cz" maxlength="254" required>
+                </div>
+              </div>
+              <div class="contact-step" data-contact-step>
+                <p class="contact-question" tabindex="-1">Brzy se Vám ozvu.</p>
+              </div>
+            </div>
+            <p class="contact-privacy" id="contact-privacy">Vaše údaje použiji k vyřízení poptávky a domluvě spolupráce. Formulář doručuje služba FormSubmit. Podrobnosti najdete v <a href="/ochrana-osobnich-udaju">informacích o zpracování osobních údajů</a>.</p>
+            <div class="contact-form__actions">
+              <button class="contact-back swap-button" type="button" data-contact-back hidden>
+                <span class="swap-button__ball swap-button__ball--lead" aria-hidden="true">
+                  <svg focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="swap-button__label">Zpět</span>
+                <span class="swap-button__ball swap-button__ball--tail" aria-hidden="true">
+                  <svg focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </button>
+              <button class="showcase-button contact-submit" type="submit" data-contact-submit>
+                <span class="button-face">
+                  <span class="contact-submit__label" data-contact-label aria-live="polite"><span>Další</span></span>
+                  <span class="showcase-button__arrow" aria-hidden="true">
+                    <svg class="button-arrow__icon--main" focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <!-- Po odeslání se šipka přetvoří ve fajfku (stejná skladba příkazů cesty). -->
+                      <path d="M6 18L18 6M7 6L18 6L18 17" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" values="M6 18L18 6M7 6L18 6L18 17;M9.5 17L19 7.5M5 12.5L9.5 17L19 7.5" dur="0.9s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 1 0.3 1" data-contact-check/></path>
+                    </svg>
+                    <svg class="button-arrow__icon--copy" focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                </span>
+              </button>
+              <p class="contact-form__status" role="status" aria-live="polite" data-contact-status hidden></p>
+            </div>
+          </form>
+          <ul class="contact-info" aria-label="Kontakt">
+            <li><a href="mailto:design.danek@gmail.com">design.danek@gmail.com</a></li>
+            <li><a href="tel:+420735875535">+420 735 875 535</a></li>
+            <li>Česká republika, Olomouc</li>
+          </ul>
+        </div>
+        <figure class="contact-visual" data-image-motion>
+          <div class="motion-image__surface">
+            <video data-cta-video data-src="images/homepage/cta/cta-video.mp4" muted loop playsinline preload="auto" disablepictureinpicture
+              aria-label="Ukázky vizuální tvorby a práce s logem Daněk"></video>
+          </div>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer site-footer--glow" id="paticka">
+    <div class="ambient-light ambient-light--footer" data-ambient-light aria-hidden="true"></div>
+		<div class="footerContainer page-frame">
+      <nav class="footer-columns" aria-label="Navigace v patičce">
+        <div class="footer-column">
+          <h2 class="footer-column__title">Navigace</h2>
+          <ul class="footer-column__links">
+            <li><a href="/" data-page-transition>Domů</a></li>
+            <li><a href="/projekty" data-page-transition>Projekty</a></li>
+            <li><a href="/#kontakt" data-page-transition>Kontakt</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h2 class="footer-column__title"><a href="/#sluzby" data-page-transition>Služby</a></h2>
+          <ul class="footer-column__links">
+            <li><a href="#hlavni-obsah" data-scroll-top aria-current="page">Brand design</a></li>
+            <li><a href="/ux-ui-design" data-page-transition>UX/UI design</a></li>
+            <li><a href="/motion-design" data-page-transition>Motion design</a></li>
+            <li><a href="/vibe-coding" data-page-transition>Vibe coding</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h2 class="footer-column__title">Právní informace</h2>
+          <ul class="footer-column__links">
+            <li><a href="/ochrana-osobnich-udaju" data-page-transition>Ochrana osobních údajů</a></li>
+            <li><a href="/podminky-uzivani" data-page-transition>Podmínky užívání</a></li>
+            <li><a href="/ochrana-osobnich-udaju#cookies" data-cookie-settings aria-haspopup="dialog">Cookies</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h2 class="footer-column__title">Fakturace</h2>
+          <ul class="footer-column__links">
+            <li><span class="footer-column__text">Jan Daněk</span></li>
+            <li><span class="footer-column__text">IČO: 29528950</span></li>
+            <li><span class="footer-column__text">Sídlo: Polní&nbsp;1935/9, 792&nbsp;01&nbsp;Bruntál</span></li>
+            <li><span class="footer-column__text footer-column__note">Fyzická osoba podnikající dle živnostenského zákona</span></li>
+          </ul>
+        </div>
+      </nav>
+			<div class="footerbottom">
+        <ul class="footer-social" aria-label="Sociální sítě">
+          <li><a href="https://www.behance.net/jandank" target="_blank" rel="noopener noreferrer" aria-label="Behance (otevře se v nové záložce)"><img src="images/homepage/social/homepage-footer-behance.svg" width="24" height="24" alt="" loading="lazy" decoding="async"></a></li>
+          <li><a href="https://www.instagram.com/_danek.design/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (otevře se v nové záložce)"><img src="images/homepage/social/homepage-footer-instagram.svg" width="24" height="24" alt="" loading="lazy" decoding="async"></a></li>
+        </ul>
+        <p class="footer-copy">Copyright &copy; 2026; Designed by Jan Daněk</p>
+        <button class="footer-top swap-button" type="button" data-scroll-top>
+          <span class="swap-button__ball swap-button__ball--lead" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="swap-button__label">Zpátky nahoru</span>
+          <span class="swap-button__ball swap-button__ball--tail" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+			</div>
+		</div>
+		<div class="site-footer__art">
+			<div class="page-frame site-footer__logo-frame">
+				<img class="site-footer__logo" src="images/logosw.png" width="4038" height="1056" alt="Jan Daněk" loading="lazy" decoding="async">
+			</div>
+		</div>
+	</footer>
+</body>
+</html>

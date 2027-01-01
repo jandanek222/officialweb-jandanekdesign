@@ -1,4 +1,4 @@
-/* Všechny práce: oblouk karet (prace.html, prace.css). Každá práce je v kruhu jen jednou.
+/* Všechny práce: oblouk karet (projekty.html, prace.css). Každá práce je v kruhu jen jednou.
    Karta nahoře je největší, k bokům se karty zmenšují a houstnou; na spodku (pod přechodem)
    karta přeskočí z jednoho konce oblouku na druhý. Nástup podle reference: karty se po jedné
    vynoří ze středu (zúžené) a letí na místo, oblouk se přitom rozpíná; pak se pomalu nonstop
@@ -10,25 +10,25 @@
 
   const P = 'images/projects/projects-';
   const CATALOG = [
-    { title: 'Medusa', tags: ['Brand design', 'UX/UI design', 'AI vizualizace', 'Motion design'], url: 'medusa.html', logo: `${P}medusa-03.svg`, bg: '#ce2e99', media: [`${P}medusa-01.avif`, `${P}medusa-02.avif`],
+    { title: 'Medusa', tags: ['Brand design', 'UX/UI design', 'AI vizualizace', 'Motion design'], url: '/medusa', logo: `${P}medusa-03.svg`, bg: '#ce2e99', media: [`${P}medusa-01.avif`, `${P}medusa-02.avif`],
       desc: 'Medusa je zahraniční značka zaměřená na prémiovou filtrovanou vodu pocházející z oblasti Havajských ostrovů.' },
-    { title: 'Florián & partneři', tags: ['UX/UI design', 'Redesign'], url: 'florian.html', media: [1, 2, 3, 4].map(i => `${P}florian-0${i}.avif`),
+    { title: 'Florián & partneři', tags: ['UX/UI design', 'Redesign'], url: '/florian', media: [1, 2, 3, 4].map(i => `${P}florian-0${i}.avif`),
       desc: 'Florián & partneři je česká realitní a finanční společnost, která se zaměřuje na prodej a nákup nemovitostí, zprostředkování hypoték, pojištění a investiční poradenství.' },
-    { title: 'Výdejní-Automaty.com', tags: ['Brand design', 'UX/UI design', 'Redesign', 'Motion design'], url: 'va.html', logo: 'images/projects/valogo.svg', bg: '#2a2d42', media: [1, 2, 3, 4, 5].map(i => `${P}va-0${i}.avif`),
+    { title: 'Výdejní-Automaty.com', tags: ['Brand design', 'UX/UI design', 'Redesign', 'Motion design'], url: '/vydejni-automaty', logo: 'images/projects/valogo.svg', bg: '#2a2d42', media: [1, 2, 3, 4, 5].map(i => `${P}va-0${i}.avif`),
       desc: 'Výdejní-Automaty.com je česká společnost specializující se na prodej, pronájem a servis výdejních a prodejních automatů.' },
-    { title: 'THE OFF.', tags: ['Brand design', 'UX/UI design', 'AI vizualizace'], url: 'theoff.html', logo: `${P}theoff-01.svg`, bg: '#000000', media: [2, 3, 4, 5].map(i => `${P}theoff-0${i}.avif`),
+    { title: 'THE OFF.', tags: ['Brand design', 'UX/UI design', 'AI vizualizace'], url: '/the-off', logo: `${P}theoff-01.svg`, bg: '#000000', media: [2, 3, 4, 5].map(i => `${P}theoff-0${i}.avif`),
       desc: 'THE OFF. je můj autorský koncept streetwear značky.' },
-    { title: 'Tokio', tags: ['Motion design'], url: 'tokio.html', video: 'video/video0001.mp4',
+    { title: 'Tokio', tags: ['Motion design'], url: '/tokio', video: 'video/video0001.mp4',
       desc: 'Informační animace o Tokiu vznikla jako školní projekt.' },
-    { title: 'Jwood Design', tags: ['Brand design', 'Redesign'], url: 'jw.html', logo: `${P}jwood-05.svg`, bg: '#332f31', media: [1, 2, 3, 4].map(i => `${P}jwood-0${i}.avif`),
+    { title: 'Jwood Design', tags: ['Brand design', 'Redesign'], url: '/jwood-design', logo: `${P}jwood-05.svg`, bg: '#332f31', media: [1, 2, 3, 4].map(i => `${P}jwood-0${i}.avif`),
       desc: 'Tato nezávislá designová studie zkoumá možnosti vizuální identity značky Jwood Design z pohledu jejího vztahu k přírodnímu materiálu.' },
-    { title: 'Babit', tags: ['UX/UI design'], url: 'babit.html', media: [1, 2, 3].map(i => `${P}babit-0${i}.avif`),
+    { title: 'Babit', tags: ['UX/UI design'], url: '/babit', media: [1, 2, 3].map(i => `${P}babit-0${i}.avif`),
       desc: 'Komunitní péče Babit s.r.o. je registrované zdravotnické zařízení poskytující individuální péči porodní asistentky a podporu ženám v průběhu mateřství.' },
-    { title: 'Hamé džem — Jahoda', tags: ['Brand design', 'Redesign', 'Ilustrace'], url: 'hame.html', media: [`${P}hame-01.avif`],
+    { title: 'Hamé džem — Jahoda', tags: ['Brand design', 'Redesign', 'Ilustrace'], url: '/hame', media: [`${P}hame-01.avif`],
       desc: 'Tato nezávislá studie obalového designu představuje autorské pojetí etikety jahodového džemu značky Hamé.' },
-    { title: 'Býci nesnáší červenou barvu?', tags: ['Motion design'], url: 'byci.html', video: 'video/video0002.mp4',
+    { title: 'Býci nesnáší červenou barvu?', tags: ['Motion design'], url: '/byci', video: 'video/video0002.mp4',
       desc: 'Proč se při představě býka každému vybaví červená látka? Touto otázkou začíná krátká informační animace.' },
-    { title: 'ZD Autoservis', tags: ['Brand design', 'Redesign', 'AI vizualizace'], url: 'zd.html', logo: `${P}zd-01.svg`, bg: '#0e0111', media: [2, 3, 4, 5].map(i => `${P}zd-0${i}.avif`),
+    { title: 'ZD Autoservis', tags: ['Brand design', 'Redesign', 'AI vizualizace'], url: '/zd-autoservis', logo: `${P}zd-01.svg`, bg: '#0e0111', media: [2, 3, 4, 5].map(i => `${P}zd-0${i}.avif`),
       desc: 'Tato nezávislá designová studie představuje autorské pojetí vizuální identity společnosti Žák Autoservis, která později změnila svůj název na ZD Autoservis.' }
   ];
 
@@ -339,7 +339,7 @@
   });
 
   // Nástup stránky (jako hero homepage): header shora → tlačítka třídění po jednom → název po slovech,
-  // obory a popis; karty letí podle CONFIG.intro. Do té doby prvky skrývá html.works-entering (prace.html).
+  // obory a popis; karty letí podle CONFIG.intro. Do té doby prvky skrývá html.works-entering (projekty.html).
   // Příchod přechodem z jiné stránky začne, až odjedou modré pásy.
   function enter() {
     if (!reduce && document.visibilityState === 'visible') {

@@ -194,13 +194,16 @@
 })();
 
 /* Plynulý přechod z homepage na publikované případové studie.
-   Zůstává běžná navigace dokumentů, historie i lokální otevření souborů. */
+   Zůstává běžná navigace dokumentů i historie. */
 (() => {
   'use strict';
+  // Adresy jsou bez .html (GitHub Pages je umí samy): kdo přijde starým odkazem /medusa.html nebo /index.html, uvidí čistou.
+  if (/\.html$/.test(location.pathname) && location.protocol !== 'file:')
+    history.replaceState(history.state, '', location.pathname.replace(/^\/+/, '/').replace(/(index)?\.html$/, '') + location.search + location.hash);
   const root = document.documentElement;
   const key = 'danek-page-transition-v1';
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const destinations = new Set(['medusa.html', 'florian.html', 'va.html', 'theoff.html', 'tokio.html', 'jw.html', 'babit.html', 'hame.html', 'byci.html', 'zd.html', 'branding.html', 'ux-ui-design.html', 'motion-design.html', 'vibe-coding.html', 'prace.html', 'soukromi.html', 'podminky.html', 'index.html']
+  const destinations = new Set(['/medusa', '/florian', '/vydejni-automaty', '/the-off', '/tokio', '/jwood-design', '/babit', '/hame', '/byci', '/zd-autoservis', '/brand-design', '/ux-ui-design', '/motion-design', '/vibe-coding', '/projekty', '/ochrana-osobnich-udaju', '/podminky-uzivani', '/']
     .map(name => new URL(name, window.location.href).href));
   const classes = ['is-nav-covered', 'is-nav-leaving', 'is-nav-revealing', 'is-nav-clear'];
   let arriving = false, leaving = false, timer = 0, guard = 0, bandsIn = false;

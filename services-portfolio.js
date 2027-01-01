@@ -21,8 +21,10 @@
       hold: 0.2,           // zastavení v čelní pozici (≈ jedno krátké potažení kolečkem)
       rotate: 1.05,        // jedna rotace o 90° na další projekt
       endHold: 0.2,        // zastavení posledního projektu před uvolněním sekce
-      touchHold: 2.2,    // dotyk: jak dlouho scéna po příjezdu karty stojí, než scroll pokračuje (homepage) – karta, název i tlačítko se stihnou objevit
-      mobileScale: 0.75    // mobil (≤ 600 px): všechny výše uvedené délky scrollu × 0,75
+      touchHold: 2.2,      // telefon: jak dlouho scéna po příjezdu karty stojí, než scroll pokračuje (homepage) – karta, název i tlačítko se stihnou objevit
+      tabletHold: 0.2,     // tablet: totéž – poptávka se ukáže po jednom potažení
+      mobileScale: 0.75,   // mobil (≤ 600 px): všechny výše uvedené délky scrollu × 0,75
+      tabletScale: 0.85    // tablet (dotyk nad 600 px): totéž × 0,85
     },
     // Přechod služby → carousel (podle videa „Expanding panel“): služby odjíždějí nahoru přesně se scrollem, pod nimi
     // pokračuje tma a z ní uprostřed roste zaoblený panel v barvě další sekce, až vyplní celou obrazovku.
@@ -87,16 +89,16 @@
   // jinak výběr homepage.
   const IMAGE_DIR = 'images/homepage/work';
   const CATALOG = {
-    va: { title: 'Výdejní-Automaty.com', categories: ['Brand design', 'UX/UI design', 'Redesign'], image: 'homapage-work-01', video: '', url: 'va.html' },
-    florian: { title: 'Florián & partneři', categories: ['UX/UI design', 'Redesign'], image: 'homapage-work-02', video: '', url: 'florian.html' },
-    hame: { title: 'Hamé džem', categories: ['Brand design', 'Redesign', 'Ilustrace'], image: 'homapage-work-03', video: '', url: 'hame.html' },
-    medusa: { title: 'Medusa', categories: ['Brand design', 'UX/UI design', 'AI vizualizace', 'Motion design'], image: 'homapage-work-04', video: '', url: 'medusa.html' },
+    va: { title: 'Výdejní-Automaty.com', categories: ['Brand design', 'UX/UI design', 'Redesign'], image: 'homapage-work-01', video: '', url: '/vydejni-automaty' },
+    florian: { title: 'Florián & partneři', categories: ['UX/UI design', 'Redesign'], image: 'homapage-work-02', video: '', url: '/florian' },
+    hame: { title: 'Hamé džem', categories: ['Brand design', 'Redesign', 'Ilustrace'], image: 'homapage-work-03', video: '', url: '/hame' },
+    medusa: { title: 'Medusa', categories: ['Brand design', 'UX/UI design', 'AI vizualizace', 'Motion design'], image: 'homapage-work-04', video: '', url: '/medusa' },
     // Dočasné fotky z podstránek projektů (fotky karet dodá autor).
-    zd: { title: 'ZD Autoservis', categories: ['Brand design', 'Redesign', 'AI vizualizace'], image: 'zd-case-hero-01', dir: 'images/zd/hero', video: '', url: 'zd.html' },
-    jw: { title: 'Jwood Design', categories: ['Brand design', 'Redesign'], src: 'images/jw01.avif', video: '', url: 'jw.html' },
-    babit: { title: 'Babit', categories: ['UX/UI design'], src: 'images/projects/projects-babit-01.avif', video: '', url: 'babit.html' },
-    tokio: { title: 'Tokio', categories: ['Motion design'], video: 'video/video0001.mp4', url: 'tokio.html' },
-    byci: { title: 'Býci nesnáší červenou barvu?', categories: ['Motion design'], video: 'video/video0002.mp4', url: 'byci.html' }
+    zd: { title: 'ZD Autoservis', categories: ['Brand design', 'Redesign', 'AI vizualizace'], image: 'zd-case-hero-01', dir: 'images/zd/hero', video: '', url: '/zd-autoservis' },
+    jw: { title: 'Jwood Design', categories: ['Brand design', 'Redesign'], src: 'images/jw01.avif', video: '', url: '/jwood-design' },
+    babit: { title: 'Babit', categories: ['UX/UI design'], src: 'images/projects/projects-babit-01.avif', video: '', url: '/babit' },
+    tokio: { title: 'Tokio', categories: ['Motion design'], video: 'video/video0001.mp4', url: '/tokio' },
+    byci: { title: 'Býci nesnáší červenou barvu?', categories: ['Motion design'], video: 'video/video0002.mp4', url: '/byci' }
   };
   // Stránky služeb (body[data-nav-key]) mají vlastní fotky / videa karet (jeden soubor 1600 × 2320) místo fotky z CATALOG.
   const PAGE_MEDIA = {
@@ -106,8 +108,8 @@
   };
   // Šířka karty podle breakpointů v services-portfolio.css (--seq-card-w); na výšku do 1400 px svislá kompozice homepage.
   const IMAGE_SIZES = '(max-width: 600px) min(calc((100vw - 16px) / 1.26), calc(61.6vh - 138px)), (max-width: 1024px) min(calc(100vw - 32px), calc(61.6vh - 138px)), (max-width: 1400px) and (orientation: portrait) min(calc(100vw - 48px), calc(61.6vh - 138px)), (max-width: 1400px) and (max-aspect-ratio: 3 / 2) 59.2vh, (max-width: 1650px) min(44.6vw, 59.2vh), min(29.7vw, 59.2vh)';
-  // Stránka se všemi projekty (prace.html).
-  const ALL_PROJECTS_URL = 'prace.html';
+  // Stránka se všemi projekty (projekty.html).
+  const ALL_PROJECTS_URL = '/projekty';
 
   const root = document.querySelector('[data-seq]');
   if (!root) return;
@@ -361,7 +363,7 @@
   let near = true; // sekce v blízkosti viewportu; jinde se nic nepočítá
   let activated = false, activating = false, arriving = false, lit = false, introOn = false;
   let H = 1, W = 1, R = 0, T = {}, total = 0;   // R = zaoblení panelu (px)
-  let K = 1; // obrazovky scrollu na jednotku časové osy (mobil zkracuje všechny úseky)
+  let K = 1; // obrazovky scrollu na jednotku časové osy (mobil a tablet zkracují všechny úseky)
   let frame = 0, scrollDirty = true, last = 0;
   const dodge = { x: 0, y: 0, tx: 0, ty: 0, home: null, pointer: null };
   const wander = { t: 0, k: 0, x: 0, y: 0 };
@@ -376,8 +378,8 @@
     T.exit = portfolioOnly ? 0 : s.servicesDwell;            // služby začínají odjíždět
     T.trigger = portfolioOnly ? 0 : T.exit + s.panel;        // panel je přes celou obrazovku, přijíždí karta
     T.rotStart = T.trigger + s.hold;
-    total = touch.matches ? (portfolioOnly ? 0 : T.trigger + s.touchHold) : T.rotStart + 3 * s.rotate + 2 * s.hold + s.endHold;
-    K = mobile.matches ? s.mobileScale : 1;
+    total = touch.matches ? (portfolioOnly ? 0 : T.trigger + (mobile.matches ? s.touchHold : s.tabletHold)) : T.rotStart + 3 * s.rotate + 2 * s.hold + s.endHold;
+    K = mobile.matches ? s.mobileScale : touch.matches ? s.tabletScale : 1;
     // Homepage: scéna zůstane připnutá o obrazovku déle – přes stojící carousel zatím zdola najede CTA
     // (#kontakt o obrazovku výš, services-portfolio.css).
     root.style.setProperty('--seq-screens', activated ? (total * K + (portfolioOnly ? 0 : 1)).toFixed(4) : '0');
@@ -727,7 +729,7 @@
     if (!fall || fallLoading) return;
     if (!window.WebGL2RenderingContext) { fallShown(); return; }
     fallLoading = true;
-    import('./fall-scene.bundle.js?v=48')
+    import('./fall-scene.bundle.js?v=49')
       .then(module => module.mountFallScene({ host: fall, stage }))
       .then(scene => { fallScene = scene; updateFall(); })
       .catch(error => { fallShown(); console.warn('Pád pod vodou: zůstává tmavé pozadí služeb.', error); });

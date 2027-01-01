@@ -1,4 +1,4 @@
-/* Všechny práce (prace.html): světlá plocha s názvem, obory a popisem karty nahoře
+/* Všechny práce (projekty.html): světlá plocha s názvem, obory a popisem karty nahoře
    a kruhem karet (prace.js), který zdola zakrývá přechod do pozadí. */
 .works {
   --works-bg: var(--color-white);

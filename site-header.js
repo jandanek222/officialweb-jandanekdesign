@@ -52,15 +52,14 @@
   };
 
   const home = html.hasAttribute('data-nav-restore');   // jen homepage
-  const base = home ? '' : 'index.html';
-  const normalize = path => path.replace(/\/index\.html$/, '/');
-  const samePage = url => url.origin === location.origin && normalize(url.pathname) === normalize(location.pathname);
+  const base = home ? '' : '/';
+  const samePage = url => url.origin === location.origin && url.pathname === location.pathname;
   const arrowIcon = cls => `<svg class="${cls}" focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
   // Služby vedou na své stránky; Kontakt vždy na poptávku homepage.
   const GROUPS = [
-    ['Navigace', [['home', 'Domů', 'index.html'], ['projects', 'Projekty', 'prace.html'], ['contact', 'Kontakt', `${base}#kontakt`]]],
-    ['Služby', [['branding', 'Brand design', 'branding.html'], ['web', 'UX/UI design', 'ux-ui-design.html'], ['motion', 'Motion design', 'motion-design.html'], ['vibe', 'Vibe coding', 'vibe-coding.html']]]
+    ['Navigace', [['home', 'Domů', '/'], ['projects', 'Projekty', '/projekty'], ['contact', 'Kontakt', `${base}#kontakt`]]],
+    ['Služby', [['branding', 'Brand design', '/brand-design'], ['web', 'UX/UI design', '/ux-ui-design'], ['motion', 'Motion design', '/motion-design'], ['vibe', 'Vibe coding', '/vibe-coding']]]
   ];
   // Písmena velkých odkazů jako kostky: písmeno vpředu, kopie na horní stěně (jen pro pohyb, čtečky ji neslyší).
   const chars = text => [...text].map(ch => ch === ' ' ? ch :
@@ -114,9 +113,9 @@
                 <li><a href="https://www.instagram.com/_danek.design/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (otevře se v nové záložce)"><img src="images/homepage/social/homepage-footer-instagram.svg" width="36" height="36" alt="" decoding="async"></a></li>
               </ul>
               <ul class="site-nav__legal" data-nav-item>
-                <li><a href="soukromi.html" data-page-transition>Ochrana osobních údajů</a></li>
-                <li><a href="podminky.html" data-page-transition>Podmínky užívání</a></li>
-                <li><a href="soukromi.html#cookies" data-cookie-settings aria-haspopup="dialog">Cookies</a></li>
+                <li><a href="/ochrana-osobnich-udaju" data-page-transition>Ochrana osobních údajů</a></li>
+                <li><a href="/podminky-uzivani" data-page-transition>Podmínky užívání</a></li>
+                <li><a href="/ochrana-osobnich-udaju#cookies" data-cookie-settings aria-haspopup="dialog">Cookies</a></li>
                 <li>Copyright &copy; 2026; Designed by Jan Daněk</li>
               </ul>
             </div>

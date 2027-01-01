@@ -6,26 +6,26 @@ Poptávku lze poslat formulářem na homepage (https://jandanekdesign.com/#konta
 
 ## Služby
 
-- [Brand design](https://jandanekdesign.com/branding.html): Logo, logomanuál a celá vizuální identita značky.
-- [UX/UI design](https://jandanekdesign.com/ux-ui-design.html): Návrh webu – struktura, UX, design a interaktivní prototyp.
-- [Motion design](https://jandanekdesign.com/motion-design.html): Animace – storyboard, návrh pohybu a exporty pro web, sociální sítě i kampaně.
-- [Vibe coding](https://jandanekdesign.com/vibe-coding.html): Weby navržené i naprogramované jedním člověkem s pomocí AI – design, animace, 3D a vývoj.
+- [Brand design](https://jandanekdesign.com/brand-design): Logo, logomanuál a celá vizuální identita značky.
+- [UX/UI design](https://jandanekdesign.com/ux-ui-design): Návrh webu – struktura, UX, design a interaktivní prototyp.
+- [Motion design](https://jandanekdesign.com/motion-design): Animace – storyboard, návrh pohybu a exporty pro web, sociální sítě i kampaně.
+- [Vibe coding](https://jandanekdesign.com/vibe-coding): Weby navržené i naprogramované jedním člověkem s pomocí AI – design, animace, 3D a vývoj.
 
 ## Projekty
 
-- [Všechny projekty](https://jandanekdesign.com/prace.html): Přehled všech prací podle oboru.
-- [Medusa](https://jandanekdesign.com/medusa.html): Vizuální identita a UX/UI design značky prémiové filtrované vody z Havajských ostrovů.
-- [Výdejní-Automaty.com](https://jandanekdesign.com/va.html): Vizuální identita a UX/UI design společnosti, která prodává, pronajímá a servisuje výdejní automaty.
-- [Florián & partneři](https://jandanekdesign.com/florian.html): Redesign webu realitní a finanční společnosti.
-- [THE OFF.](https://jandanekdesign.com/theoff.html): Autorský koncept streetwearové značky – identita, produktové vizualizace a web.
-- [Jwood Design](https://jandanekdesign.com/jw.html): Nezávislá studie vizuální identity inspirovaná letokruhy dřeva.
-- [Komunitní péče Babit](https://jandanekdesign.com/babit.html): UX/UI design webu péče porodní asistentky.
-- [Hamé džem – Jahoda](https://jandanekdesign.com/hame.html): Nezávislá studie etikety jahodového džemu s ilustrací ve stylu flat designu.
-- [ZD Autoservis](https://jandanekdesign.com/zd.html): Nezávislá studie vizuální identity autoservisu.
-- [Tokio](https://jandanekdesign.com/tokio.html): Školní informační animace o Tokiu.
-- [Býci nesnáší červenou barvu?](https://jandanekdesign.com/byci.html): Krátká informační animace.
+- [Všechny projekty](https://jandanekdesign.com/projekty): Přehled všech prací podle oboru.
+- [Medusa](https://jandanekdesign.com/medusa): Vizuální identita a UX/UI design značky prémiové filtrované vody z Havajských ostrovů.
+- [Výdejní-Automaty.com](https://jandanekdesign.com/vydejni-automaty): Vizuální identita a UX/UI design společnosti, která prodává, pronajímá a servisuje výdejní automaty.
+- [Florián & partneři](https://jandanekdesign.com/florian): Redesign webu realitní a finanční společnosti.
+- [THE OFF.](https://jandanekdesign.com/the-off): Autorský koncept streetwearové značky – identita, produktové vizualizace a web.
+- [Jwood Design](https://jandanekdesign.com/jwood-design): Nezávislá studie vizuální identity inspirovaná letokruhy dřeva.
+- [Komunitní péče Babit](https://jandanekdesign.com/babit): UX/UI design webu péče porodní asistentky.
+- [Hamé džem – Jahoda](https://jandanekdesign.com/hame): Nezávislá studie etikety jahodového džemu s ilustrací ve stylu flat designu.
+- [ZD Autoservis](https://jandanekdesign.com/zd-autoservis): Nezávislá studie vizuální identity autoservisu.
+- [Tokio](https://jandanekdesign.com/tokio): Školní informační animace o Tokiu.
+- [Býci nesnáší červenou barvu?](https://jandanekdesign.com/byci): Krátká informační animace.
 
 ## Optional
 
-- [Ochrana osobních údajů](https://jandanekdesign.com/soukromi.html)
-- [Podmínky užívání](https://jandanekdesign.com/podminky.html)
+- [Ochrana osobních údajů](https://jandanekdesign.com/ochrana-osobnich-udaju)
+- [Podmínky užívání](https://jandanekdesign.com/podminky-uzivani)

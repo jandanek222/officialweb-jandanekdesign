@@ -39,7 +39,7 @@ html.is-nav-revealing::after {
   html.has-page-navigation::after { transition: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
   </style>
-  <script src="page-navigation.js?v=139"></script>
+  <script src="page-navigation.js?v=140"></script>
   <style id="page-loader-critical">
     .page-loader { display: none; }
     html.is-page-loading, html.is-page-loading body { overflow: hidden !important; overscroll-behavior: none; }
@@ -100,9 +100,9 @@ html.is-nav-revealing::after {
   <link rel="stylesheet" href="glow-edge.css?v=17">
   <script src="glow-edge.js?v=2" defer></script>
   <link rel="stylesheet" href="services-portfolio.css?v=89">
-  <script src="services-portfolio.js?v=128" defer></script>
+  <script src="services-portfolio.js?v=131" defer></script>
   <script src="hero-scene.js?v=89" defer></script>
-  <script src="site-header.js?v=33" defer></script>
+  <script src="site-header.js?v=34" defer></script>
   <meta name="description" content="Postarám se, aby vaše značka nezapadla. Jsem komplexní brand designer. Navrhuji vizuální identity, weby, animace, etikety, obaly a propagační materiály.">
   <link rel="canonical" href="https://jandanekdesign.com/">
   <meta property="og:type" content="website">
@@ -166,7 +166,7 @@ html.is-nav-revealing::after {
 
 
   <header class="site-bar" data-site-bar>
-    <a class="site-bar__home" href="index.html" aria-label="Jan Daněk – úvodní stránka"><img class="site-bar__logo" src="images/homepage/header/logo-black.gif" alt="Jan Daněk" width="201" height="60"></a>
+    <a class="site-bar__home" href="/" aria-label="Jan Daněk – úvodní stránka"><img class="site-bar__logo" src="images/homepage/header/logo-black.gif" alt="Jan Daněk" width="201" height="60"></a>
   </header>
   <main id="hlavni-obsah" tabindex="-1">
     <div class="hero-scroll-track" data-hero-scroll-track data-landscape-hero>
@@ -250,10 +250,10 @@ html.is-nav-revealing::after {
           </div>
           <button class="seq-core" type="button" aria-label="Odhalit služby" data-seq-core hidden></button>
           <ul class="seq-services__list">
-            <li class="seq-service seq-service--brand" data-glow-edge="static"><a class="seq-service__link" href="branding.html" data-page-transition>Brand design</a></li>
-            <li class="seq-service seq-service--web" data-glow-edge="static"><a class="seq-service__link" href="ux-ui-design.html" data-page-transition>UX/UI design</a></li>
-            <li class="seq-service seq-service--motion" data-glow-edge="static"><a class="seq-service__link" href="motion-design.html" data-page-transition>Motion design</a></li>
-            <li class="seq-service seq-service--ai" data-glow-edge="static"><a class="seq-service__link" href="vibe-coding.html" data-page-transition>Vibe coding</a></li>
+            <li class="seq-service seq-service--brand" data-glow-edge="static"><a class="seq-service__link" href="/brand-design" data-page-transition>Brand design</a></li>
+            <li class="seq-service seq-service--web" data-glow-edge="static"><a class="seq-service__link" href="/ux-ui-design" data-page-transition>UX/UI design</a></li>
+            <li class="seq-service seq-service--motion" data-glow-edge="static"><a class="seq-service__link" href="/motion-design" data-page-transition>Motion design</a></li>
+            <li class="seq-service seq-service--ai" data-glow-edge="static"><a class="seq-service__link" href="/vibe-coding" data-page-transition>Vibe coding</a></li>
           </ul>
         </div>
         <div class="seq-panel" aria-hidden="true" data-seq-panel><div class="seq-panel__fill"></div></div>
@@ -269,7 +269,7 @@ html.is-nav-revealing::after {
             </div>
           </div>
           <div class="seq-portfolio__all" data-seq-all>
-            <a class="seq-all swap-button" href="prace.html">
+            <a class="seq-all swap-button" href="/projekty">
               <span class="swap-button__ball swap-button__ball--lead" aria-hidden="true">
                 <svg focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -349,7 +349,7 @@ html.is-nav-revealing::after {
                 <p class="contact-question" tabindex="-1">Brzy se Vám ozvu.</p>
               </div>
             </div>
-            <p class="contact-privacy" id="contact-privacy">Vaše údaje použiji k vyřízení poptávky a domluvě spolupráce. Formulář doručuje služba FormSubmit. Podrobnosti najdete v <a href="soukromi.html">informacích o zpracování osobních údajů</a>.</p>
+            <p class="contact-privacy" id="contact-privacy">Vaše údaje použiji k vyřízení poptávky a domluvě spolupráce. Formulář doručuje služba FormSubmit. Podrobnosti najdete v <a href="/ochrana-osobnich-udaju">informacích o zpracování osobních údajů</a>.</p>
             <div class="contact-form__actions">
               <button class="contact-back swap-button" type="button" data-contact-back hidden>
                 <span class="swap-button__ball swap-button__ball--lead" aria-hidden="true">
@@ -405,25 +405,25 @@ html.is-nav-revealing::after {
           <h2 class="footer-column__title">Navigace</h2>
           <ul class="footer-column__links">
             <li><a href="#hlavni-obsah" data-scroll-top>Domů</a></li>
-            <li><a href="prace.html" data-page-transition>Projekty</a></li>
+            <li><a href="/projekty" data-page-transition>Projekty</a></li>
             <li><a href="#kontakt">Kontakt</a></li>
           </ul>
         </div>
         <div class="footer-column">
           <h2 class="footer-column__title"><a href="#sluzby">Služby</a></h2>
           <ul class="footer-column__links">
-            <li><a href="branding.html" data-page-transition>Brand design</a></li>
-            <li><a href="ux-ui-design.html" data-page-transition>UX/UI design</a></li>
-            <li><a href="motion-design.html" data-page-transition>Motion design</a></li>
-            <li><a href="vibe-coding.html" data-page-transition>Vibe coding</a></li>
+            <li><a href="/brand-design" data-page-transition>Brand design</a></li>
+            <li><a href="/ux-ui-design" data-page-transition>UX/UI design</a></li>
+            <li><a href="/motion-design" data-page-transition>Motion design</a></li>
+            <li><a href="/vibe-coding" data-page-transition>Vibe coding</a></li>
           </ul>
         </div>
         <div class="footer-column">
           <h2 class="footer-column__title">Právní informace</h2>
           <ul class="footer-column__links">
-            <li><a href="soukromi.html" data-page-transition>Ochrana osobních údajů</a></li>
-            <li><a href="podminky.html" data-page-transition>Podmínky užívání</a></li>
-            <li><a href="soukromi.html#cookies" data-cookie-settings aria-haspopup="dialog">Cookies</a></li>
+            <li><a href="/ochrana-osobnich-udaju" data-page-transition>Ochrana osobních údajů</a></li>
+            <li><a href="/podminky-uzivani" data-page-transition>Podmínky užívání</a></li>
+            <li><a href="/ochrana-osobnich-udaju#cookies" data-cookie-settings aria-haspopup="dialog">Cookies</a></li>
           </ul>
         </div>
         <div class="footer-column">

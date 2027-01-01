@@ -118,8 +118,8 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
   background: linear-gradient(to bottom, rgb(0 6 9 / 0) 0%, rgb(0 6 9 / 0.095) 20%, rgb(0 6 9 / 0.345) 40%,
     rgb(0 6 9 / 0.655) 60%, rgb(0 6 9 / 0.905) 80%, var(--color-black) 98%);
 }
-/* Kamera vody za kurzorem jako v hero (cursor-follow.js): na dotyku tah prstem do strany mění perspektivu, svislý tah dál
-   posouvá stránku; při tažení se nic neoznačí (jako v hero) */
+/* Voda na dotyku: tah prstem do strany v ní dělá vlny (water-surface.js), svislý tah dál posouvá stránku; při tažení se nic
+   neoznačí. Kamera na telefonu a tabletu stojí (31. 12. 2026). */
 .seq-services { touch-action: pan-y pinch-zoom; }
 @media (hover: none), (pointer: coarse) {
   .seq-services { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

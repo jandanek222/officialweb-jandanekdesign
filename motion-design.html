@@ -39,7 +39,7 @@ html.is-nav-revealing::after {
   html.has-page-navigation::after { transition: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
   </style>
-  <script src="page-navigation.js?v=139"></script>
+  <script src="page-navigation.js?v=140"></script>
   <style id="service-page-critical">
     /* Header a texty hero čekají na svůj nástup (service-page.js); pojistka níže. */
     html.svc-entering :is(.site-bar, [data-svc-enter]) { opacity: 0; }
@@ -64,13 +64,13 @@ html.is-nav-revealing::after {
   <meta name="theme-color" content="#000609">
   <title>Motion design | Jan Daněk</title>
   <meta name="description" content="Animace, které vašemu vizuálu vdechnou život. Storyboard, návrh pohybu a finální exporty pro web, sociální sítě i kampaně. Jan Daněk — motion designer.">
-  <link rel="canonical" href="https://jandanekdesign.com/motion-design.html">
+  <link rel="canonical" href="https://jandanekdesign.com/motion-design">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="cs_CZ">
   <meta property="og:site_name" content="Jan Daněk">
   <meta property="og:title" content="Motion design | Jan Daněk">
   <meta property="og:description" content="Animace, které vašemu vizuálu vdechnou život. Storyboard, návrh pohybu a finální exporty pro web, sociální sítě i kampaně. Jan Daněk — motion designer.">
-  <meta property="og:url" content="https://jandanekdesign.com/motion-design.html">
+  <meta property="og:url" content="https://jandanekdesign.com/motion-design">
   <meta property="og:image" content="https://jandanekdesign.com/images/socials/og-homepage.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -91,8 +91,8 @@ html.is-nav-revealing::after {
   <script src="motion-core.js?v=92" defer></script>
   <script src="cta-slideshow.js?v=86" defer></script>
   <script src="glow-edge.js?v=2" defer></script>
-  <script src="services-portfolio.js?v=128" defer></script>
-  <script src="site-header.js?v=33" defer></script>
+  <script src="services-portfolio.js?v=131" defer></script>
+  <script src="site-header.js?v=34" defer></script>
   <script src="vendor/gsap/gsap.min.js?v=3.15.1" defer></script>
   <script src="vendor/gsap/ScrollTrigger.min.js?v=3.15.1" defer></script>
   <script src="service-page.js?v=20" defer></script>
@@ -103,7 +103,7 @@ html.is-nav-revealing::after {
 </head>
 <body class="carousel-page has-footer-logo service-page" data-nav-key="motion">
   <header class="site-bar" data-site-bar>
-    <a class="site-bar__home" href="index.html" aria-label="Jan Daněk – úvodní stránka"><img class="site-bar__logo" src="images/homepage/header/logo-black.gif" alt="Jan Daněk" width="201" height="60"></a>
+    <a class="site-bar__home" href="/" aria-label="Jan Daněk – úvodní stránka"><img class="site-bar__logo" src="images/homepage/header/logo-black.gif" alt="Jan Daněk" width="201" height="60"></a>
   </header>
   <main id="hlavni-obsah" tabindex="-1">
     <!-- Hero → přechod gradientem → text o AI (service-page.js). Ilustrace hero zatím není. -->
@@ -177,7 +177,7 @@ html.is-nav-revealing::after {
             </div>
           </div>
           <div class="seq-portfolio__all" data-seq-all>
-            <a class="seq-all swap-button" href="prace.html">
+            <a class="seq-all swap-button" href="/projekty">
               <span class="swap-button__ball swap-button__ball--lead" aria-hidden="true">
                 <svg focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -258,7 +258,7 @@ html.is-nav-revealing::after {
                 <p class="contact-question" tabindex="-1">Brzy se Vám ozvu.</p>
               </div>
             </div>
-            <p class="contact-privacy" id="contact-privacy">Vaše údaje použiji k vyřízení poptávky a domluvě spolupráce. Formulář doručuje služba FormSubmit. Podrobnosti najdete v <a href="soukromi.html">informacích o zpracování osobních údajů</a>.</p>
+            <p class="contact-privacy" id="contact-privacy">Vaše údaje použiji k vyřízení poptávky a domluvě spolupráce. Formulář doručuje služba FormSubmit. Podrobnosti najdete v <a href="/ochrana-osobnich-udaju">informacích o zpracování osobních údajů</a>.</p>
             <div class="contact-form__actions">
               <button class="contact-back swap-button" type="button" data-contact-back hidden>
                 <span class="swap-button__ball swap-button__ball--lead" aria-hidden="true">
@@ -313,26 +313,26 @@ html.is-nav-revealing::after {
         <div class="footer-column">
           <h2 class="footer-column__title">Navigace</h2>
           <ul class="footer-column__links">
-            <li><a href="index.html" data-page-transition>Domů</a></li>
-            <li><a href="prace.html" data-page-transition>Projekty</a></li>
-            <li><a href="index.html#kontakt" data-page-transition>Kontakt</a></li>
+            <li><a href="/" data-page-transition>Domů</a></li>
+            <li><a href="/projekty" data-page-transition>Projekty</a></li>
+            <li><a href="/#kontakt" data-page-transition>Kontakt</a></li>
           </ul>
         </div>
         <div class="footer-column">
-          <h2 class="footer-column__title"><a href="index.html#sluzby" data-page-transition>Služby</a></h2>
+          <h2 class="footer-column__title"><a href="/#sluzby" data-page-transition>Služby</a></h2>
           <ul class="footer-column__links">
-            <li><a href="branding.html" data-page-transition>Brand design</a></li>
-            <li><a href="ux-ui-design.html" data-page-transition>UX/UI design</a></li>
+            <li><a href="/brand-design" data-page-transition>Brand design</a></li>
+            <li><a href="/ux-ui-design" data-page-transition>UX/UI design</a></li>
             <li><a href="#hlavni-obsah" data-scroll-top aria-current="page">Motion design</a></li>
-            <li><a href="vibe-coding.html" data-page-transition>Vibe coding</a></li>
+            <li><a href="/vibe-coding" data-page-transition>Vibe coding</a></li>
           </ul>
         </div>
         <div class="footer-column">
           <h2 class="footer-column__title">Právní informace</h2>
           <ul class="footer-column__links">
-            <li><a href="soukromi.html" data-page-transition>Ochrana osobních údajů</a></li>
-            <li><a href="podminky.html" data-page-transition>Podmínky užívání</a></li>
-            <li><a href="soukromi.html#cookies" data-cookie-settings aria-haspopup="dialog">Cookies</a></li>
+            <li><a href="/ochrana-osobnich-udaju" data-page-transition>Ochrana osobních údajů</a></li>
+            <li><a href="/podminky-uzivani" data-page-transition>Podmínky užívání</a></li>
+            <li><a href="/ochrana-osobnich-udaju#cookies" data-cookie-settings aria-haspopup="dialog">Cookies</a></li>
           </ul>
         </div>
         <div class="footer-column">

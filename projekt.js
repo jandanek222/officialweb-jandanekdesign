@@ -512,7 +512,7 @@
     const configured = section.dataset.nextUrl?.trim();
     let nextURL = null;
     // Cizí URL ani náhradní # se nesmějí stát nečekaným přesměrováním.
-    if (configured && /^[a-z0-9][a-z0-9._/-]*\.html(?:[?#].*)?$/i.test(configured)) {
+    if (configured && /^\/[a-z0-9-]+$/.test(configured)) {
       const url = new URL(configured, window.location.href);
       if (url.origin === window.location.origin && url.href !== window.location.href) nextURL = url;
     }

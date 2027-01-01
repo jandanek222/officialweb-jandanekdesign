@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="cs" class="portfolio-document site-bar-blend" data-nav-style="diagonal">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net; font-src 'self' https://use.typekit.net; img-src 'self' data: blob: https://p.typekit.net; media-src 'self'; connect-src 'self' blob: https://formsubmit.co; frame-src https://www.youtube-nocookie.com; form-action https://formsubmit.co; object-src 'none'; base-uri 'self'">
+  <style id="page-navigation-critical">
+/* Vloženo přímo do head obou stránek; krytí je omezené na viewport. */
+html.has-page-navigation { background: #000609; }
+html.has-page-navigation::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483600;
+  background-color: rgba(0, 6, 9, 0);
+  visibility: hidden;
+  pointer-events: none;
+  transition: background-color 440ms cubic-bezier(.4, 0, .2, 1), backdrop-filter 440ms, -webkit-backdrop-filter 440ms, visibility 0s 440ms;
+}
+html.is-nav-leaving::after, html.is-nav-covered::after, html.is-nav-revealing::after {
+  visibility: visible;
+  pointer-events: auto;
+}
+html.is-nav-leaving::after, html.is-nav-covered::after {
+  background-color: #000609;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition-delay: 0s;
+}
+html.is-nav-covered::after { transition: none; }
+html.is-nav-revealing::after {
+  background-color: rgba(0, 6, 9, 0);
+  -webkit-backdrop-filter: blur(0px);
+  backdrop-filter: blur(0px);
+  transition: background-color 620ms cubic-bezier(.16, 1, .3, 1), backdrop-filter 620ms, -webkit-backdrop-filter 620ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.has-page-navigation::after { transition: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+  </style>
+  <script src="page-navigation.js?v=140"></script>
+  <script src="site-sections.js?v=7" defer></script>
+  <style id="works-critical">
+    /* Header, třídění a texty čekají na svůj nástup (prace.js); pojistka níže. */
+    html.works-entering :is(.site-bar, .works__filter, .works__title, .works__tags, .works__desc) { opacity: 0; }
+  </style>
+  <script>
+    // Nástup stránky jen s JS a bez omezeného pohybu (prace.js).
+    (() => {
+      const root = document.documentElement;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      root.classList.add('works-entering');
+      setTimeout(() => root.classList.remove('works-entering'), 4000);
+    })();
+  </script>
+  <link rel="icon" href="images/shared/favicons/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="96x96" href="images/shared/favicons/favicon-96.png">
+  <link rel="icon" type="image/svg+xml" href="images/shared/favicons/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/shared/favicons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#000609">
+  <title>Projekty | Jan Daněk</title>
+  <meta name="description" content="Všechny práce na jednom místě – brand design, webdesign a motion design. Jan Daněk — brand designer.">
+  <link rel="canonical" href="https://jandanekdesign.com/projekty">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:site_name" content="Jan Daněk">
+  <meta property="og:title" content="Projekty | Jan Daněk">
+  <meta property="og:description" content="Všechny práce na jednom místě – brand design, webdesign a motion design. Jan Daněk — brand designer.">
+  <meta property="og:url" content="https://jandanekdesign.com/projekty">
+  <meta property="og:image" content="https://jandanekdesign.com/images/socials/og-homepage.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jan Daněk | Brand designer">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Projekty | Jan Daněk">
+  <meta name="twitter:description" content="Všechny práce na jednom místě – brand design, webdesign a motion design. Jan Daněk — brand designer.">
+  <meta name="twitter:image" content="https://jandanekdesign.com/images/socials/og-homepage.png">
+  <meta name="twitter:image:alt" content="Jan Daněk | Brand designer">
+  <link rel="stylesheet" type="text/css" href="styly2.css?v=179">
+  <link rel="stylesheet" href="ambient-light.css?v=83">
+  <link rel="stylesheet" href="https://use.typekit.net/ykr2zxb.css">
+  <link rel="stylesheet" href="site-header.css?v=33">
+  <link rel="stylesheet" href="site-basics.css?v=157">
+  <link rel="stylesheet" href="prace.css?v=22">
+  <script src="ambient-light.js?v=61" defer></script>
+  <script src="smooth-scroll.js?v=119" defer></script>
+  <script src="motion-core.js?v=92" defer></script>
+  <script src="site-header.js?v=34" defer></script>
+  <script src="prace.js?v=23" defer></script>
+  <script src="page-motion.js?v=16" defer></script>
+</head>
+<body class="carousel-page has-footer-logo works-page" data-nav-key="projects">
+  <header class="site-bar" data-site-bar>
+    <a class="site-bar__home" href="/" aria-label="Jan Daněk – úvodní stránka"><img class="site-bar__logo" src="images/homepage/header/logo-black.gif" alt="Jan Daněk" width="201" height="60"></a>
+  </header>
+  <main id="hlavni-obsah" tabindex="-1">
+    <!-- Kruh všech prací (prace.js): název, obory a popis patří kartě nahoře. -->
+    <section class="works" aria-labelledby="works-heading" data-works>
+      <h1 class="carousel-sr-only" id="works-heading">Všechny práce</h1>
+      <div class="works__filters" role="group" aria-label="Třídit práce" data-works-filters>
+        <button class="works__filter" type="button" data-filter="" aria-pressed="true"><span>Projekty</span></button>
+        <button class="works__filter" type="button" data-filter="Brand design" aria-pressed="false"><span>Brand design</span></button>
+        <button class="works__filter" type="button" data-filter="UX/UI design" aria-pressed="false"><span>UX/UI design</span></button>
+        <button class="works__filter" type="button" data-filter="Motion design" aria-pressed="false"><span>Motion design</span></button>
+      </div>
+      <div class="works__head">
+        <div class="works__info">
+          <h2 class="works__title" data-works-title>Medusa</h2>
+          <ul class="works__tags" data-works-tags><li class="works__tag">Brand design</li><li class="works__tag">UX/UI design</li><li class="works__tag">AI vizualizace</li><li class="works__tag">Motion design</li></ul>
+        </div>
+        <p class="works__desc" data-works-desc>Medusa je zahraniční značka zaměřená na prémiovou filtrovanou vodu pocházející z oblasti Havajských ostrovů.</p>
+      </div>
+      <div class="works__ring" data-works-ring></div>
+    </section>
+  </main>
+
+  <footer class="site-footer site-footer--glow" id="paticka">
+    <div class="ambient-light ambient-light--footer" data-ambient-light aria-hidden="true"></div>
+		<div class="footerContainer page-frame">
+      <nav class="footer-columns" aria-label="Navigace v patičce">
+        <div class="footer-column">
+          <h2 class="footer-column__title">Navigace</h2>
+          <ul class="footer-column__links">
+            <li><a href="/" data-page-transition>Domů</a></li>
+            <li><a href="#hlavni-obsah" data-scroll-top aria-current="page">Projekty</a></li>
+            <li><a href="/#kontakt" data-page-transition>Kontakt</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h2 class="footer-column__title"><a href="/#sluzby" data-page-transition>Služby</a></h2>
+          <ul class="footer-column__links">
+            <li><a href="/brand-design" data-page-transition>Brand design</a></li>
+            <li><a href="/ux-ui-design" data-page-transition>UX/UI design</a></li>
+            <li><a href="/motion-design" data-page-transition>Motion design</a></li>
+            <li><a href="/vibe-coding" data-page-transition>Vibe coding</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h2 class="footer-column__title">Právní informace</h2>
+          <ul class="footer-column__links">
+            <li><a href="/ochrana-osobnich-udaju" data-page-transition>Ochrana osobních údajů</a></li>
+            <li><a href="/podminky-uzivani" data-page-transition>Podmínky užívání</a></li>
+            <li><a href="/ochrana-osobnich-udaju#cookies" data-cookie-settings aria-haspopup="dialog">Cookies</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h2 class="footer-column__title">Fakturace</h2>
+          <ul class="footer-column__links">
+            <li><span class="footer-column__text">Jan Daněk</span></li>
+            <li><span class="footer-column__text">IČO: 29528950</span></li>
+            <li><span class="footer-column__text">Sídlo: Polní&nbsp;1935/9, 792&nbsp;01&nbsp;Bruntál</span></li>
+            <li><span class="footer-column__text footer-column__note">Fyzická osoba podnikající dle živnostenského zákona</span></li>
+          </ul>
+        </div>
+      </nav>
+			<div class="footerbottom">
+        <ul class="footer-social" aria-label="Sociální sítě">
+          <li><a href="https://www.behance.net/jandank" target="_blank" rel="noopener noreferrer" aria-label="Behance (otevře se v nové záložce)"><img src="images/homepage/social/homepage-footer-behance.svg" width="24" height="24" alt="" loading="lazy" decoding="async"></a></li>
+          <li><a href="https://www.instagram.com/_danek.design/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (otevře se v nové záložce)"><img src="images/homepage/social/homepage-footer-instagram.svg" width="24" height="24" alt="" loading="lazy" decoding="async"></a></li>
+        </ul>
+        <p class="footer-copy">Copyright &copy; 2026; Designed by Jan Daněk</p>
+        <button class="footer-top swap-button" type="button" data-scroll-top>
+          <span class="swap-button__ball swap-button__ball--lead" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="swap-button__label">Zpátky nahoru</span>
+          <span class="swap-button__ball swap-button__ball--tail" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+			</div>
+		</div>
+		<div class="site-footer__art">
+			<div class="page-frame site-footer__logo-frame">
+				<img class="site-footer__logo" src="images/logosw.png" width="4038" height="1056" alt="Jan Daněk" loading="lazy" decoding="async">
+			</div>
+		</div>
+	</footer>
+</body>
+</html>

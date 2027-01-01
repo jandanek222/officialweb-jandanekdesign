@@ -1,4 +1,4 @@
-/* Kamera za kurzorem – společná pro 3D hero (hero-scene.entry.js) a vodu ve službách (fall-scene.entry.js), aby se
+/* Kamera za kurzorem – společná pro 3D hero (hero-scene.entry.js) a vodu ve službách (fall-scene.entry.js; na dotyku tam kamera stojí), aby se
    perspektiva na obou místech měnila stejně. Cíl: poloha myši v okně, na dotyku místo, kam uživatel v prvku area ťukne nebo kde drží
    a vede prst – stejný rozsah jako myš, po puštění tam kamera zůstane (jako kurzor) → −1…1 vodorovně i svisle (nahoře +1), uprostřed
    klidnější: x · (1 − curve + curve · x²); myš mimo okno = zpět doprostřed. Svislý tah posouvá stránku (touch-action v CSS) a kamerou

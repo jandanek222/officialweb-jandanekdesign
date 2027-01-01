@@ -12,12 +12,14 @@
     // Adresy starého webu, které vyhledávače ještě znají: návštěvník jde rovnou na dnešní protějšek. Stav 404 zůstává,
     // takže je Google z výsledků postupně vyřadí.
     (() => {
-      const works = 'prace.html';
-      const moved = new Map(Object.entries({ home: '', profil: '', brand: 'branding.html', web: 'ux-ui-design.html', motion: 'motion-design.html',
-        portfolio: works, vaweb: 'va.html', casopis: works, danek: works, hol: works, js: works, plakaty: works, sl: works, tuttifrutti: works,
-        'flori%c3%a1n': 'florian.html', 'b%c3%bdci': 'byci.html' }));   // adresa je v location zakódovaná
+      const works = 'projekty';
+      const moved = new Map(Object.entries({ home: '', profil: '', brand: 'brand-design', web: 'ux-ui-design', motion: 'motion-design',
+        portfolio: works, vaweb: 'vydejni-automaty', casopis: works, danek: works, hol: works, js: works, plakaty: works, sl: works, tuttifrutti: works,
+        'flori%c3%a1n': 'florian', 'b%c3%bdci': 'byci' }));   // adresa je v location zakódovaná
       const target = moved.get(location.pathname.replace(/^\/|\/$|\.html$/g, '').toLowerCase());
       if (target !== undefined) location.replace('/' + target);
+      // /projekty/ → /projekty; jen jedna část adresy (//cizi-web.cz/ by odešlo jinam) a ne složky webu (hosting je vrací zpět s lomítkem)
+      else if (/^\/(?!(images|sound|vendor|video)\/)[^/]+\/$/.test(location.pathname)) location.replace(location.pathname.slice(0, -1) + location.search + location.hash);
     })();
     // Na hostingu se 404 zobrazuje i pod libovolně hlubokou chybnou adresou.
     if (location.protocol === 'file:') {
@@ -34,8 +36,8 @@
   <link rel="stylesheet" href="ambient-light.css?v=83">
   <link rel="stylesheet" href="status-pages.css?v=125">
   <link rel="stylesheet" href="site-basics.css?v=157">
-  <script src="page-navigation.js?v=139" defer></script>
-  <script src="projekt.js?v=108" defer></script>
+  <script src="page-navigation.js?v=140" defer></script>
+  <script src="projekt.js?v=109" defer></script>
   <script src="site-sections.js?v=7" defer></script>
 </head>
 <body class="not-found-page">
@@ -45,7 +47,7 @@
     </div>
     <div class="not-found-copy" data-reveal-anchor>
       <div data-reveal="up">
-        <a class="project-button showcase-button" href="index.html">
+        <a class="project-button showcase-button" href="/">
           <span class="button-face"><span>Zpět na homepage</span>
             <span class="showcase-button__arrow" aria-hidden="true"><svg class="button-arrow__icon--main" viewBox="0 0 24 24" fill="none"><path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="button-arrow__icon--copy" viewBox="0 0 24 24" fill="none"><path d="M6 18 18 6M7 6h11v11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </span>

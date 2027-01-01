@@ -1,4 +1,4 @@
-/* Stránka služby (branding.html). Animace přes GSAP (vendor/gsap: gsap + ScrollTrigger),
+/* Stránka služby (brand-design.html). Animace přes GSAP (vendor/gsap: gsap + ScrollTrigger),
    všechny vstupy s výrazným ease-out (rychlý nájezd, pomalý dojezd).
    1) Nástup hero: header → nadpis po slovech z masek → perex naráz; video se ukáže hned, bez nástupu.
    2) Přechod gradientem podle reference „Gradient Reveal“: sekce je připnutá (CSS sticky),
