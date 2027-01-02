@@ -98,12 +98,16 @@
   if (track && dots.length) {
     const steps = [...track.children];
     const offset = step => step.offsetLeft + (step.offsetWidth - track.clientWidth) / 2;   // karta na středu
-    let dotFrame = 0;
+    let dotFrame = 0, active = 0;
     const setDot = () => {
       dotFrame = 0;
       let index = 0;
       steps.forEach((step, i) => { if (Math.abs(offset(step) - track.scrollLeft) < Math.abs(offset(steps[index]) - track.scrollLeft)) index = i; });
+      if (index === active) return;
       dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
+      const row = dots[0].parentElement.style;
+      row.setProperty('--dot-from', active);
+      row.setProperty('--dot-i', active = index);
     };
     track.addEventListener('scroll', () => { if (!dotFrame) dotFrame = requestAnimationFrame(setDot); }, { passive: true });
     dots.forEach((dot, i) => dot.addEventListener('click', () => {

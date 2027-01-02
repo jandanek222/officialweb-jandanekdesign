@@ -51,7 +51,7 @@
 })();
 
 // Poptávka po krocích: 3 nepovinné otázky, e-mail, potvrzení. Graf vedle nadpisu ukazuje,
-// kolik z formuláře je vyplněno (každá otázka i platný e-mail po 25 %, odesláno 100 %). Odeslání přes AJAX endpoint FormSubmit; potvrzení se ukáže až po
+// kolik z formuláře je vyplněno (každá otázka i platný e-mail po 25 %, odesláno 100 %). Odeslání na pozadí přes Form.taxi; potvrzení se ukáže až po
 // potvrzení služby: text tlačítka zmizí, bílé kolečko se protáhne a šipka se změní ve fajfku. Po chvíli se formulář objeví
 // znovu (prázdný, 1. krok), aby šlo poslat další poptávku.
 (() => {
@@ -260,10 +260,9 @@
     submit.disabled = true;
     form.setAttribute('aria-busy', 'true');
     showStatus('Odesílám poptávku…');
-    const endpoint = form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/');
-    fetch(endpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: data, signal: AbortSignal.timeout?.(20000) })
+    fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: data, signal: AbortSignal.timeout?.(20000) })
       .then(response => response.json().catch(() => ({})).then(result => {
-        // Úspěch jen při skutečném potvrzení služby (např. neaktivovaný formulář vrací success: false).
+        // Úspěch jen při skutečném potvrzení služby (chybu vrací jako success: false).
         if (!response.ok || String(result.success) !== 'true') throw new Error(result.message || `HTTP ${response.status}`);
       }))
       .then(() => {

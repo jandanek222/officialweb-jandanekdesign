@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net; font-src 'self' https://use.typekit.net; img-src 'self' data: blob: https://p.typekit.net; media-src 'self'; connect-src 'self' blob: https://formsubmit.co; frame-src https://www.youtube-nocookie.com; form-action https://formsubmit.co; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net; font-src 'self' https://use.typekit.net; img-src 'self' data: blob: https://p.typekit.net; media-src 'self'; connect-src 'self' blob: https://form.taxi; frame-src https://www.youtube-nocookie.com; form-action https://form.taxi; object-src 'none'; base-uri 'self'">
   <style id="page-navigation-critical">
 /* Vloženo přímo do head obou stránek; krytí je omezené na viewport. */
 html.has-page-navigation { background: #000609; }
@@ -84,7 +84,7 @@ html.is-nav-revealing::after {
   <link rel="stylesheet" href="ambient-light.css?v=83">
   <link rel="stylesheet" href="https://use.typekit.net/ykr2zxb.css">
   <link rel="stylesheet" href="glow-edge.css?v=17">
-  <link rel="stylesheet" href="service-page.css?v=41">
+  <link rel="stylesheet" href="service-page.css?v=42">
   <script src="ambient-light.js?v=61" defer></script>
   <script src="smooth-scroll.js?v=119" defer></script>
   <script src="motion-core.js?v=92" defer></script>
@@ -93,11 +93,11 @@ html.is-nav-revealing::after {
   <script src="site-header.js?v=34" defer></script>
   <script src="vendor/gsap/gsap.min.js?v=3.15.1" defer></script>
   <script src="vendor/gsap/ScrollTrigger.min.js?v=3.15.1" defer></script>
-  <script src="service-page.js?v=21" defer></script>
+  <script src="service-page.js?v=22" defer></script>
   <script src="page-motion.js?v=16" defer></script>
-  <script src="site-sections.js?v=7" defer></script>
+  <script src="site-sections.js?v=8" defer></script>
   <link rel="stylesheet" href="site-header.css?v=34">
-  <link rel="stylesheet" href="site-basics.css?v=158">
+  <link rel="stylesheet" href="site-basics.css?v=159">
 </head>
 <body class="carousel-page has-footer-logo service-page" data-nav-key="vibe">
   <header class="site-bar" data-site-bar>
@@ -179,14 +179,12 @@ html.is-nav-revealing::after {
               <span class="contact-progress__value" aria-hidden="true" data-contact-percent>0&nbsp;%</span>
             </div>
           </div>
-          <!-- Po prvním odeslání potvrďte aktivační e-mail FormSubmit. -->
-          <form class="contact-form" id="contact-form" action="https://formsubmit.co/design.danek@gmail.com" method="POST" accept-charset="UTF-8" aria-labelledby="contact-title" aria-describedby="contact-privacy" novalidate>
+          <form class="contact-form" id="contact-form" action="https://form.taxi/s/7g18ldgs" method="POST" accept-charset="UTF-8" aria-labelledby="contact-title" aria-describedby="contact-privacy" novalidate>
             <input type="hidden" name="_subject" value="Nová poptávka z portfolia | Jan Daněk">
-            <input type="hidden" name="_template" value="table">
-            <input type="hidden" name="_url" data-contact-url disabled>
+            <input type="hidden" name="Stránka" data-contact-url disabled>
             <div class="contact-form__trap" aria-hidden="true">
               <label for="contact-website">Toto pole nevyplňujte</label>
-              <input id="contact-website" type="text" name="_honey" tabindex="-1" autocomplete="off">
+              <input id="contact-website" type="text" name="_gotcha" tabindex="-1" autocomplete="off">
             </div>
             <!-- Kroky leží přes sebe: výška bloku je stejná ve všech krocích, tlačítka neskáčou. -->
             <div class="contact-steps">
@@ -227,7 +225,7 @@ html.is-nav-revealing::after {
                 <p class="contact-question" tabindex="-1">Brzy se Vám ozvu.</p>
               </div>
             </div>
-            <p class="contact-privacy" id="contact-privacy">Vaše údaje použiji k vyřízení poptávky a domluvě spolupráce. Formulář doručuje služba FormSubmit. Podrobnosti najdete v <a href="/ochrana-osobnich-udaju">informacích o zpracování osobních údajů</a>.</p>
+            <p class="contact-privacy" id="contact-privacy">Vaše údaje použiji k vyřízení poptávky a domluvě spolupráce. Formulář doručuje služba Form.taxi. Podrobnosti najdete v <a href="/ochrana-osobnich-udaju">informacích o zpracování osobních údajů</a>.</p>
             <div class="contact-form__actions">
               <button class="contact-back swap-button" type="button" data-contact-back hidden>
                 <span class="swap-button__ball swap-button__ball--lead" aria-hidden="true">

@@ -303,7 +303,7 @@ html.site-nav-open .service-page .site-bar > * { filter: none; }
   .svc-step[data-glow-edge] { flex: 0 0 var(--svc-step-w); scroll-snap-align: center; min-height: 0; }
   /* Místo za poslední kartou, aby i ta dojela na střed (= své tečce). */
   .svc-steps::after { content: ""; flex: 0 0 max(0px, (100vw - var(--svc-step-w)) / 2 - var(--svc-step-gap)); }
-  .svc-dots { display: flex; margin-top: 3rem; color: var(--color-white); }   /* vzhled teček: .swipe-dots v site-basics.css */
+  .svc-dots { display: flex; margin: 3rem auto 0; color: var(--color-white); }   /* vzhled teček: .swipe-dots v site-basics.css */
 }
 @media (max-width: 600px) { .svc-steps { --svc-step-w: calc(100vw - 2 * var(--page-gutter)); } }
 /* Telefon: číslo karty 15 px. */

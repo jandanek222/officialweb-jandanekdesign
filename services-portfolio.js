@@ -129,7 +129,6 @@
   const list = root.querySelector('.seq-services__list');
   const intro = root.querySelector('[data-seq-intro]');
   const services = root.querySelector('[data-seq-services]');
-  const waterScene = root.querySelector('[data-seq-scene]');
   const panel = root.querySelector('[data-seq-panel]');    // bílý panel pod službami (jen homepage)
   const portfolioOnly = !core;                             // stránka služby: jen 3D portfolio
   const prismWrap = root.querySelector('[data-seq-prism-wrap]');
@@ -149,7 +148,6 @@
     + '(max-width: 1400px) and (orientation: portrait)');
   const EASE = window.DanekMotionCurve?.css || 'cubic-bezier(0.16, 1, 0.3, 1)';
   const clamp01 = v => Math.max(0, Math.min(1, v));
-  const smooth = t => t * t * (3 - 2 * t);
   const ms = value => (reduced.matches ? 1 : value);
 
   // ── Karty ────────────────────────────────────────────────────────────────
@@ -593,8 +591,6 @@
       put('services', gone.toFixed(4), n => {
         services.style.transform = +n ? `translate3d(0, ${(-n * H).toFixed(1)}px, 0)` : '';
       });
-      // Spodek vody přejde do tmy, jen když se sekce hýbe. Proměnná je na scéně, ne na .seq-services – tam by každý snímek přepočítal i styly tlačítek.
-      put('dusk', smooth(clamp01(gone / 0.2)).toFixed(3), n => waterScene.style.setProperty('--seq-fade', n));
       put('past', still ? k >= 1 : v >= 1, on => { root.classList.toggle('is-past-services', on); updateFall(); });
       // Panel = průnik dvou zaoblených ploch: vnější ořízne pravý bok, vnitřní (posunutá zpět) má levý.
       put('sheer', still ? k.toFixed(3) : '', n => { panel.style.opacity = n; });
@@ -637,7 +633,11 @@
         card.style.filter = +v ? `blur(calc(${v} * var(--seq-side-blur)))` : '';
       });
     });
-    put('dot', index, v => [...dots.children].forEach((dot, i) => dot.setAttribute('aria-current', String(i === v))));
+    put('dot', index, v => {
+      [...dots.children].forEach((dot, i) => dot.setAttribute('aria-current', String(i === v)));
+      dots.style.setProperty('--dot-from', dots.style.getPropertyValue('--dot-i') || 0);
+      dots.style.setProperty('--dot-i', v);
+    });
     setInfo(on ? index : null, infoShown === null ? sequence.info : 0);
     checkInfo();
   }

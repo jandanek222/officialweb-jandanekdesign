@@ -476,18 +476,45 @@ html.cookie-dialog-open { scroll-behavior: auto; }
   .swap-button__ball { transition: none; }
 }
 
-/* Tečky pod tím, co se posouvá tažením (karty spolupráce, 3D carousel; jen telefon a tablet). Aktivní je roztažená pilulka;
-   při změně se smrskne na tečku a sousední se ve stejné chvíli roztáhne (poměry, čas i křivka podle videa uživatele).
-   Barvu dává rodič přes color, neaktivní jsou její průhlednější odstín. Tablet 10 px (pilulka 35), telefon 8 px (28). */
-.swipe-dots { --dot: 0.625rem; justify-content: center; align-items: center; gap: calc(1.5 * var(--dot)); height: var(--dot); contain: layout; }
-@media (max-width: 600px) { .swipe-dots { --dot: 0.5rem; } }
+/* Tečky pod tím, co se posouvá tažením (karty spolupráce, 3D carousel; jen telefon a tablet). Aktivní je pilulka, při změně
+   „toggle squash“: přední hrana (lead) vyrazí, zadní (tail) ji dožene a kousek přejede – pilulka se po cestě protáhne a zploští,
+   na místě se krátce smrskne do výšky a zaskočí do svého tvaru. --dot-i = pořadí aktivní, --dot-from = předchozí (obojí z JS).
+   Rozměry v px a přechody jen na ::after: Safari 16.4–18 počítá rem prvku s animovanou registrovanou proměnnou jako 1 px.
+   Barvu dává rodič přes color. Tablet 10 px (pilulka 35, mezera 6), telefon 8 px (28, mezera 4). */
+@property --dot-lead { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --dot-tail { syntax: "<number>"; inherits: false; initial-value: 0; }
+.swipe-dots {
+  --dot: 10px; --dot-gap: 6px;
+  --dot-dir: clamp(-1, var(--dot-i, 0) - var(--dot-from, 0), 1);   /* směr: 1 doprava, −1 doleva */
+  justify-content: center; align-items: center; gap: var(--dot-gap); width: fit-content; height: var(--dot); contain: layout;
+}
+@media (max-width: 600px) { .swipe-dots { --dot: 8px; --dot-gap: 4px; } }
+.swipe-dots::after {
+  --dot-lead: var(--dot-i, 0); --dot-tail: var(--dot-i, 0);
+  transition: --dot-lead 260ms cubic-bezier(0.2, 0.7, 0.3, 1), --dot-tail 480ms cubic-bezier(0.6, 0, 0.3, 1.9);
+  --step: calc(var(--dot) + var(--dot-gap));
+  --apart: calc(var(--dot-lead) - var(--dot-tail));
+  /* + protažená (hrany od sebe), − smrsknutá (zadní přejela cíl) */
+  --stretch: max(-0.25, max(var(--apart), -1 * var(--apart)) - 2 * max(0, (var(--dot-tail) - var(--dot-i, 0)) * var(--dot-dir)));
+  content: ""; position: absolute; top: 50%; left: calc((var(--dot-lead) + var(--dot-tail) - var(--stretch)) / 2 * var(--step));
+  width: calc(3.5 * var(--dot) + var(--stretch) * var(--step)); height: calc(var(--dot) * max(0.55, 1 - 0.6 * var(--stretch), 1 - var(--stretch)));
+  border-radius: var(--radius-pill); background: currentColor; translate: 0 -50%; pointer-events: none;
+}
+/* Tlačítko = místo tečky (pod pilulkou širší), kulatá tečka uvnitř zůstává u okraje, který se nehýbe. */
 .swipe-dot {
+  --side: calc((1 - var(--dot-dir)) / 2);
   position: relative; flex: none; width: var(--dot); height: var(--dot); padding: 0; border: 0; border-radius: var(--radius-pill);
-  color: inherit; background: var(--color-secondary); background: color-mix(in srgb, currentColor 45%, transparent); cursor: pointer; touch-action: manipulation;
-  transition: width 200ms cubic-bezier(0.4, 0, 0.2, 1), background-color 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  color: inherit; background: none; cursor: pointer; touch-action: manipulation; transition: width 200ms cubic-bezier(0.4, 0, 0.2, 1);
   -webkit-tap-highlight-color: transparent;
 }
-.swipe-dot[aria-current="true"] { width: calc(3.5 * var(--dot)); background: currentColor; }
-.swipe-dot::after { content: ""; position: absolute; inset: -1rem calc(-0.75 * var(--dot)); }   /* plocha pro prst */
+.swipe-dot[aria-current="true"] { --side: calc((1 + var(--dot-dir)) / 2); width: calc(3.5 * var(--dot)); }
+.swipe-dot::before {
+  content: ""; position: absolute; top: 0; left: calc(var(--side) * (100% - var(--dot))); width: var(--dot); height: var(--dot);
+  border-radius: 50%; background: currentColor; opacity: 0.45; transition: opacity 160ms linear 60ms;
+}
+.swipe-dot[aria-current="true"]::before { opacity: 0; transition-delay: 0s; }
+.swipe-dot::after { content: ""; position: absolute; inset: -1rem calc(-0.5 * var(--dot-gap)); }   /* plocha pro prst */
+.swipe-dot:first-child::after { left: -1rem; }
+.swipe-dot:last-child::after { right: -1rem; }
 .swipe-dot:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 4px; }
-@media (prefers-reduced-motion: reduce) { .swipe-dot { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .swipe-dots::after, .swipe-dot, .swipe-dot::before { transition: none; } }

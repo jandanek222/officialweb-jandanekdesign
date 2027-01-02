@@ -111,10 +111,9 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
 /* Služby: vlastní vrstva s vodou (.seq-services__scene); do carouselu odjíždí celá nahoru (transform, services-portfolio.js). */
 .seq-services { position: absolute; inset: 0; z-index: 0; background: radial-gradient(ellipse 55% 50% at 50% 50%, rgb(var(--tone-dark)), rgb(var(--tone-dark) / 0.4) 45%, rgb(var(--tone-dark) / 0)) var(--color-black); }
 .seq-services__scene { position: absolute; inset: 0; isolation: isolate; }
-/* Spodek vody se při odjezdu ztratí do tmy, která pod službami pokračuje – 3D scéna nemá dole hranu (--seq-fade 0–1 z JS). */
+/* Spodek vody se pořád ztrácí do tmy, která pod službami pokračuje – 3D scéna nemá dole hranu, ani když stojí (2. 1. 2027). */
 .seq-services__scene::before {
-  content: ""; position: absolute; inset: auto 0 0; z-index: 2; height: 45%; pointer-events: none;
-  opacity: var(--seq-fade, 0); will-change: opacity;
+  content: ""; position: absolute; inset: auto 0 -2px; z-index: 2; height: 45%; pointer-events: none;   /* 2 px přes hranu: na zlomku pixelu pod ní prosvítala voda */
   background: linear-gradient(to bottom, rgb(0 6 9 / 0) 0%, rgb(0 6 9 / 0.095) 20%, rgb(0 6 9 / 0.345) 40%,
     rgb(0 6 9 / 0.655) 60%, rgb(0 6 9 / 0.905) 80%, var(--color-black) 98%);
 }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net; font-src 'self' https://use.typekit.net; img-src 'self' data: blob: https://p.typekit.net; media-src 'self'; connect-src 'self' blob: https://formsubmit.co; frame-src https://www.youtube-nocookie.com; form-action https://formsubmit.co; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net; font-src 'self' https://use.typekit.net; img-src 'self' data: blob: https://p.typekit.net; media-src 'self'; connect-src 'self' blob: https://form.taxi; frame-src https://www.youtube-nocookie.com; form-action https://form.taxi; object-src 'none'; base-uri 'self'">
   <style id="page-navigation-critical">
 /* Vloženo přímo do head obou stránek; krytí je omezené na viewport. */
 html.has-page-navigation { background: #000609; }
@@ -69,30 +69,29 @@ html.is-nav-revealing::after {
   <link rel="stylesheet" href="ambient-light.css?v=83">
   <link rel="stylesheet" href="soukromi.css?v=93">
   <link rel="stylesheet" href="site-header.css?v=34">
-  <link rel="stylesheet" href="site-basics.css?v=158">
+  <link rel="stylesheet" href="site-basics.css?v=159">
   <script src="site-header.js?v=34" defer></script>
   <script src="ambient-light.js?v=61" defer></script>
   <script src="smooth-scroll.js?v=119" defer></script>
   <script src="motion-core.js?v=92" defer></script>
   <script src="page-motion.js?v=16" defer></script>
-  <script src="site-sections.js?v=7" defer></script>
+  <script src="site-sections.js?v=8" defer></script>
 </head>
 <body class="carousel-page privacy-page">
-<!-- Pracovní verze. Před zveřejněním dořešit položky v SOUKROMI-PRED-SPUSTENIM.md,
-zejména ověření poskytovatele FormSubmit.co a smluvních záruk pro přenosy údajů. -->
+
 <header class="site-bar" data-site-bar>
   <a class="site-bar__home" href="/" aria-label="Jan Daněk – úvodní stránka"><img class="site-bar__logo" src="images/homepage/header/logo-black.gif" alt="Jan Daněk" width="201" height="60"></a>
 </header>
 <main id="hlavni-obsah" tabindex="-1">
   <h1>Ochrana osobních údajů</h1>
   <p class="intro">Tady najdete, jak pracuji s údaji, které mi pošlete při poptávce, a jaké služby používá tento web.</p>
-  <p class="updated">Poslední úprava: 10. prosince 2026</p>
+  <p class="updated">Poslední úprava: 2. ledna 2027</p>
 
   <section aria-labelledby="spravce"><h2 id="spravce">1. Kdo údaje zpracovává</h2>
   <p>Správcem osobních údajů je <strong>Jan Daněk, IČO 29528950</strong>, se sídlem Polní 1935/9, 792 01 Bruntál. Ve věcech ochrany osobních údajů mě můžete kontaktovat na <a href="mailto:design.danek@gmail.com">design.danek@gmail.com</a> nebo písemně na uvedené adrese.</p></section>
 
   <section aria-labelledby="udaje"><h2 id="udaje">2. Jaké údaje mi poskytujete</h2>
-  <p>Při odeslání formuláře získám vaši e-mailovou adresu a odpovědi, které vyberete: o jakou službu máte zájem, cenovou představu a očekávaný termín. Při přímé e-mailové komunikaci zpracovávám také údaje, které mi sami sdělíte v navazující komunikaci. Formulář předává službě pro doručení také adresu stránky, ze které byl odeslán.</p>
+  <p>Při odeslání formuláře získám vaši e-mailovou adresu a odpovědi, které vyberete: o jakou službu máte zájem, cenovou představu a očekávaný termín. Při přímé e-mailové komunikaci zpracovávám také údaje, které mi sami sdělíte v navazující komunikaci. Spolu s formulářem se předá také adresa stránky, ze které byl odeslán, vaše IP adresa, označení prohlížeče a čas odeslání. Podle IP adresy mi doručovací služba ukáže i přibližnou polohu, ze které byl formulář odeslán.</p>
   <p>Ve formuláři je povinná jen e-mailová adresa; otázky na službu, cenovou představu a termín jsou nepovinné. Poskytnutí údajů není zákonnou povinností. Bez kontaktních údajů a popisu požadavku však nemohu na poptávku odpovědět a připravit nabídku. Zvláštní kategorie údajů, například informace o zdraví, po vás nepožaduji.</p></section>
 
   <section aria-labelledby="ucel"><h2 id="ucel">3. Proč údaje potřebuji</h2>
@@ -104,11 +103,11 @@ zejména ověření poskytovatele FormSubmit.co a smluvních záruk pro přenosy
   <p>Poptávky spravuji v e-mailové schránce Gmail. Nevedu je v samostatném CRM ani tabulce a v rámci své činnosti k nim mám přístup pouze já. Technické zpracování poskytovateli služeb popisuji níže.</p>
   <p><strong>Poptávky, ze kterých nevznikne zakázka, uchovávám nejdéle 6 měsíců od poslední komunikace.</strong> Poté je z e-mailu odstraním. Pokud údaje přestanou být potřebné dříve, odstraním je dříve. Pokud je část komunikace nezbytná pro řešení konkrétního sporu, uchovám pouze nezbytnou část po dobu potřebnou k jeho vyřešení.</p>
   <p>Pokud vznikne zakázka, údaje potřebné pro její realizaci zpracovávám po dobu plnění smlouvy. Případné další uchování smluvní nebo účetní dokumentace se řídí účelem a příslušnými právními povinnostmi; šestiměsíční pravidlo se týká neuskutečněných poptávek.</p>
-  <p>FormSubmit podle své dokumentace uchovává technickou kopii odeslané zprávy <strong>30 dní</strong>. Tato kopie je oddělená od mé e-mailové schránky.</p></section>
+  <p>Kopie odeslané poptávky zůstává také v mém účtu u služby Form.taxi, kde se automaticky smaže <strong>po 30 dnech</strong>. Tato kopie je oddělená od mé e-mailové schránky.</p></section>
 
   <section aria-labelledby="sluzby"><h2 id="sluzby">5. Které služby se na zpracování podílejí</h2>
   <ul>
-    <li><strong>FormSubmit.co:</strong> přijímá obsah formuláře a doručuje ho do mého e-mailu. Při odeslání může použít ochranu proti spamu Google reCAPTCHA. <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer">Podmínky soukromí FormSubmit</a> a <a href="https://formsubmit.co/documentation" target="_blank" rel="noopener noreferrer">dokumentace služby</a>.</li>
+    <li><strong>Form.taxi:</strong> přijímá obsah formuláře a doručuje ho do mého e-mailu. IP adresu, označení prohlížeče a čas odeslání ukládá kvůli doručení, ochraně proti spamu a dohledatelnosti zprávy. K hostingu využívá firmu ALL-INKL.COM (Německo) a k rozesílání e-mailů službu Mailjet (EU). <a href="https://form.taxi/en/privacy" target="_blank" rel="noopener noreferrer">Zásady ochrany soukromí Form.taxi</a> (anglicky).</li>
     <li><strong>Google / Gmail:</strong> zajišťuje příjem, uložení a odesílání e-mailové komunikace. <a href="https://policies.google.com/privacy?hl=cs" target="_blank" rel="noopener noreferrer">Zásady ochrany soukromí Google</a>.</li>
     <li><strong>GitHub Pages:</strong> zajišťuje hosting webu. GitHub uvádí, že při návštěvě ukládá IP adresu pro bezpečnostní účely. Nedostává ode mě obsah poptávky jako její adresát. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Zásady ochrany soukromí GitHub</a>.</li>
     <li><strong>Adobe Fonts:</strong> dodává písmo webu. Pro doručení písma přijímá IP adresu; podle svého vyjádření ji služba Fonts neukládá a pro dodávání webových písem nepoužívá cookies. <a href="https://www.adobe.com/privacy/policies/adobe-fonts.html" target="_blank" rel="noopener noreferrer">Informace o Adobe Fonts</a>.</li>
@@ -117,17 +116,21 @@ zejména ověření poskytovatele FormSubmit.co a smluvních záruk pro přenosy
   <p>Technické údaje potřebné pro zobrazení a zabezpečení webu se zpracovávají pro jeho provoz a ochranu před zneužitím. Mým právním základem je oprávněný zájem na funkčním a bezpečném webu. Pokud poskytovatel určuje vlastní účely zpracování, popisuje je a příslušné doby uchování ve svých zásadách. Obsah poptávek neposkytuji dalším spolupracovníkům a údaje neprodávám.</p></section>
 
   <section aria-labelledby="prenosy"><h2 id="prenosy">6. Zpracování mimo Evropský hospodářský prostor</h2>
-  <p>Někteří používaní poskytovatelé působí celosvětově a údaje mohou zpracovávat i mimo Evropský hospodářský prostor. Google uvádí jako mechanismy pro předávání údajů rozhodnutí o odpovídající ochraně včetně rámce EU–USA Data Privacy Framework a podle okolností standardní smluvní doložky. Podrobnosti jsou v <a href="https://policies.google.com/privacy/frameworks?hl=cs" target="_blank" rel="noopener noreferrer">informacích Google o předávání údajů</a>.</p>
-  <!-- PŘED ZVEŘEJNĚNÍM: doplnit ověřené země a konkrétní mechanismy/záruky pro FormSubmit.co,
-  odpovídající podmínky pro používaný typ Gmail účtu a aktuální konfiguraci hostingu/fontů.
-  Nepřenášet sem podmínky z formsubmit.app: nebylo ověřeno, že jde o stejného poskytovatele. -->
+  <p><strong>Poptávkový formulář (Form.taxi).</strong> Formulář doručuje do mého e-mailu služba Form.taxi, kterou provozuje wrkt*biz Reinhard Söllradl (Rakousko). Mám s ní uzavřenou smlouvu o zpracování osobních údajů podle čl. 28 GDPR. Provozovatel uvádí, že zprávy ukládá v datovém centru v Německu a zpracovává je pouze v Evropské unii.</p>
+  <p>Další služby, které používám, mohou údaje zpracovávat i mimo Evropský hospodářský prostor (EHP):</p>
+  <ul>
+    <li><strong>Gmail a YouTube (Google):</strong> uživatelům v EHP tyto služby poskytuje Google Ireland Limited (Irsko). Google může údaje zpracovávat na serverech po celém světě, tedy i v USA. Podle svých informací se při předávání opírá o rozhodnutí o odpovídající ochraně včetně rámce EU–USA Data Privacy Framework, ve kterém je Google LLC certifikovaná, a tam, kde takové rozhodnutí chybí, o standardní smluvní doložky. <a href="https://policies.google.com/privacy/frameworks?hl=cs" target="_blank" rel="noopener noreferrer">Informace Google o předávání údajů</a>.</li>
+    <li><strong>GitHub Pages (hosting webu):</strong> GitHub může údaje zpracovávat v USA a dalších zemích. Je certifikovaný v rámci EU–USA Data Privacy Framework a pro země bez rozhodnutí o odpovídající ochraně uvádí standardní smluvní doložky. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Zásady ochrany soukromí GitHub</a>.</li>
+    <li><strong>Adobe Fonts (písmo webu):</strong> Adobe může údaje zpracovávat i v USA a Indii. Adobe Inc. je certifikovaná v rámci EU–USA Data Privacy Framework a používá také standardní smluvní doložky. <a href="https://www.adobe.com/privacy/eudatatransfers.html" target="_blank" rel="noopener noreferrer">Informace Adobe o předávání údajů</a>.</li>
+  </ul>
+  <p>Platnost certifikací si můžete ověřit v <a href="https://www.dataprivacyframework.gov/list" target="_blank" rel="noopener noreferrer">oficiálním seznamu Data Privacy Framework</a>. O kopii smluvních doložek můžete požádat přímo danou společnost, nebo napište mně a pomohu vám ji získat.</p>
   </section>
 
   <section aria-labelledby="cookies"><h2 id="cookies">7. Cookies a měření návštěvnosti</h2>
   <p>V této verzi webu nemám zapojenou návštěvnostní analytiku ani reklamní pixely a návštěvníky nesleduji ani neprofiluji. Web sám nenastavuje žádné cookies. Volitelné kategorie v nastavení cookies (analytické a marketingové) zatím nic nespouštějí; pokud je v budoucnu zapojím, spustí se až po vašem souhlasu a tyto informace doplním.</p>
   <p>Do úložiště prohlížeče web ukládá jen technické údaje pro své fungování, které nikam neodesílá: vaši volbu v liště cookies (trvale v localStorage, dokud ji v prohlížeči nesmažete) a po dobu otevřené záložky stav přehrávání zvuku, přechod mezi stránkami a odemčení sekce služeb na úvodní stránce (sessionStorage).</p>
   <p>Web není určen dětem, nepoužívá reklamu ani sledovací nástroje a formulář slouží jen k obchodním poptávkám.</p>
-  <p>FormSubmit a jeho ochrana proti spamu mohou při odesílání formuláře používat vlastní cookies a technické údaje podle podmínek příslušných služeb. Formulář můžete obejít a napsat mi přímo na <a href="mailto:design.danek@gmail.com">design.danek@gmail.com</a>.</p></section>
+  <p>Odeslání formuláře na tomto webu do vašeho prohlížeče žádné cookies neukládá. Formulář můžete obejít a napsat mi přímo na <a href="mailto:design.danek@gmail.com">design.danek@gmail.com</a>.</p></section>
 
   <section aria-labelledby="prava"><h2 id="prava">8. Jaká máte práva</h2>
   <p>Za podmínek GDPR můžete požádat o přístup ke svým údajům, jejich opravu, výmaz nebo omezení zpracování. Pokud se údaje zpracovávají automatizovaně na základě smlouvy, můžete při splnění podmínek požadovat jejich přenositelnost.</p>
