@@ -515,7 +515,7 @@
   // ── Tažení prstem (dotyk) ────────────────────────────────────────────────
   // at = natočení v projektech (bez konce dokola), to = cíl dojezdu po puštění. Svislý tah patří stránce (touch-action
   // v services-portfolio.css): prohlížeč ho převezme, pošle pointercancel a karta se vrátí na místo.
-  const turn = { at: 0, to: 0, from: 0, x: 0, y: 0, v: 0, time: 0, id: null, down: false, moved: false };
+  const turn = { at: 0, to: 0, from: 0, base: 0, x: 0, y: 0, v: 0, time: 0, id: null, down: false, moved: false };
   const count = PROJECTS.length;
   const wrap = i => ((i % count) + count) % count;
   const turnStep = () => prismWrap.offsetWidth * CONFIG.drag.step || 1;
@@ -543,11 +543,13 @@
     if (!turn.down) {
       if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(event.clientY - turn.y)) return;
       turn.down = turn.moved = true;
-      Object.assign(turn, { x: event.clientX, from: turn.at, time: event.timeStamp });   // od místa, kde se tah poznal – karta neposkočí ani za dojezdu
+      Object.assign(turn, { x: event.clientX, from: turn.at, base: Math.round(turn.to), time: event.timeStamp });   // od místa, kde se tah poznal – karta neposkočí ani za dojezdu
       portfolio.setPointerCapture(event.pointerId);
       return;
     }
-    const at = turn.from - dx / turnStep(), dt = event.timeStamp - turn.time;
+    // Jeden tah = nejvýš jedna karta (base = karta, na které carousel stojí nebo na ni právě dojíždí).
+    const at = Math.min(Math.max(turn.from, turn.base + 1), Math.max(Math.min(turn.from, turn.base - 1), turn.from - dx / turnStep()));
+    const dt = event.timeStamp - turn.time;
     if (dt > 0) { turn.v += ((at - turn.at) / dt - turn.v) * 0.5; turn.time = event.timeStamp; }
     turn.at = turn.to = at;
     scrollDirty = true; request();
@@ -560,11 +562,10 @@
       turn.down = false;
       setTimeout(() => { turn.moved = false; }, 50);   // jen click hned po tažení
       const v = event.timeStamp - turn.time > 80 ? 0 : turn.v;   // prst před puštěním stál = žádný švih
-      const start = Math.round(turn.from), moved = turn.at - start;
-      let aim = Math.round(turn.at + v * CONFIG.drag.flick);
-      if (aim === start && Math.abs(moved) > CONFIG.drag.min && v * moved >= 0) aim += Math.sign(moved);
-      // Švih = nejvýš o jednu kartu; o víc jen tam, kam ji prst opravdu dotáhl.
-      turn.to = Math.max(Math.min(start - 1, Math.floor(turn.at)), Math.min(Math.max(start + 1, Math.ceil(turn.at)), aim));
+      const pull = turn.at - turn.from;   // o kolik karet ji posunul tento tah
+      let aim = Math.round(pull + v * CONFIG.drag.flick);
+      if (!aim && Math.abs(pull) > CONFIG.drag.min && v * pull >= 0) aim = Math.sign(pull);
+      turn.to = turn.base + Math.max(-1, Math.min(1, aim));
       request();
     });
   }
