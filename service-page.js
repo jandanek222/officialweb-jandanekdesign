@@ -12,7 +12,7 @@
    3) Text o AI: slova z masek, pak odstavec; při scrollu nahoru hned zmizí. Na telefonu a tabletu stránka
       do dokončení textu končí (lockPage), takže dál jde scrollovat až potom.
    4) Spolupráce: nadpis, pak karty po jedné; technologie: nadpis, pak ikony.
-      Karty mají ≤ 1024 px vodorovný carousel s tečkami.
+      Karty mají na telefonu a tabletu vodorovný carousel s tečkami.
    Statický vzhled (bez JS, omezený pohyb) a rozměry jsou v service-page.css. */
 (() => {
   'use strict';
@@ -92,7 +92,7 @@
     return words;
   }
 
-  // ── Karty spolupráce: tečky carouselu (≤ 1024 px) ─────────────────────────
+  // ── Karty spolupráce: tečky carouselu (telefon a tablet) ─────────────────────────
   const track = document.querySelector('[data-svc-steps]');
   const dots = [...document.querySelectorAll('[data-svc-dot]')];
   if (track && dots.length) {
@@ -109,7 +109,7 @@
     dots.forEach((dot, i) => dot.addEventListener('click', () => {
       track.scrollTo({ left: offset(steps[i]), behavior: reduced.matches ? 'auto' : 'smooth' });
     }));
-    setDot();
+    new ResizeObserver(setDot).observe(track);   // hned a pak při změně mřížky na řadu (otočení tabletu)
   }
 
   const media = document.querySelector('[data-svc-media]');

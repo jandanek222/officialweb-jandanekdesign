@@ -475,3 +475,19 @@ html.cookie-dialog-open { scroll-behavior: auto; }
   .swap-button__label,
   .swap-button__ball { transition: none; }
 }
+
+/* Tečky pod tím, co se posouvá tažením (karty spolupráce, 3D carousel; jen telefon a tablet). Aktivní je roztažená pilulka;
+   při změně se smrskne na tečku a sousední se ve stejné chvíli roztáhne (poměry, čas i křivka podle videa uživatele).
+   Barvu dává rodič přes color, neaktivní jsou její průhlednější odstín. Tablet 10 px (pilulka 35), telefon 8 px (28). */
+.swipe-dots { --dot: 0.625rem; justify-content: center; align-items: center; gap: calc(1.5 * var(--dot)); height: var(--dot); contain: layout; }
+@media (max-width: 600px) { .swipe-dots { --dot: 0.5rem; } }
+.swipe-dot {
+  position: relative; flex: none; width: var(--dot); height: var(--dot); padding: 0; border: 0; border-radius: var(--radius-pill);
+  color: inherit; background: var(--color-secondary); background: color-mix(in srgb, currentColor 45%, transparent); cursor: pointer; touch-action: manipulation;
+  transition: width 200ms cubic-bezier(0.4, 0, 0.2, 1), background-color 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.swipe-dot[aria-current="true"] { width: calc(3.5 * var(--dot)); background: currentColor; }
+.swipe-dot::after { content: ""; position: absolute; inset: -1rem calc(-0.75 * var(--dot)); }   /* plocha pro prst */
+.swipe-dot:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .swipe-dot { transition: none; } }

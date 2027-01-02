@@ -239,6 +239,8 @@ html.site-nav-open .service-page .site-bar > * { filter: none; }
     --seq-gap-info: var(--svc-card-gap); --seq-gap-all: var(--svc-card-gap);
     --seq-stack-extra: 1.5rem;   /* o kolik jsou obě mezery dohromady větší než na homepage */
   }
+  /* S tečkami mezi kartou a tlačítkem: nad nimi i pod nimi 24 px. */
+  @media (pointer: coarse) { .svc-flow > .seq { --seq-gap-all: 1.5rem; --seq-dots-room: 2rem; --seq-stack-extra: 1rem; } }
 }
 /* Jemné světlejší tóny tmy (radiální přechody odezní uvnitř sekce, nic se neusekne). */
 .svc-steps-section { background: radial-gradient(ellipse 50% 50% at 50% 55%, rgb(var(--tone-dark) / 0.9), rgb(var(--tone-dark) / 0.35) 55%, rgb(var(--tone-dark) / 0)); }
@@ -278,7 +280,8 @@ html.site-nav-open .service-page .site-bar > * { filter: none; }
   user-select: none;
 }
 .svc-dots { display: none; }
-@media (max-width: 1024px), (max-width: 1400px) and (orientation: portrait) {
+/* Telefon a tablet na výšku i na šířku (na šířku jen dotyk – notebook s myší má dál karty vedle sebe). */
+@media (max-width: 1024px), (max-width: 1400px) and (orientation: portrait), (max-width: 1400px) and (pointer: coarse) {
   /* Vodorovný carousel: aktivní karta na středu, sousední vykukují po stranách (i první karta
      začíná uprostřed); rezerva nahoře (vnější záře karet míří nahoru) a dole. */
   .svc-steps {
@@ -294,26 +297,13 @@ html.site-nav-open .service-page .site-bar > * { filter: none; }
     mask-image: linear-gradient(transparent, #000 4rem);
   }
   .svc-steps::-webkit-scrollbar { display: none; }
-  .svc-steps { --svc-step-w: calc((100vw - var(--page-gutter) - 2 * var(--svc-step-gap)) / 2.2); }
+  /* Tablet: karta stejně široká jako na telefonu (358 px), na výšku i na šířku. */
+  .svc-steps { --svc-step-w: 22.375rem; }
   /* Výška podle nejdelšího textu; nadpis drží od čísla odstup 1,5 rem. */
   .svc-step[data-glow-edge] { flex: 0 0 var(--svc-step-w); scroll-snap-align: center; min-height: 0; }
   /* Místo za poslední kartou, aby i ta dojela na střed (= své tečce). */
   .svc-steps::after { content: ""; flex: 0 0 max(0px, (100vw - var(--svc-step-w)) / 2 - var(--svc-step-gap)); }
-  .svc-dots {
-    display: flex; width: max-content; margin: 3rem auto 0; padding: 0.25rem;
-    border-radius: var(--radius-pill); background: rgb(251 254 255 / 0.1);
-  }
-  .svc-dot {
-    display: grid; place-items: center; width: 1.25rem; height: 1.25rem; padding: 0;
-    border: 0; background: none; cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .svc-dot::before {
-    content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%;
-    background: var(--color-secondary); transition: background-color 300ms var(--site-nav-ease, ease);
-  }
-  .svc-dot[aria-current="true"]::before { background: var(--color-white); }
-  .svc-dot:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 0; border-radius: 50%; }
+  .svc-dots { display: flex; margin-top: 3rem; color: var(--color-white); }   /* vzhled teček: .swipe-dots v site-basics.css */
 }
 @media (max-width: 600px) { .svc-steps { --svc-step-w: calc(100vw - 2 * var(--page-gutter)); } }
 /* Telefon: číslo karty 15 px. */
@@ -340,7 +330,3 @@ html.site-nav-open .service-page .site-bar > * { filter: none; }
 .seq--dark .seq-portfolio { color: var(--color-white); }
 .seq--dark .seq-portfolio__tag { box-shadow: inset 0 0 0 1px var(--color-white); }
 .seq--dark .seq-card__link:focus-visible { outline-color: var(--color-white); }
-
-@media (prefers-reduced-motion: reduce) {
-  .svc-dot::before { transition: none; }
-}

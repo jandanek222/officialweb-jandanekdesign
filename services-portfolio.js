@@ -197,6 +197,18 @@
     prism.append(card);
     return { card, link };
   });
+  // Tečky pod carouselem: jen dotyk (services-portfolio.css), ťuknutí otočí na kartu.
+  const dots = document.createElement('div');
+  dots.className = 'seq-dots swipe-dots';
+  dots.setAttribute('role', 'group');
+  dots.setAttribute('aria-label', 'Projekty');
+  dots.append(...PROJECTS.map((project, i) => {
+    const dot = Object.assign(document.createElement('button'), { className: 'swipe-dot', type: 'button' });
+    dot.setAttribute('aria-label', project.title);
+    dot.addEventListener('click', () => { if (!turn.moved) turnTo(i); });   // konec tažení není ťuknutí
+    return dot;
+  }));
+  prismWrap.after(dots);
   if (ALL_PROJECTS_URL) Object.assign(all.querySelector('a'), { href: ALL_PROJECTS_URL }).dataset.pageTransition = '';
 
   // Nadpis po slovech: každé slovo ve vlastní masce (overflow hidden).
@@ -264,6 +276,7 @@
     ...[...headline.querySelectorAll('.seq-word__inner')].map((word, i) => reversible(word,
       [{ transform: 'translateY(135%)' }, { transform: 'none' }],
       { delay: sequence.headline + i * sequence.headlineStagger })),
+    reversible(dots, up, { delay: sequence.info + sequence.all + 2 * motion.stagger }),
     reversible(all, up, { delay: sequence.info + sequence.all + 3 * motion.stagger })
   ];
 
@@ -437,7 +450,7 @@
     const empty = infoShown === null;
     if (empty) fillInfo(0);
     const top = node => { let y = 0; for (let n = node; n && n !== stage; n = n.offsetParent) y += n.offsetTop; return y; };
-    const parts = [infoBox, prismWrap, all];
+    const parts = [infoBox, prismWrap, all, ...(touch.matches ? [dots] : [])];
     const lead = Math.min(...parts.map(top));
     const tail = H - Math.max(...parts.map(node => top(node) + node.offsetHeight));
     if (empty) { title.replaceChildren(); tags.replaceChildren(); }
@@ -623,6 +636,7 @@
         card.style.filter = +v ? `blur(calc(${v} * var(--seq-side-blur)))` : '';
       });
     });
+    put('dot', index, v => [...dots.children].forEach((dot, i) => dot.setAttribute('aria-current', String(i === v))));
     setInfo(on ? index : null, infoShown === null ? sequence.info : 0);
     checkInfo();
   }

@@ -7,6 +7,7 @@
      okraj obsahu homepage (--content-gutter). V px, ne v rem – na UHD a TV se nerozjede s obsahem. */
   --site-bar-gutter: 24px;
   --site-logo-w: 6.5rem;        /* šířka loga (GIF 201 × 60) */
+  --menu-u: 0.0625rem;          /* 1 px kresby menu; telefon × 0,875 */
   --site-nav-ease: cubic-bezier(0.65, 0, 0.35, 1);  /* Easy Ease In & Out (power3.inOut), stejná jako CONFIG.ease */
   --site-nav-green: #01FE2F;
 }
@@ -51,33 +52,35 @@ html.site-bar-blend:not(.site-nav-open) .site-bar { mix-blend-mode: difference; 
 .site-menu-toggle:focus-visible,
 .site-sound:focus-visible { outline: 2px solid #01BAFE; outline-offset: 0.5rem; }
 @media (max-width: 600px) {
-  :root { --site-logo-w: 5.25rem; --site-bar-row: 70px; }
-  /* Menu a zvuk o něco menší (celý tvar včetně posunů linek, proto zoom); klikací plocha
-     se zvětší, aby zůstala aspoň 44 px. */
-  .site-menu-toggle, .site-sound { zoom: 0.84; }
+  :root { --site-logo-w: 5.25rem; --site-bar-row: 70px; --menu-u: 0.0546875rem; }
+  /* Menu (× 0,875 – linky jsou přesně 7 px od sebe, proto všechny stejně silné) a zvuk (× 0,84) o něco menší; klikací plocha se zvětší, aby zůstala aspoň 44 px. Menu přes --menu-u, ne zoom –
+     Safari při něm nezmenší posuny v transform a linky se rozjely. */
+  .site-sound { zoom: 0.84; }
   /* Lišta jen tak vysoká (--site-bar-row), aby zvuk (22 px) byl 24 px od horní hrany a lišta
      končila 24 px pod ním; logo a menu na stejném svislém středu. Místo pro obsah pod headerem
      (--site-bar-h) zůstává; hero homepage začíná hned pod lištou (hero-landscape.css). */
   .site-bar { height: calc(var(--site-bar-row) + env(safe-area-inset-top, 0px)); }
-  .site-menu-toggle::before { inset: -1.0625rem -0.75rem; }
+  .site-menu-toggle::before { inset: -0.9375rem -0.625rem; }
   .site-sound::before { inset: -0.875rem; }
 }
 
-/* Menu: tři linky 2 px (43 / 33 / 21 px) zarovnané vpravo, 6 px od sebe → křížek 22 × 24 px vpravo v ploše.
-   Vše v rem (i tloušťka a posuny linek), aby se na UHD tvar zvětšil celý a nedeformoval. */
-.site-menu-toggle { width: 2.6875rem; height: 1.125rem; }
+/* Menu: tři linky 2 px (43 / 33 / 21 px) zarovnané vpravo, 6 px od sebe → pravidelný křížek 24 × 24 px: dvě stejně dlouhé
+   linky (32 px) pod 45°, které se protínají přesně uprostřed. Linky mají počátek na pravém konci, takže pravou hranu drží bez
+   posunů. Vše v jednotkách --menu-u (1 px v rem) – na UHD i na telefonu se tvar změní celý a nedeformuje. */
+.site-menu-toggle { width: calc(43 * var(--menu-u)); height: calc(18 * var(--menu-u)); }
 .site-menu-toggle__line {
-  position: absolute; left: 0; width: 100%; height: 0.125rem;
+  position: absolute; right: 0; width: 100%; height: calc(2 * var(--menu-u));
   background: currentColor;
-  transform-origin: 50% 50%;
+  transform-origin: 100% 50%;
   transition: transform 700ms var(--site-nav-ease), opacity 360ms var(--site-nav-ease);
 }
 .site-menu-toggle__line:nth-child(1) { top: 0; transform: translate(0, 0) rotate(0deg) scaleX(1); }
-.site-menu-toggle__line:nth-child(2) { top: calc(50% - 0.0625rem); transform: translate(0.3125rem, 0) rotate(0deg) scaleX(0.7674); }
-.site-menu-toggle__line:nth-child(3) { bottom: 0; transform: translate(0.6875rem, 0) rotate(0deg) scaleX(0.4884); }
-.site-menu-toggle[aria-expanded="true"] > .site-menu-toggle__line:nth-child(1) { transform: translate(0.65625rem, 0.5rem) rotate(47.5deg) scaleX(0.757); }
-.site-menu-toggle[aria-expanded="true"] > .site-menu-toggle__line:nth-child(2) { transform: translate(0.65625rem, 0) rotate(0deg) scaleX(0); opacity: 0; }
-.site-menu-toggle[aria-expanded="true"] > .site-menu-toggle__line:nth-child(3) { transform: translate(0.65625rem, -0.5rem) rotate(-47.5deg) scaleX(0.757); }
+.site-menu-toggle__line:nth-child(2) { top: calc(8 * var(--menu-u)); transform: translate(0, 0) rotate(0deg) scaleX(0.7674); }
+.site-menu-toggle__line:nth-child(3) { top: calc(16 * var(--menu-u)); transform: translate(0, 0) rotate(0deg) scaleX(0.4884); }
+/* 19,314 = 8 (ke středu) + 16 · sin 45° (půl linky); 0,707 = přesah tloušťky linky za pravou hranu */
+.site-menu-toggle[aria-expanded="true"] > .site-menu-toggle__line:nth-child(1) { transform: translate(calc(-0.707 * var(--menu-u)), calc(19.314 * var(--menu-u))) rotate(45deg) scaleX(0.7442); }
+.site-menu-toggle[aria-expanded="true"] > .site-menu-toggle__line:nth-child(2) { transform: translate(calc(-12 * var(--menu-u)), 0) rotate(0deg) scaleX(0); opacity: 0; }
+.site-menu-toggle[aria-expanded="true"] > .site-menu-toggle__line:nth-child(3) { transform: translate(calc(-0.707 * var(--menu-u)), calc(-19.314 * var(--menu-u))) rotate(-45deg) scaleX(0.7442); }
 
 /* Zvuk: tenký kruh (2 px); tvar při přehrávání kreslí site-header.js (SVG cesta). */
 .site-sound { width: 1.625rem; height: 1.625rem; }

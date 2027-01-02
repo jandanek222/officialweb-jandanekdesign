@@ -19,7 +19,7 @@
   --seq-service-size: round(nearest, clamp(1rem, 0.4rem + 1.35vw, 2rem), 0.5rem); /* po 8 px */
   --seq-float: 1;                     /* amplituda vznášení tlačítek (1 = až ~22 px, services-portfolio.js) */
   --seq-service-glow: 1;
-  /* Portfolio: karta sahá spodní hranou do poloviny versálek šedého nápisu dole (--seq-card-foot
+  /* Portfolio: karta sahá spodní hranou do poloviny versálek šedého nápisu dole, na dotyku kvůli tečkám nejméně 5 rem nad okrajem (--seq-card-foot
      od spodku okna, výška versálek z JS), horní hrana zůstává 14,24 % výšky okna pod horním okrajem. */
   --seq-card-foot: calc(var(--page-gutter) + var(--seq-headline-cap, 0px) / 2);
   --seq-card-w: min(29.7vw, (85.76vh - var(--seq-card-foot)) * var(--seq-card-ratio));
@@ -324,6 +324,14 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
 .seq-portfolio__all { position: absolute; z-index: 2; top: var(--seq-card-top); right: max(var(--page-gutter), env(safe-area-inset-right, 0px)); }
 .seq-portfolio__all .seq-all { color: var(--color-black); }   /* tlačítko se swapem na bílé ploše (homepage) */
 .seq--dark .seq-portfolio__all .seq-all { color: var(--color-white); }   /* stránky služeb: tmavá scéna */
+/* Tečky pod carouselem: jen telefon a tablet (otáčí se tažením, ne scrollem). Naležato pod kartou, která jim kvůli zvětšení
+   při otáčení nechá dole víc místa; ve svislé kompozici mezi kartou a tlačítkem (níž). Vzhled: .swipe-dots v site-basics.css. */
+.seq-dots { display: none; }
+@media (pointer: coarse) {
+  .seq { --seq-card-foot: max(5rem, var(--page-gutter) + var(--seq-headline-cap, 0px) / 2); }
+  .seq-dots { display: flex; position: absolute; z-index: 2; left: 50%; bottom: 1.75rem; translate: -50% 0; }
+  .seq--dark .seq-dots { color: var(--color-white); }
+}
 
 /* Carousel je vždy v popředí: nadpis, název, štítky i „Všechny práce“ (z-index 0–2)
    se při nájezdu, odjezdu i změně projektu animují za kartami. */
@@ -475,14 +483,14 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
     --seq-stack-gap: max(1.25rem, var(--seq-card-h) * 0.06);
     --seq-gap-info: var(--seq-stack-gap);                /* štítky → karta */
     --seq-gap-all: var(--seq-stack-gap);                 /* karta → tlačítko */
-    --seq-stack-room: calc(2 * var(--seq-stack-edge) + var(--seq-info-h, 10rem) + var(--seq-all-h, 2.625rem) + var(--seq-stack-extra, 0px));
+    --seq-stack-room: calc(2 * var(--seq-stack-edge) + var(--seq-info-h, 10rem) + var(--seq-all-h, 2.625rem) + var(--seq-stack-extra, 0px) + var(--seq-dots-room, 0px));
     --seq-stack-w: min(31.25rem, 100vw - 2 * var(--page-gutter));   /* karta nejvýš 500 px – nic není větší než na PC */
     --seq-card-w: min(var(--seq-stack-w), (var(--seq-stack-h) - var(--seq-stack-room)) / 1.12 * var(--seq-card-ratio), (var(--seq-stack-h) - var(--seq-stack-room) - 2.5rem) * var(--seq-card-ratio));
   }
   @supports (height: 1svh) { .seq { --seq-stack-h: 100svh; } }
   .seq-portfolio {
     top: calc((100% - var(--seq-stack-h)) / 2); bottom: auto; height: var(--seq-stack-h);
-    --seq-card-y: calc(50% + (var(--seq-info-h, 10rem) + var(--seq-gap-info) - var(--seq-gap-all) - var(--seq-all-h, 2.625rem)) / 2);
+    --seq-card-y: calc(50% + (var(--seq-info-h, 10rem) + var(--seq-gap-info) - var(--seq-gap-all) - var(--seq-dots-room, 0px) - var(--seq-all-h, 2.625rem)) / 2);
   }
   .seq-portfolio__headline { display: none; }
   .seq-portfolio__info {
@@ -493,9 +501,15 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
   .seq-portfolio__title { margin: 0; font-size: 2.5rem; }
   .seq-portfolio__tags { justify-content: center; margin-top: 1.5rem; }
   .seq-portfolio__all {
-    top: calc(var(--seq-card-top) + var(--seq-card-h) + var(--seq-gap-all));
+    top: calc(var(--seq-card-top) + var(--seq-card-h) + var(--seq-gap-all) + var(--seq-dots-room, 0px));
     right: 50%; translate: 50% 0;
   }
+  .seq-dots { top: calc(var(--seq-card-top) + var(--seq-card-h) + var(--seq-gap-all)); bottom: auto; }
+}
+/* Dotyk: tečky a mezera pod nimi patří do výšky svislé kompozice (tablet 10 + 28 px, telefon 8 + 20 px).
+   Pevně: mezera podle výšky karty by se počítala dokola (--seq-stack-gap ← --seq-card-h ← --seq-stack-room). */
+@media (pointer: coarse) and (max-width: 1400px) and (orientation: portrait), (pointer: coarse) and (max-width: 1023px) and (min-height: 501px) {
+  .seq { --seq-dots-room: 2.375rem; }
 }
 /* Telefon: hranol je během 3D rotace široký až ~1,26× šířky karty (měřeno), proto šířka karty počítá s tímto rozpětím. */
 @media (max-width: 600px) and (orientation: portrait), (max-width: 600px) and (min-height: 501px) {
@@ -504,6 +518,7 @@ html.seq-locked #kontakt, html.seq-locked .site-footer { display: none; }
     --seq-stack-edge: calc(max(62px, 47px + var(--seq-stack-air)) + env(safe-area-inset-top, 0px));
     --seq-stack-w: calc((100vw - 2 * var(--page-gutter)) / 1.26);
   }
+  @media (pointer: coarse) { .seq { --seq-dots-room: 1.75rem; } }
   .seq-portfolio__title { font-size: 2rem; }
   .seq-portfolio__tags { margin-top: 1rem; }
 }
