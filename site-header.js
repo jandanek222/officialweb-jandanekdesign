@@ -61,7 +61,8 @@
     ['Navigace', [['home', 'Domů', '/'], ['projects', 'Projekty', '/projekty'], ['contact', 'Kontakt', `${base}#kontakt`]]],
     ['Služby', [['branding', 'Brand design', '/brand-design'], ['web', 'UX/UI design', '/ux-ui-design'], ['motion', 'Motion design', '/motion-design'], ['vibe', 'Vibe coding', '/vibe-coding']]]
   ];
-  // Písmena velkých odkazů jako kostky: písmeno vpředu, kopie na horní stěně (jen pro pohyb, čtečky ji neslyší).
+  // Písmena velkých odkazů jako kostky: písmeno vpředu, kopie na horní stěně (jen pro pohyb).
+  // Čtečky by jednotlivá písmena hláskovaly, celé slovo jim dává aria-label odkazu.
   const chars = text => [...text].map(ch => ch === ' ' ? ch :
     `<span class="site-nav__char"><span class="site-nav__cube">${ch}<span class="site-nav__cube-top" aria-hidden="true">${ch}</span></span></span>`).join('');
   const line = (text, split) => `<span class="site-nav__mask"><span data-nav-line>${split ? chars(text) : text}</span></span>`;
@@ -96,7 +97,7 @@
             <div class="site-nav__group">
               <h2 class="site-nav__title">${line(title)}</h2>
               <ul class="site-nav__links">
-                ${links.map(([key, label, href]) => `<li><a class="site-nav__link" href="${href}" data-nav-key="${key}">${line(label, true)}</a></li>`).join('')}
+                ${links.map(([key, label, href]) => `<li><a class="site-nav__link" href="${href}" data-nav-key="${key}" aria-label="${label}">${line(label, true)}</a></li>`).join('')}
               </ul>
             </div>`).join('')}
           </nav>

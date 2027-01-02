@@ -509,6 +509,8 @@
   const atGate = () => gateY !== null && window.scrollY >= gateY - 2;
   const input = () => { lastInput = performance.now(); };
   document.addEventListener('touchstart', lockPage, { passive: true });
+  // Klávesnice u tabletu: Tab vede fokus až za text o AI (services-portfolio.js), stránka tam nesmí končit.
+  document.addEventListener('keydown', event => { if (event.key === 'Tab') unlockPage(); }, true);
   const DOWN_KEYS = new Set(['ArrowDown', 'PageDown', 'End', ' ', 'Spacebar']);
   document.addEventListener('wheel', event => { input(); if (event.deltaY > 0 && atGate()) event.preventDefault(); }, { passive: false, capture: true });
   document.addEventListener('keydown', event => {

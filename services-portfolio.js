@@ -948,6 +948,48 @@
     }, { passive: false });
   }
 
+  // ── Klávesa Tab ───────────────────────────────────────────────────────────
+  // Služby, karty, poptávka i patička jsou do příjezdu skryté a skryté prvky prohlížeč při Tab přeskočí (z hero se nešlo dál).
+  // Sekcí proto vede fokus skript: nejdřív stránku posune tam, kde je další prvek vidět, a pak ho zaměří.
+  const stops = [...(list ? list.querySelectorAll('a') : []), ...cards.map(({ card }) => card), all.querySelector('a')];
+  const reachable = node => !node.disabled && node.tabIndex >= 0 && !root.contains(node) && !node.closest('[inert]')
+    && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden';
+  // Kde na časové ose je zastávka vidět (obrazovky scrollu / K); už viditelné služby a „Všechny projekty“ stránku neposouvají.
+  function stopAt(node, u) {
+    const { rotate, hold } = CONFIG.scroll, i = cards.findIndex(({ card }) => card === node);
+    if (list?.contains(node)) return u >= 0 && u <= T.exit ? u : T.exit / 2;
+    if (i < 0 && introOn && u <= total) return u;
+    if (touch.matches) return (T.trigger + total) / 2;
+    const k = i < 0 ? cards.length - 1 : i;
+    return T.rotStart + k * rotate + (k - 0.5) * hold;
+  }
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey || html.classList.contains('is-page-loading') || root.closest('[inert]')) return;
+    const back = event.shiftKey, active = document.activeElement, at = stops.indexOf(active);
+    let next = stops[at + (back ? -1 : 1)];
+    if (at < 0) {
+      // Vstup do sekce: fokus je na posledním prvku před ní, zpět na prvním za ní (skupina voleb = jeden prvek).
+      const side = back ? Node.DOCUMENT_POSITION_FOLLOWING : Node.DOCUMENT_POSITION_PRECEDING;
+      const outside = [...document.querySelectorAll('a[href], button, input, select, textarea')].filter(node => root.compareDocumentPosition(node) & side && reachable(node));
+      const edge = outside.at(back ? 0 : -1);
+      if (!edge || (edge !== active && !(edge.type === 'radio' && edge.name === active.name))) return;
+      next = stops.at(back ? -1 : 0);
+    }
+    if (!next) return;   // ven ze sekce vede prohlížeč
+    event.preventDefault();
+    if (!activated) unlock();
+    near = true;
+    root.classList.remove('is-far');   // vzdálená sekce je uspaná (content-visibility) a nešla by zaměřit
+    jumping = true;
+    releaseScroll();
+    const u = -root.getBoundingClientRect().top / (H * K), to = stopAt(next, u);
+    if (to !== u) window.scrollTo({ top: Math.ceil(layoutTop(root) + to * H * K), behavior: 'instant' });
+    glideAt = null;   // na dotyku žádný dojezd – karta musí být vidět hned
+    render();
+    jumping = false;
+    next.focus({ preventScroll: true });
+  });
+
   core?.addEventListener('click', activate);
   window.addEventListener('scroll', () => {
     if (jumping) { clearTimeout(jumpTimer); jumpTimer = setTimeout(endJump, 150); }
